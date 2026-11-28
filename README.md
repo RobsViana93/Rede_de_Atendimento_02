@@ -130,7 +130,8 @@ também `.firebaserc`; a configuração do navegador não altera o destino da CL
 HTMLs não contêm front matter de Jekyll. Firebase Hosting é o destino configurado.
 Em GitHub Pages, `firebase-config.js` precisa ser gerado/incluído no artefato de
 publicação; um simples push do repositório não envia o arquivo ignorado pelo Git.
-JavaScript/CSS usam revalidação de cache para evitar versões antigas após publicação.
+HTML, JavaScript e CSS usam revalidação de cache para evitar versões antigas após publicação,
+incluindo o acesso direto a `/admin.html`.
 
 ## Validação e publicação
 
