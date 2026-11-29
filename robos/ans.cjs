@@ -44,6 +44,32 @@ const OPERADORAS = {
             ['Planos empresariais numerados', /SAUDE \d{3}\b/]
         ],
         outros: 'Outros planos Bradesco Saúde'
+    },
+    // Grupo Hapvida: Hapvida, NotreDame Intermédica (SP/RJ e MG), H.B. Saúde, Clinipam e Centro Clínico Gaúcho.
+    hapvida: {
+        registros: ['368253', '359017', '350249', '348520', '340782', '392804'],
+        linhas: [
+            ['Nosso Plano', /^NOSSO PLANO/], ['Nosso Médico', /^NOSSO MEDICO/], ['Mix', /\bMIX\b/], ['Smart', /\bSMART\b/],
+            ['Advance', /\bADVANCE\b/], ['Premium', /\bPREMIUM\b/], ['Infinity', /\bINFINITY\b/], ['Adapt', /\bADAPT\b/],
+            ['Personal', /\bPERSONAL\b/], ['Green', /\bGREEN\b/], ['NotreDame Prata / Ouro / Diamante', /^NDS? /],
+            ['Pleno', /\bPLENO\b/], ['Max', /\bMAX\b/], ['Essencial', /\bESSENCIAL\b/], ['Ideal', /\bIDEAL\b/],
+            ['Standard', /\bSTANDARD\b/], ['Executivo', /\bEXECUTIVO\b/], ['Especial', /\bESPECIAL\b/]
+        ],
+        outros: 'Planos de operadoras incorporadas'
+    },
+    // SulAmérica Seguro Saúde e SulAmérica Paraná Clínicas. DESATIVADA: o portal já tem a rede da
+    // SulAmérica com nomes do site da operadora e modalidades detalhadas; os nomes da ANS (razão social)
+    // só batem em ~20% dos casos, então atualizar por aqui removeria e duplicaria hospitais.
+    sulamerica: {
+        ativa: false,
+        registros: ['006246', '416428'],
+        linhas: [
+            ['Direto', /^DIRETO\b/], ['Exato', /\bEXATO\b/], ['Básico', /^BASICO\b/], ['Clássico', /\bCLASSICO\b/],
+            ['Especial', /\bESPECIAL\b/], ['Executivo', /\bEXECUTIVO\b/], ['Prestige', /\bPRESTIGE\b/], ['Pleno', /^PLENO\b/],
+            ['Sênior', /^SENIOR\b/], ['Estilo', /^ESTILO\b/], ['Standard', /^STANDARD\b/], ['Global', /\bGLOBAL\b/],
+            ['Ideal', /^IDEAL\b/], ['Funcionários', /^FUNC\b/], ['Referência', /\bREFERENCIA\b/]
+        ],
+        outros: 'Outros planos SulAmérica'
     }
 };
 const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
@@ -55,17 +81,18 @@ async function baixar(url, destino) {
     fs.renameSync(destino + '.parcial', destino);
 }
 
-// Lê o CSV de características (separador ";", campos entre aspas) e devolve CD_PLANO → NM_PLANO dos registros pedidos.
-function nomesDosPlanos(arquivo, registros) {
+// Lê o CSV de características (separador ";", campos entre aspas) e devolve ID_PLANO → NM_PLANO de todos os planos.
+// A rede de uma operadora pode incluir planos de outras operadoras do grupo; por isso não filtra por registro.
+function nomesDosPlanos(arquivo) {
     const linhas = fs.readFileSync(arquivo, 'utf8').split(/\r?\n/);
     const cab = linhas[0].split(';');
-    const [iCod, iNome, iReg] = ['CD_PLANO', 'NM_PLANO', 'REGISTRO_OPERADORA'].map(c => cab.indexOf(c));
+    const [iId, iNome] = ['ID_PLANO', 'NM_PLANO'].map(c => cab.indexOf(c));
     const campos = l => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map(c => c.replace(/;$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
     const nomes = new Map();
     for (const l of linhas.slice(1)) {
-        if (!registros.some(r => l.includes(`"${r}"`))) continue;
+        if (!l) continue;
         const c = campos(l);
-        if (registros.includes(c[iReg])) nomes.set(c[iCod], c[iNome]);
+        nomes.set(c[iId], c[iNome]);
     }
     return nomes;
 }
@@ -92,7 +119,8 @@ async function baixarSeNovo(forcar) {
 async function main() {
     const { versao, nova } = await baixarSeNovo(process.argv.includes('--forcar'));
     if (!nova) { console.log(`ANS sem versão nova (última: ${versao}); nada a fazer.`); return; }
-    const alvos = Object.fromEntries(Object.entries(OPERADORAS).map(([op, c]) => [op, c.registros]));
+    const ATIVAS = Object.entries(OPERADORAS).filter(([, c]) => c.ativa !== false);
+    const alvos = Object.fromEntries(ATIVAS.map(([op, c]) => [op, c.registros]));
     const json = path.join(CACHE, 'ans_hospitais.json');
     // O filtro (~5 min) só é refeito se a versão da ANS ou as operadoras mudaram.
     const marca = `${versao} | ${JSON.stringify(alvos)}`;
@@ -105,9 +133,9 @@ async function main() {
         fs.writeFileSync(VERSAO, JSON.stringify({ ...estado, filtrada: marca }));
     }
     const dados = JSON.parse(fs.readFileSync(json, 'utf8'));
+    const nomes = nomesDosPlanos(PLANOS);
 
-    for (const [op, cfg] of Object.entries(OPERADORAS)) {
-        const nomes = nomesDosPlanos(PLANOS, cfg.registros);
+    for (const [op, cfg] of ATIVAS) {
         const linhaDoPlano = new Map(), porLinha = {};
         for (const [cod, nome] of nomes) {
             const n = semAcento(nome);

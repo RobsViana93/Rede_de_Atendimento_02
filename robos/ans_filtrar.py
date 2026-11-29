@@ -32,7 +32,8 @@ with zipfile.ZipFile(caminho_zip) as z:
                     'uf': c[idx['SG_UF']].strip(), 'classificacao': c[idx['DE_CLAS_ESTB_SAUDE']].strip(),
                     'cnes': c[idx['CD_CNES']], 'urgencia': False, 'planos': set()})
                 h['urgencia'] |= c[idx['LG_URGENCIA_EMERGENCIA']] == '1'
-                h['planos'].add(c[idx['CD_PLANO']])
+                # ID_PLANO é único; CD_PLANO se repete entre operadoras diferentes.
+                h['planos'].add(c[idx['ID_PLANO']])
         print(info.filename, {op: len(v) for op, v in resultado.items()}, flush=True)
 
 with open(caminho_saida, 'w', encoding='utf-8') as out:

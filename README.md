@@ -124,12 +124,16 @@ reCAPTCHA): usa os dados abertos da ANS "Produtos e Prestadores Hospitalares", b
 zip (~2,3 GB, em `robos/cache/`, fora do Git) apenas quando a ANS publica versão nova. O
 filtro `robos/ans_filtrar.py` (Python, biblioteca padrão) lê o zip sem descompactar e
 mantém só vínculos ativos em planos ativos. Hoje cobre a Bradesco (registros 005711 e
-421715): apenas hospitais, com "Urgência e Emergência" quando informado. A base liga cada
-hospital aos códigos dos planos; os nomes vêm da base "Características dos Produtos"
+421715) e o grupo Hapvida (Hapvida, NotreDame Intermédica, H.B. Saúde, Clinipam e Centro
+Clínico Gaúcho): apenas hospitais, com "Urgência e Emergência" quando informado. A
+SulAmérica está configurada mas desativada (`ativa: false`): o portal já tem a rede dela
+com nomes do site da operadora, e os nomes da ANS (razão social) só coincidem em ~20% dos
+casos. A base liga cada hospital aos planos (`ID_PLANO`, único; `CD_PLANO` se repete entre
+operadoras); os nomes vêm da base "Características dos Produtos"
 (~72 MB, também em `robos/cache/`) e são agrupados em linhas comerciais (Premium, Top
 Nacional, Nacional Flex, Efetivo...) por padrões definidos em `OPERADORAS` no `ans.cjs`.
 A coluna Planos lista as linhas que o hospital atende; planos sem linha reconhecida
-aparecem como "Outros planos Bradesco Saúde" e devem ganhar um padrão novo. A base não
+aparecem como "Outros planos Bradesco Saúde" (na Hapvida, "Planos de operadoras incorporadas"). A base não
 traz especialidades.
 
 No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
