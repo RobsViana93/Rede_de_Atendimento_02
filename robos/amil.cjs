@@ -142,7 +142,7 @@ async function main() {
     const args = process.argv.slice(2);
     if (LINHAS[String(args[0]).toLowerCase()]) cfg = LINHAS[args.shift().toLowerCase()];
     const ufs = (args.length ? args : Object.keys(ESTADOS)).map(s => s.toUpperCase());
-    const saida = path.join(__dirname, 'saida');
+    const saida = path.join(__dirname, 'saida', cfg.operadora);
     fs.mkdirSync(saida, { recursive: true });
     const todas = [], relatorio = [];
     for (const uf of ufs) {

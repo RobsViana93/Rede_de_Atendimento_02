@@ -102,7 +102,7 @@ Duplicatas existentes são preservadas para revisão manual.
 
 `robos/amil.cjs` coleta o resumo da rede PME em kitcorretoramil.com.br (Linha Amil
 ou, com o argumento `selecionada`, Linha Selecionada), sem dependências npm, e grava
-em `robos/saida/` (fora do Git e do deploy) a planilha no formato de importação, um
+em `robos/saida/<operadora>/` (fora do Git e do deploy; uma pasta por operadora) a planilha no formato de importação, um
 JSON e um relatório com o que entrou, saiu ou mudou desde a coleta anterior. Sem UFs
 coleta as 27; `node robos/amil.cjs selecionada RJ` coleta só as informadas. Na
 Selecionada valem os planos exibidos no site (S380, S450, S750); a coluna oculta S80
