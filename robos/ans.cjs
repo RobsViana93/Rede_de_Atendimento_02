@@ -1,0 +1,153 @@
+#!/usr/bin/env node
+// Rede hospitalar por operadora a partir dos dados abertos da ANS ("Produtos e Prestadores
+// Hospitalares"). Baixa o zip (~2,3 GB) só quando a ANS publica versão nova e gera uma planilha
+// por operadora. Uso: node robos/ans.cjs [--forcar]
+// Para operadoras cujo site bloqueia robôs (ex.: Bradesco, com reCAPTCHA).
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
+const { Readable } = require('stream');
+const { pipeline } = require('stream/promises');
+const { titulo, salvarColeta } = require('./comum.cjs');
+const RedeData = require('../rede-data.js');
+
+const URL_ZIP = 'https://dadosabertos.ans.gov.br/FTP/PDA/produtos_e_prestadores_hospitalares/produtos_e_prestadores_hospitalares.zip';
+// Nome de cada plano pelo código ANS (CD_PLANO); ~72 MB, baixado junto com cada versão nova da base hospitalar.
+const URL_PLANOS = 'https://dadosabertos.ans.gov.br/FTP/PDA/caracteristicas_produtos_saude_suplementar-008/pda-008-caracteristicas_produtos_saude_suplementar.csv';
+const CACHE = path.join(__dirname, 'cache');
+const ZIP = path.join(CACHE, 'ans_produtos_prestadores_hospitalares.zip');
+const VERSAO = path.join(CACHE, 'ans_versao.json');
+const PLANOS = path.join(CACHE, 'ans_caracteristicas_produtos.csv');
+const PYTHON = process.env.PYTHON || 'python';
+// Operadora do portal → registros ANS e texto da coluna Planos.
+const CLASSIFICACAO = {
+    'Assistencia Hospitalar': 'Assistência Hospitalar', 'Servicos de Alta Complexidade': 'Serviços de Alta Complexidade'
+};
+// Operadora do portal → registros ANS e linhas comerciais. Cada plano entra na primeira linha cujo
+// padrão casa com o nome registrado na ANS (sem acentos, em maiúsculas); os demais vão para "outros".
+const OPERADORAS = {
+    bradesco: {
+        registros: ['005711', '421715'],
+        linhas: [
+            ['Premium', /PREMIUM/], ['Top Nacional Plus', /TOP N ?PLUS|TOP NACIONAL PLUS/],
+            ['Hospitalar Nacional Plus', /HOSPITALAR N ?PLUS|HOSPITALAR NACIONAL PLUS/],
+            ['Top Nacional', /TOP (SEM OBST\w*\s)?NACIONAL/], ['Hospitalar Nacional', /HOSPITALAR (SEM OBST\w*\s)?NACIONAL/],
+            ['Referência Nacional', /\bREFERENCIA\b/],
+            ['Nacional Flex', /FLEX/], ['Efetivo', /EFETIVO/], ['Ideal', /IDEAL/], ['Perfil', /PERFIL/],
+            ['Preferencial', /PREFERENCIAL/], ['Top (regionais)', /\bTOP\b/], ['Global Internacional', /INTERNACIONAL|GLOBAL/],
+            ['Planos PME (SPP)', /\bSPP\b/], ['Planos empresariais sob medida', /EMPRESARIAL COLETIVO|PLANO EMPRESA/],
+            ['Planos antigos (SPG / Multi / Individual)', /\bSPG\b|\bMULTI\b|INDIVIDUAL L\.?E\.?|GRUPO ESPECIAL/],
+            // Padrões genéricos por último, para não tomar planos das linhas acima.
+            ['Nacional Plus', /\bNPLUS/], ['Nacional', /SAUDE NACIONAL\b/],
+            ['Regionais (Goiás / Pará / NESC / NOSP)', /\bREGIONAL\b/], ['Bradesco Saúde 1+', /SAUDE 1\+/],
+            ['Planos empresariais numerados', /SAUDE \d{3}\b/]
+        ],
+        outros: 'Outros planos Bradesco Saúde'
+    }
+};
+const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+
+async function baixar(url, destino) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`Download HTTP ${r.status}: ${url}`);
+    await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(destino + '.parcial'));
+    fs.renameSync(destino + '.parcial', destino);
+}
+
+// Lê o CSV de características (separador ";", campos entre aspas) e devolve CD_PLANO → NM_PLANO dos registros pedidos.
+function nomesDosPlanos(arquivo, registros) {
+    const linhas = fs.readFileSync(arquivo, 'utf8').split(/\r?\n/);
+    const cab = linhas[0].split(';');
+    const [iCod, iNome, iReg] = ['CD_PLANO', 'NM_PLANO', 'REGISTRO_OPERADORA'].map(c => cab.indexOf(c));
+    const campos = l => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map(c => c.replace(/;$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
+    const nomes = new Map();
+    for (const l of linhas.slice(1)) {
+        if (!registros.some(r => l.includes(`"${r}"`))) continue;
+        const c = campos(l);
+        if (registros.includes(c[iReg])) nomes.set(c[iCod], c[iNome]);
+    }
+    return nomes;
+}
+
+async function baixarSeNovo(forcar) {
+    fs.mkdirSync(CACHE, { recursive: true });
+    const cab = await fetch(URL_ZIP, { method: 'HEAD' });
+    if (!cab.ok) throw new Error(`ANS respondeu HTTP ${cab.status}`);
+    const versao = cab.headers.get('last-modified');
+    const anterior = fs.existsSync(VERSAO) ? JSON.parse(fs.readFileSync(VERSAO, 'utf8')) : {};
+    if (!forcar && anterior.processada === versao) return { versao, nova: false };
+    if (anterior.baixada !== versao || !fs.existsSync(ZIP)) {
+        console.log(`Baixando versão de ${versao}...`);
+        await baixar(URL_ZIP, ZIP);
+        fs.writeFileSync(VERSAO, JSON.stringify({ ...anterior, baixada: versao }));
+    }
+    if (!fs.existsSync(PLANOS) || Date.now() - fs.statSync(PLANOS).mtimeMs > 24 * 3600e3) {
+        console.log('Baixando os nomes dos planos...');
+        await baixar(URL_PLANOS, PLANOS);
+    }
+    return { versao, nova: true };
+}
+
+async function main() {
+    const { versao, nova } = await baixarSeNovo(process.argv.includes('--forcar'));
+    if (!nova) { console.log(`ANS sem versão nova (última: ${versao}); nada a fazer.`); return; }
+    const alvos = Object.fromEntries(Object.entries(OPERADORAS).map(([op, c]) => [op, c.registros]));
+    const json = path.join(CACHE, 'ans_hospitais.json');
+    // O filtro (~5 min) só é refeito se a versão da ANS ou as operadoras mudaram.
+    const marca = `${versao} | ${JSON.stringify(alvos)}`;
+    const estado = JSON.parse(fs.readFileSync(VERSAO, 'utf8'));
+    if (estado.filtrada !== marca || !fs.existsSync(json)) {
+        console.log('Filtrando a base da ANS (pode levar uns 5 a 15 minutos)...');
+        const py = spawnSync(PYTHON, ['-I', path.join(__dirname, 'ans_filtrar.py'), ZIP, json, JSON.stringify(alvos)],
+            { stdio: 'inherit' });
+        if (py.status !== 0) throw new Error(`Filtro Python terminou com código ${py.status}`);
+        fs.writeFileSync(VERSAO, JSON.stringify({ ...estado, filtrada: marca }));
+    }
+    const dados = JSON.parse(fs.readFileSync(json, 'utf8'));
+
+    for (const [op, cfg] of Object.entries(OPERADORAS)) {
+        const nomes = nomesDosPlanos(PLANOS, cfg.registros);
+        const linhaDoPlano = new Map(), porLinha = {};
+        for (const [cod, nome] of nomes) {
+            const n = semAcento(nome);
+            const linha = (cfg.linhas.find(([, rx]) => rx.test(n)) || [cfg.outros])[0];
+            linhaDoPlano.set(cod, linha);
+        }
+        // Mesmo nome na mesma cidade (unidades com CNES diferentes) vira um registro só, como no portal.
+        const linhas = new Map();
+        let semNome = 0;
+        for (const h of dados[op]) {
+            const chave = RedeData.chave({ nome: h.nome, cidade: h.cidade, estado: h.uf });
+            const atual = linhas.get(chave) || linhas.set(chave, { ...h, linhas: new Set() }).get(chave);
+            atual.urgencia ||= h.urgencia;
+            for (const cod of h.planos) {
+                const linha = linhaDoPlano.get(cod);
+                if (!linha) { semNome++; continue; }
+                atual.linhas.add(linha);
+            }
+        }
+        const ordem = [...cfg.linhas.map(([n]) => n), cfg.outros];
+        const saida = [...linhas.values()].map(h => ({
+            Nome: h.nome, Estado: h.uf, Cidade: titulo(h.cidade),
+            Tipo: h.classificacao === 'Assistencia Hospitalar' ? 'hospital' : 'clinica', Operadoras: op,
+            Modalidades: [CLASSIFICACAO[h.classificacao] || 'Serviços Hospitalares',
+                ...(h.urgencia ? ['Urgência e Emergência'] : [])].join(', '),
+            Planos: ordem.filter(n => h.linhas.has(n)).join(', ')
+        }));
+        const porUf = {};
+        saida.forEach(l => { porUf[l.Estado] = (porUf[l.Estado] || 0) + 1; });
+        saida.forEach(l => l.Planos.split(', ').filter(Boolean).forEach(n => { porLinha[n] = (porLinha[n] || 0) + 1; }));
+        salvarColeta({ operadora: op, prefixo: `${op}_ans`, linhas: saida, fonte: 'os dados abertos da ANS',
+            relatorio: [`Fonte: ANS, Produtos e Prestadores Hospitalares (versão ${versao})`,
+                `Registros ANS: ${cfg.registros.join(', ')} | estabelecimentos ativos: ${dados[op].length}`,
+                `Com urgência/emergência: ${saida.filter(l => l.Modalidades.includes('Urgência')).length}`,
+                `Por UF: ${Object.entries(porUf).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')}`,
+                `Hospitais por linha de plano: ${ordem.filter(n => porLinha[n]).map(n => `${n} ${porLinha[n]}`).join(', ')}`,
+                ...(semNome ? [`AVISO: ${semNome} vínculos com plano sem nome na base de características`] : [])] });
+    }
+    const anterior = JSON.parse(fs.readFileSync(VERSAO, 'utf8'));
+    fs.writeFileSync(VERSAO, JSON.stringify({ ...anterior, processada: versao }));
+}
+
+main().catch(e => { console.error('ERRO:', e.message); process.exit(1); });

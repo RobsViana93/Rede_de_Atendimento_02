@@ -17,6 +17,7 @@ Thumbs.db
 
 # Planilhas geradas pelos robôs de coleta
 robos/saida/
+robos/cache/
 
 # Dependências
 node_modules/

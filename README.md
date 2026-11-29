@@ -119,8 +119,21 @@ de diagnose e pronto atendimento, `clinica`. Modalidades trazem as especialidade
 guia e "Urgência e Emergência" quando marcado. Cada cidade de atendimento do
 prestador gera um registro.
 
+`robos/ans.cjs` atende operadoras cujo site bloqueia robôs (a consulta da Bradesco usa
+reCAPTCHA): usa os dados abertos da ANS "Produtos e Prestadores Hospitalares", baixando o
+zip (~2,3 GB, em `robos/cache/`, fora do Git) apenas quando a ANS publica versão nova. O
+filtro `robos/ans_filtrar.py` (Python, biblioteca padrão) lê o zip sem descompactar e
+mantém só vínculos ativos em planos ativos. Hoje cobre a Bradesco (registros 005711 e
+421715): apenas hospitais, com "Urgência e Emergência" quando informado. A base liga cada
+hospital aos códigos dos planos; os nomes vêm da base "Características dos Produtos"
+(~72 MB, também em `robos/cache/`) e são agrupados em linhas comerciais (Premium, Top
+Nacional, Nacional Flex, Efetivo...) por padrões definidos em `OPERADORAS` no `ans.cjs`.
+A coluna Planos lista as linhas que o hospital atende; planos sem linha reconhecida
+aparecem como "Outros planos Bradesco Saúde" e devem ganhar um padrão novo. A base não
+traz especialidades.
+
 No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
-`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada e Liv Saúde
+`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada, Liv Saúde e ANS
 (log em `robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha,
 do JSON e do relatório comum a todos os robôs.
 

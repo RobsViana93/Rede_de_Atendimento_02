@@ -12,3 +12,8 @@ for %%L in (amil selecionada) do (
 echo ==== liv-saude %date% %time% ==== >> "robos\saida\execucoes.log"
 %NODE% robos\liv.cjs >> "robos\saida\execucoes.log" 2>&1
 echo codigo de saida: !errorlevel! >> "robos\saida\execucoes.log"
+rem Bradesco (e outras do ans.cjs): só baixa e processa quando a ANS publica versão nova.
+set PYTHON=C:\Users\rober\AppData\Local\Python\pythoncore-3.15-64\python.exe
+echo ==== ans %date% %time% ==== >> "robos\saida\execucoes.log"
+%NODE% robos\ans.cjs >> "robos\saida\execucoes.log" 2>&1
+echo codigo de saida: !errorlevel! >> "robos\saida\execucoes.log"
