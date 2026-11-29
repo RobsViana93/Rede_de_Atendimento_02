@@ -9,7 +9,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { Readable } = require('stream');
 const { pipeline } = require('stream/promises');
-const { titulo, salvarColeta } = require('./comum.cjs');
+const { titulo, salvarColeta, nomesDosPlanos, hospitalAns } = require('./comum.cjs');
 const RedeData = require('../rede-data.js');
 
 const URL_ZIP = 'https://dadosabertos.ans.gov.br/FTP/PDA/produtos_e_prestadores_hospitalares/produtos_e_prestadores_hospitalares.zip';
@@ -20,10 +20,6 @@ const ZIP = path.join(CACHE, 'ans_produtos_prestadores_hospitalares.zip');
 const VERSAO = path.join(CACHE, 'ans_versao.json');
 const PLANOS = path.join(CACHE, 'ans_caracteristicas_produtos.csv');
 const PYTHON = process.env.PYTHON || 'python';
-// Operadora do portal → registros ANS e texto da coluna Planos.
-const CLASSIFICACAO = {
-    'Assistencia Hospitalar': 'Assistência Hospitalar', 'Servicos de Alta Complexidade': 'Serviços de Alta Complexidade'
-};
 // Operadora do portal → registros ANS e linhas comerciais. Cada plano entra na primeira linha cujo
 // padrão casa com o nome registrado na ANS (sem acentos, em maiúsculas); os demais vão para "outros".
 const OPERADORAS = {
@@ -57,20 +53,9 @@ const OPERADORAS = {
         ],
         outros: 'Planos de operadoras incorporadas'
     },
-    // SulAmérica Seguro Saúde e SulAmérica Paraná Clínicas. DESATIVADA: o portal já tem a rede da
-    // SulAmérica com nomes do site da operadora e modalidades detalhadas; os nomes da ANS (razão social)
-    // só batem em ~20% dos casos, então atualizar por aqui removeria e duplicaria hospitais.
-    sulamerica: {
-        ativa: false,
-        registros: ['006246', '416428'],
-        linhas: [
-            ['Direto', /^DIRETO\b/], ['Exato', /\bEXATO\b/], ['Básico', /^BASICO\b/], ['Clássico', /\bCLASSICO\b/],
-            ['Especial', /\bESPECIAL\b/], ['Executivo', /\bEXECUTIVO\b/], ['Prestige', /\bPRESTIGE\b/], ['Pleno', /^PLENO\b/],
-            ['Sênior', /^SENIOR\b/], ['Estilo', /^ESTILO\b/], ['Standard', /^STANDARD\b/], ['Global', /\bGLOBAL\b/],
-            ['Ideal', /^IDEAL\b/], ['Funcionários', /^FUNC\b/], ['Referência', /\bREFERENCIA\b/]
-        ],
-        outros: 'Outros planos SulAmérica'
-    }
+    // SulAmérica Seguro Saúde e SulAmérica Paraná Clínicas. A rede foi cadastrada manualmente no portal; em vez
+    // de gerar a planilha pela ANS (nomes não batem), robos/sulamerica.cjs aplica sobre ela só as mudanças da ANS.
+    sulamerica: { registros: ['006246', '416428'], modulo: './sulamerica.cjs' }
 };
 const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
@@ -79,22 +64,6 @@ async function baixar(url, destino) {
     if (!r.ok) throw new Error(`Download HTTP ${r.status}: ${url}`);
     await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(destino + '.parcial'));
     fs.renameSync(destino + '.parcial', destino);
-}
-
-// Lê o CSV de características (separador ";", campos entre aspas) e devolve ID_PLANO → NM_PLANO de todos os planos.
-// A rede de uma operadora pode incluir planos de outras operadoras do grupo; por isso não filtra por registro.
-function nomesDosPlanos(arquivo) {
-    const linhas = fs.readFileSync(arquivo, 'utf8').split(/\r?\n/);
-    const cab = linhas[0].split(';');
-    const [iId, iNome] = ['ID_PLANO', 'NM_PLANO'].map(c => cab.indexOf(c));
-    const campos = l => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map(c => c.replace(/;$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
-    const nomes = new Map();
-    for (const l of linhas.slice(1)) {
-        if (!l) continue;
-        const c = campos(l);
-        nomes.set(c[iId], c[iNome]);
-    }
-    return nomes;
 }
 
 async function baixarSeNovo(forcar) {
@@ -136,6 +105,7 @@ async function main() {
     const nomes = nomesDosPlanos(PLANOS);
 
     for (const [op, cfg] of ATIVAS) {
+        if (cfg.modulo) { await require(cfg.modulo).gerar({ dados: dados[op], nomes, versao }); continue; }
         const linhaDoPlano = new Map(), porLinha = {};
         for (const [cod, nome] of nomes) {
             const n = semAcento(nome);
@@ -158,9 +128,7 @@ async function main() {
         const ordem = [...cfg.linhas.map(([n]) => n), cfg.outros];
         const saida = [...linhas.values()].map(h => ({
             Nome: h.nome, Estado: h.uf, Cidade: titulo(h.cidade),
-            Tipo: h.classificacao === 'Assistencia Hospitalar' ? 'hospital' : 'clinica', Operadoras: op,
-            Modalidades: [CLASSIFICACAO[h.classificacao] || 'Serviços Hospitalares',
-                ...(h.urgencia ? ['Urgência e Emergência'] : [])].join(', '),
+            ...hospitalAns(h), Operadoras: op,
             Planos: ordem.filter(n => h.linhas.has(n)).join(', ')
         }));
         const porUf = {};

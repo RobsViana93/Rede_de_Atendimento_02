@@ -41,4 +41,53 @@ function salvarColeta({ operadora, prefixo, linhas, relatorio, fonte }) {
     console.log(`Gerado: ${base}.xlsx`);
 }
 
-module.exports = { titulo, salvarColeta };
+// Lê o CSV de características dos produtos da ANS (separador ";", campos entre aspas) → Map ID_PLANO → NM_PLANO.
+function nomesDosPlanos(arquivo) {
+    const linhas = fs.readFileSync(arquivo, 'utf8').split(/\r?\n/);
+    const cab = linhas[0].split(';');
+    const [iId, iNome] = ['ID_PLANO', 'NM_PLANO'].map(c => cab.indexOf(c));
+    const campos = l => (l.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).map(c => c.replace(/;$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
+    const nomes = new Map();
+    for (const l of linhas.slice(1)) {
+        if (!l) continue;
+        const c = campos(l);
+        nomes.set(c[iId], c[iNome]);
+    }
+    return nomes;
+}
+
+// Tipo e Modalidades de um estabelecimento da base hospitalar da ANS.
+const CLASSIFICACAO = {
+    'Assistencia Hospitalar': 'Assistência Hospitalar', 'Servicos de Alta Complexidade': 'Serviços de Alta Complexidade'
+};
+const hospitalAns = h => ({
+    Tipo: h.classificacao === 'Assistencia Hospitalar' ? 'hospital' : 'clinica',
+    Modalidades: [CLASSIFICACAO[h.classificacao] || 'Serviços Hospitalares', ...(h.urgencia ? ['Urgência e Emergência'] : [])].join(', ')
+});
+
+// Registros atuais de uma operadora no portal (leitura pública do Firestore; 1 leitura por documento).
+async function lerPortal(operadora) {
+    // PORTAL_JSON aponta para uma cópia local (lista de registros), para não gastar leituras do Firestore.
+    if (process.env.PORTAL_JSON) {
+        return JSON.parse(fs.readFileSync(process.env.PORTAL_JSON, 'utf8')).map(r => ({
+            nome: r.nome, estado: String(r.estado).trim().toUpperCase(), cidade: r.cidade, tipo: r.tipo,
+            operadoras: r.operadoras || r.ops || [operadora], modalidades: r.modalidades ?? r.mod ?? '', planos: r.planos ?? '' }))
+            .filter(r => r.operadoras.includes(operadora));
+    }
+    const cfg = fs.readFileSync(path.join(__dirname, '..', 'firebase-config.js'), 'utf8');
+    const [apiKey, projeto] = ['apiKey', 'projectId'].map(k => (cfg.match(new RegExp(k + `\\s*:\\s*['"]([^'"]+)`)) || [])[1]);
+    if (!apiKey || !projeto) throw new Error('firebase-config.js sem apiKey/projectId');
+    const url = `https://firestore.googleapis.com/v1/projects/${projeto}/databases/(default)/documents:runQuery?key=${apiKey}`;
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+        structuredQuery: { from: [{ collectionId: 'hospitais' }],
+            where: { fieldFilter: { field: { fieldPath: 'operadoras' }, op: 'ARRAY_CONTAINS', value: { stringValue: operadora } } } } }) });
+    if (!r.ok) throw new Error(`Leitura do portal: HTTP ${r.status}`);
+    const v = o => o ? (o.stringValue ?? (o.arrayValue?.values || []).map(a => a.stringValue)) : '';
+    return (await r.json()).filter(x => x.document).map(x => {
+        const f = x.document.fields;
+        return { nome: v(f.nome), estado: String(v(f.estado)).trim().toUpperCase(), cidade: v(f.cidade), tipo: v(f.tipo),
+            operadoras: v(f.operadoras) || [], modalidades: v(f.modalidades), planos: v(f.planos) };
+    });
+}
+
+module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal };

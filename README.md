@@ -125,16 +125,29 @@ zip (~2,3 GB, em `robos/cache/`, fora do Git) apenas quando a ANS publica versã
 filtro `robos/ans_filtrar.py` (Python, biblioteca padrão) lê o zip sem descompactar e
 mantém só vínculos ativos em planos ativos. Hoje cobre a Bradesco (registros 005711 e
 421715) e o grupo Hapvida (Hapvida, NotreDame Intermédica, H.B. Saúde, Clinipam e Centro
-Clínico Gaúcho): apenas hospitais, com "Urgência e Emergência" quando informado. A
-SulAmérica está configurada mas desativada (`ativa: false`): o portal já tem a rede dela
-com nomes do site da operadora, e os nomes da ANS (razão social) só coincidem em ~20% dos
-casos. A base liga cada hospital aos planos (`ID_PLANO`, único; `CD_PLANO` se repete entre
+Clínico Gaúcho): apenas hospitais, com "Urgência e Emergência" quando informado. A base
+liga cada hospital aos planos (`ID_PLANO`, único; `CD_PLANO` se repete entre
 operadoras); os nomes vêm da base "Características dos Produtos"
 (~72 MB, também em `robos/cache/`) e são agrupados em linhas comerciais (Premium, Top
 Nacional, Nacional Flex, Efetivo...) por padrões definidos em `OPERADORAS` no `ans.cjs`.
 A coluna Planos lista as linhas que o hospital atende; planos sem linha reconhecida
 aparecem como "Outros planos Bradesco Saúde" (na Hapvida, "Planos de operadoras incorporadas"). A base não
 traz especialidades.
+
+A SulAmérica foi cadastrada manualmente (nomes do site da operadora, que só coincidem com os
+da ANS em ~20% dos casos), então `robos/sulamerica.cjs` não gera a rede pela ANS: aplica sobre
+a rede atual do portal apenas o que mudou na ANS desde a base de vínculos.
+`node robos/sulamerica.cjs --vincular` cria `robos/dados/sulamerica_base.json` (versionado):
+liga registros do portal a hospitais da ANS (nome exato, ou casamento forte e sem disputa) e
+guarda a foto da ANS daquele dia; os demais vão para `robos/dados/sulamerica_revisao.csv`, com
+3 candidatos. Preencha "CNES escolhido" (ou "nenhum") no Excel, salve como CSV e rode o
+comando de novo para incorporar. A cada versão nova da ANS, `ans.cjs` gera a planilha completa
+da SulAmérica: remove os vinculados que saíram da rede, retira dos Planos os rótulos que
+sumiram desde a base (Exato/Clássico/Especial/Executivo/Prestige/Direto, com Enf/Apt pelo
+QC/QP do nome do plano; "Todos os planos" vira a lista explícita) e inclui hospitais que
+entraram depois da base. Registros sem vínculo nunca mudam. Importe com "Atualizar a rede
+SulAmérica". A leitura da rede atual usa a API pública do Firestore (1 leitura por registro);
+com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
 No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
 `robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada, Liv Saúde e ANS
