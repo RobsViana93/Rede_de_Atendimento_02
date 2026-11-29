@@ -106,6 +106,38 @@
             limpar() { geracao++; dados = []; carregado = false; pendente = null; }
         };
     }
+    // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
+    // operadora ficam fora do escopo e nunca são alterados ou excluídos.
+    function calcularAtualizacao(existentes, registros, op) {
+        const ufs = new Set(registros.map(r => r.estado));
+        const campos = ['nome', 'estado', 'cidade', 'tipo', 'modalidades', 'planos'];
+        const noEscopo = [], foraDoEscopo = [];
+        existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
+            .forEach(e => (e.operadoras.length === 1 ? noEscopo : foraDoEscopo).push(e));
+        const atuais = indice(noEscopo), usados = new Set();
+        const novos = [], alterados = [];
+        let iguais = 0;
+        registros.forEach(registro => {
+            const candidato = (atuais.get(chave(registro)) || []).find(e => !usados.has(e.id));
+            if (!candidato) { novos.push(registro); return; }
+            usados.add(candidato.id);
+            const mudou = campos.some(c => String(candidato[c] ?? '') !== String(registro[c] ?? ''));
+            if (mudou) alterados.push({ id: candidato.id, dados: registro, antes: candidato });
+            else iguais++;
+        });
+        const removidos = noEscopo.filter(e => !usados.has(e.id));
+        return { ufs: [...ufs].sort(), novos, alterados, removidos, iguais, foraDoEscopo: foraDoEscopo.length,
+            totalAtual: noEscopo.length };
+    }
+    function criarAtualizacao(collection, plano, tamanho = 400) {
+        if (!Number.isInteger(tamanho) || tamanho < 1 || tamanho > 400) throw new Error('Tamanho de lote inválido');
+        const itens = [
+            ...plano.novos.map(dados => ({ ref: collection.doc(), dados })),
+            ...plano.alterados.map(a => ({ ref: collection.doc(a.id), dados: a.dados })),
+            ...plano.removidos.map(e => ({ ref: collection.doc(e.id), excluir: true }))
+        ];
+        return { itens, confirmados: 0, tamanho, atualizacao: true };
+    }
     function criarImportacao(collection, registros, tamanho = 400) {
         if (!Number.isInteger(tamanho) || tamanho < 1 || tamanho > 400) throw new Error('Tamanho de lote inválido');
         return { itens: registros.map(dados => ({ ref: collection.doc(), dados })), confirmados: 0, tamanho };
@@ -122,14 +154,15 @@
                 lote.push(item); bytes += tamanho;
             }
             const batch = db.batch();
-            lote.forEach(item => batch.set(item.ref, item.dados));
+            lote.forEach(item => item.excluir ? batch.delete(item.ref) : batch.set(item.ref, item.dados));
             await batch.commit();
             antesDoLote();
             importacao.confirmados += lote.length;
-            onLote(lote.map(item => ({ ...item.dados, id: item.ref.id })));
+            onLote(lote.filter(item => !item.excluir).map(item => ({ ...item.dados, id: item.ref.id })),
+                lote.filter(item => item.excluir).map(item => item.ref.id));
             onProgresso(importacao.confirmados, importacao.itens.length);
         }
     }
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
-        indice, criarRepositorio, criarImportacao, enviarImportacao };
+        indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao };
 });

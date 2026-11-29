@@ -105,3 +105,33 @@ test('sessão encerrada impede o próximo lote', async () => {
         envio, () => { ativo = false; }, () => {}, () => { if (!ativo) throw Error('Sessão encerrada'); }), /Sessão encerrada/);
     assert.equal(lotes, 1); assert.equal(envio.confirmados, 400);
 });
+
+test('atualização da operadora: novos, alterados, removidos e escopo protegido', async () => {
+    const amil = (nome, extra = {}) => ({ ...registro(nome), ...extra });
+    const existentes = [
+        { ...amil('Igual'), id: 'a' },
+        { ...amil('Muda', { planos: 'Prata' }), id: 'b' },
+        { ...amil('Saiu'), id: 'c' },
+        { ...amil('Outra UF', { estado: 'RJ' }), id: 'd' },
+        { ...amil('Saiu', { operadoras: ['amil-selecionada'] }), id: 'e' },
+        { ...amil('Compartilhado', { operadoras: ['amil', 'bradesco'] }), id: 'f' }
+    ];
+    const planilha = [amil('Igual'), amil('Muda', { planos: 'Ouro' }), amil('Novo')];
+    const plano = D.calcularAtualizacao(existentes, planilha, 'amil');
+    assert.deepEqual(plano.ufs, ['SP']);
+    assert.deepEqual(plano.novos.map(r => r.nome), ['Novo']);
+    assert.deepEqual(plano.alterados.map(a => a.id), ['b']);
+    assert.deepEqual(plano.removidos.map(r => r.id), ['c']);
+    assert.equal(plano.iguais, 1); assert.equal(plano.foraDoEscopo, 1); assert.equal(plano.totalAtual, 3);
+
+    let serial = 0;
+    const ops = [], adicionados = [], removidos = [];
+    const envio = D.criarAtualizacao({ doc: id => ({ id: id || 'novo-' + ++serial }) }, plano);
+    await D.enviarImportacao({ batch: () => ({
+        set: (ref, dados) => ops.push(['set', ref.id, dados.planos]),
+        delete: ref => ops.push(['delete', ref.id]),
+        commit: async () => {}
+    }) }, envio, (rows, ids) => { adicionados.push(...rows.map(r => r.id)); removidos.push(...ids); });
+    assert.deepEqual(ops, [['set', 'novo-1', ''], ['set', 'b', 'Ouro'], ['delete', 'c']]);
+    assert.deepEqual(adicionados, ['novo-1', 'b']); assert.deepEqual(removidos, ['c']);
+});

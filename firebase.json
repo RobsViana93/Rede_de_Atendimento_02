@@ -22,6 +22,8 @@
       ".env.*",
       "**/*.log",
       "tests/**",
+      "robos/**",
+      ".claude/**",
       "download"
     ],
     "headers": [

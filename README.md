@@ -98,6 +98,25 @@ Na leitura, grafias reconhecidas de documentos antigos são normalizadas apenas
 em memória. Nenhum documento existente é migrado ou sobrescrito automaticamente.
 Duplicatas existentes são preservadas para revisão manual.
 
+## Atualização semanal da Amil
+
+`robos/amil.cjs` coleta o resumo da rede PME (Linha Amil) em kitcorretoramil.com.br,
+sem dependências npm, e grava em `robos/saida/` (fora do Git e do deploy) a planilha
+no formato de importação, um JSON e um relatório com o que entrou, saiu ou mudou
+desde a coleta anterior. Sem argumentos coleta as 27 UFs; `node robos/amil.cjs RJ`
+coleta só as UFs informadas. Os códigos (H, PS, M...) viram os nomes da legenda;
+`*`/`**` indicam acomodação apenas QP/QC no plano; laboratórios e clínicas recebem
+Tipo `clinica` e Modalidade `Clínica/Laboratório`.
+
+No Windows, a tarefa agendada "Rede de Atendimento - Robo Amil" executa
+`robos/executar-amil.cmd` toda segunda às 7h (log em `robos/saida/execucoes.log`).
+
+No admin, ao enviar uma planilha de uma única operadora, a opção **Atualizar a rede**
+inclui novos registros, atualiza os alterados e remove os que saíram, apenas para
+essa operadora e nas UFs presentes na planilha. Registros com mais de uma operadora
+não são alterados. O resumo é exibido antes da gravação, com alerta se mais de 20%
+dos registros atuais forem removidos.
+
 ## Segurança
 
 Leitura de `hospitais` é pública. Criação e atualização exigem autenticação pelo

@@ -15,5 +15,8 @@ firestore-debug.log
 .DS_Store
 Thumbs.db
 
+# Planilhas geradas pelos robôs de coleta
+robos/saida/
+
 # Dependências
 node_modules/

@@ -284,6 +284,7 @@ function criarModalDuplicatas(duplicatas, callback) {
             let importacaoPendente = null;
             let errosPlanilha = [];
             let ignoradosUpload = 0;
+            let operadoraAtualizacao = null;
             let versaoSessao = 0;
             function exigirSessao(versao) {
                 if (versao !== versaoSessao || !auth.currentUser) throw new Error('Sessão alterada. Entre novamente.');
@@ -508,6 +509,17 @@ function criarModalDuplicatas(duplicatas, callback) {
                         errosPlanilha.map(erro => '<li>Linha ' + erro.linha + ': ' + escaparHTML(erro.problemas.join('; ')) + '</li>').join('') + '</ul></div>' : '') +
                     '<ul>' + dadosUpload.slice(0, 5).map(item => '<li>' + escaparHTML(item.nome) + ' — ' +
                         escaparHTML(item.cidade) + ', ' + escaparHTML(item.estado) + '</li>').join('') + '</ul>';
+                const ops = new Set(dadosUpload.flatMap(r => r.operadoras));
+                operadoraAtualizacao = ops.size === 1 && dadosUpload.every(r => r.operadoras.length === 1) ? [...ops][0] : null;
+                if (operadoraAtualizacao) {
+                    const ufs = [...new Set(dadosUpload.map(r => r.estado))].sort();
+                    previewTableContainer.insertAdjacentHTML('beforeend',
+                        '<label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px;border:1px solid #CBD5E1;border-radius:8px">' +
+                        '<input type="checkbox" id="modoAtualizacao" style="margin-top:3px"> <span><strong>Atualizar a rede ' +
+                        escaparHTML(getOperadoraNome(operadoraAtualizacao)) + '</strong> em ' + escaparHTML(ufs.join(', ')) +
+                        ': inclui novos, atualiza alterados e <strong>remove</strong> os registros desta operadora que não estão na planilha. ' +
+                        'Outras operadoras e outros estados não são alterados.</span></label>');
+                }
                 uploadPreview.classList.remove('hidden');
                 confirmUploadBtn.textContent = 'Confirmar Upload';
                 confirmUploadBtn.disabled = errosPlanilha.length > 0 || dadosUpload.length === 0;
@@ -1060,6 +1072,29 @@ function criarModalDuplicatas(duplicatas, callback) {
                 const sessao = versaoSessao;
                 definirOcupado(true);
                 try {
+                    if (!importacaoPendente && operadoraAtualizacao && document.getElementById('modoAtualizacao')?.checked) {
+                        confirmUploadBtn.textContent = 'Comparando com o portal...';
+                        const dados = await repositorio.carregar(true);
+                        atualizarDadosLocais(dados);
+                        const plano = RedeData.calcularAtualizacao(dados, dadosUpload, operadoraAtualizacao);
+                        const exemplos = (lista, f) => lista.slice(0, 5).map(x => '  • ' + f(x)).join('\n');
+                        const nome = r => r.nome + ' — ' + r.cidade + '/' + r.estado;
+                        const queda = plano.totalAtual > 0 && plano.removidos.length / plano.totalAtual > 0.2;
+                        const resumo = 'Atualizar ' + getOperadoraNome(operadoraAtualizacao) + ' em ' + plano.ufs.join(', ') + '\n\n' +
+                            'Hoje no portal: ' + plano.totalAtual + '\n' +
+                            'Novos: ' + plano.novos.length + '\n' + exemplos(plano.novos, nome) + '\n' +
+                            'Alterados: ' + plano.alterados.length + '\n' + exemplos(plano.alterados, a => nome(a.dados)) + '\n' +
+                            'Removidos: ' + plano.removidos.length + '\n' + exemplos(plano.removidos, nome) + '\n' +
+                            'Sem mudança: ' + plano.iguais +
+                            (plano.foraDoEscopo ? '\nCom mais de uma operadora (não alterados): ' + plano.foraDoEscopo : '') +
+                            (queda ? '\n\nATENÇÃO: mais de 20% dos registros atuais serão removidos. Confira se a planilha está completa.' : '') +
+                            '\n\nConfirmar?';
+                        if (!plano.novos.length && !plano.alterados.length && !plano.removidos.length) {
+                            alert('Nenhuma mudança: o portal já está igual à planilha.'); return;
+                        }
+                        if (!confirm(resumo)) return;
+                        importacaoPendente = RedeData.criarAtualizacao(hospitaisCollection, plano);
+                    }
                     if (!importacaoPendente) {
                         confirmUploadBtn.textContent = 'Verificando duplicatas...';
                         const dados = await repositorio.carregar(true);
@@ -1086,12 +1121,17 @@ function criarModalDuplicatas(duplicatas, callback) {
                     }
                     exigirSessao(sessao);
                     await RedeData.enviarImportacao(db, importacaoPendente,
-                        registros => atualizarDadosLocais(repositorio.adicionar(registros)),
+                        (registros, removidos = []) => {
+                            repositorio.adicionar(registros);
+                            atualizarDadosLocais(repositorio.remover(removidos));
+                        },
                         (salvos, total) => {
                             confirmUploadBtn.textContent = 'Enviados ' + salvos + ' de ' + total;
                             previewTableContainer.textContent = 'Enviados ' + salvos + ' de ' + total + '. Ignorados: ' + ignoradosUpload;
                         }, () => exigirSessao(sessao));
-                    alert(importacaoPendente.confirmados + ' registros confirmados. Ignorados: ' + ignoradosUpload + '.');
+                    alert(importacaoPendente.atualizacao
+                        ? 'Atualização concluída: ' + importacaoPendente.confirmados + ' inclusões, alterações e remoções gravadas.'
+                        : importacaoPendente.confirmados + ' registros confirmados. Ignorados: ' + ignoradosUpload + '.');
                     importacaoPendente = null; dadosUpload = []; fileInput.value = '';
                     uploadPreview.classList.add('hidden');
                 } catch (error) {
