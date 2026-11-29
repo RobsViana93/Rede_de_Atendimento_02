@@ -135,3 +135,16 @@ test('atualização da operadora: novos, alterados, removidos e escopo protegido
     assert.deepEqual(ops, [['set', 'novo-1', ''], ['set', 'b', 'Ouro'], ['delete', 'c']]);
     assert.deepEqual(adicionados, ['novo-1', 'b']); assert.deepEqual(removidos, ['c']);
 });
+
+test('atualização preserva grafia, tipo clínica/laboratório e ignora ordem dos itens', () => {
+    const atual = { nome: 'Hospital São Lucas', cidade: 'São Gonçalo', estado: 'RJ', tipo: 'laboratorio',
+        operadoras: ['amil-selecionada'], modalidades: 'Pronto Socorro, Hospital Eletivo', planos: 'Amil S380, Amil S450', id: 'x' };
+    const novo = { nome: 'HOSPITAL SAO LUCAS', cidade: 'Sao Goncalo', estado: 'RJ', tipo: 'clinica',
+        operadoras: ['amil-selecionada'], modalidades: 'Hospital Eletivo, Pronto Socorro', planos: 'Amil S450, Amil S380' };
+    assert.equal(D.calcularAtualizacao([atual], [novo], 'amil-selecionada').iguais, 1);
+    const plano = D.calcularAtualizacao([atual], [{ ...novo, planos: 'Amil S750' }], 'amil-selecionada');
+    assert.equal(plano.alterados.length, 1);
+    const { nome, cidade, tipo, planos } = plano.alterados[0].dados;
+    assert.deepEqual({ nome, cidade, tipo, planos }, { nome: 'Hospital São Lucas', cidade: 'São Gonçalo', tipo: 'laboratorio', planos: 'Amil S750' });
+    assert.equal(D.calcularAtualizacao([atual], [{ ...novo, tipo: 'hospital' }], 'amil-selecionada').alterados[0].dados.tipo, 'hospital');
+});

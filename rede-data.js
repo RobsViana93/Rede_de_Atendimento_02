@@ -110,7 +110,8 @@
     // operadora ficam fora do escopo e nunca são alterados ou excluídos.
     function calcularAtualizacao(existentes, registros, op) {
         const ufs = new Set(registros.map(r => r.estado));
-        const campos = ['nome', 'estado', 'cidade', 'tipo', 'modalidades', 'planos'];
+        const itens = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean).sort().join('|');
+        const clinicaOuLab = t => t === 'clinica' || t === 'laboratorio';
         const noEscopo = [], foraDoEscopo = [];
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
             .forEach(e => (e.operadoras.length === 1 ? noEscopo : foraDoEscopo).push(e));
@@ -121,8 +122,13 @@
             const candidato = (atuais.get(chave(registro)) || []).find(e => !usados.has(e.id));
             if (!candidato) { novos.push(registro); return; }
             usados.add(candidato.id);
-            const mudou = campos.some(c => String(candidato[c] ?? '') !== String(registro[c] ?? ''));
-            if (mudou) alterados.push({ id: candidato.id, dados: registro, antes: candidato });
+            // Nome e cidade casam pela chave normalizada: mantém a grafia (acentos) já cadastrada.
+            // Clínica e laboratório não são distinguidos nas fontes: mantém o tipo já cadastrado.
+            const dados = { ...registro, nome: candidato.nome, cidade: candidato.cidade,
+                tipo: clinicaOuLab(candidato.tipo) && clinicaOuLab(registro.tipo) ? candidato.tipo : registro.tipo };
+            const mudou = dados.tipo !== candidato.tipo ||
+                ['modalidades', 'planos'].some(c => itens(candidato[c]) !== itens(dados[c]));
+            if (mudou) alterados.push({ id: candidato.id, dados, antes: candidato });
             else iguais++;
         });
         const removidos = noEscopo.filter(e => !usados.has(e.id));

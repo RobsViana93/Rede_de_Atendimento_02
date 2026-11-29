@@ -1,13 +1,32 @@
 #!/usr/bin/env node
-// Coleta a rede Amil (Linha Amil PME) do kitcorretoramil.com.br e gera a planilha
-// no formato de importação do portal. Uso: node robos/amil.cjs [UF ...]   (padrão: RJ)
+// Coleta o resumo da rede PME do kitcorretoramil.com.br e gera a planilha no formato
+// de importação do portal. Uso: node robos/amil.cjs [amil|selecionada] [UF ...]
+// (padrão: amil, todas as UFs)
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const { gerarXlsx } = require('./xlsx.cjs');
+const RedeData = require('../rede-data.js');
 
 const URL_AJAX = 'https://kitcorretoramil.com.br/wp-admin/admin-ajax.php';
-const LINHA = 'Linha Amil';
+const LINHAS = {
+    amil: {
+        linha: 'Linha Amil', operadora: 'amil', prefixo: 'amil',
+        async grupos(estado) {
+            const [bronze, prataOuro, platinum] = await Promise.all([
+                planos(this.linha, 'bronze', estado), planos(this.linha, ['prata', 'ouro'], estado),
+                planos(this.linha, 'platinum', estado)]);
+            const nPrata = prataOuro.filter(n => /prata/i.test(n)).length;
+            return { bronze, prata: prataOuro.slice(0, nPrata), ouro: prataOuro.slice(nPrata), platinum };
+        }
+    },
+    selecionada: {
+        linha: 'Linha Selecionada', operadora: 'amil-selecionada', prefixo: 'amil-selecionada',
+        // O site mostra só as 3 primeiras colunas (Nacional: S380, S450, S750); a 4ª (S80) fica oculta.
+        async grupos(estado) { return { amil: (await planos(this.linha, 'amil', estado)).slice(0, 3) }; }
+    }
+};
+let cfg = LINHAS.amil;
 const ESTADOS = {
     AC: 'Acre', AL: 'Alagoas', AP: 'Amapá', AM: 'Amazonas', BA: 'Bahia', CE: 'Ceará', DF: 'Distrito Federal',
     ES: 'Espírito Santo', GO: 'Goiás', MA: 'Maranhão', MT: 'Mato Grosso', MS: 'Mato Grosso do Sul',
@@ -17,7 +36,7 @@ const ESTADOS = {
 };
 const LEGENDA = {
     'H': 'Hospital Eletivo', 'H CARD': 'Hospital Cardiológico', 'HD': 'Hospital Dia',
-    'H ORT': 'Hospital Cirurgia Ortopédica', 'M': 'Maternidade', 'HP': 'Hospital Pediátrico',
+    'H ORT': 'Hospital de Cirurgia Ortopédica', 'M': 'Maternidade', 'HP': 'Hospital Pediátrico',
     'PA': 'Pronto Atendimento', 'PS': 'Pronto Socorro', 'PS CARD': 'Pronto Socorro Cardiológico',
     'PS OBST': 'Pronto Socorro Obstétrico', 'PSI': 'Pronto Socorro Infantil', 'PSO': 'Pronto Socorro Ortopédico'
 };
@@ -39,8 +58,8 @@ async function post(action, corpo) {
     }
 }
 
-async function planos(produto, estado) {
-    const r = await post('kc_get_planos_rede', { produto, regiao: estado, pf: 'false', linhas_de_planos: LINHA });
+async function planos(linha, produto, estado) {
+    const r = await post('kc_get_planos_rede', { produto, regiao: estado, pf: 'false', linhas_de_planos: linha });
     const ordemProduto = { prata: 0, ouro: 1, platinum: 2 };
     const lista = (r.data || []).map(p => p.attributes).sort((a, b) =>
         ((ordemProduto[a.produto] ?? 99) - (ordemProduto[b.produto] ?? 99)) ||
@@ -58,7 +77,7 @@ const titulo = s => String(s).toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m,
 
 function lerCelula(valor) {
     const texto = String(valor || '').trim();
-    if (!texto) return null;
+    if (!texto || texto.startsWith('<i')) return null;
     if (texto.startsWith('<svg')) return { codigos: [], marca: '' };
     const partes = texto.split(' - ').map(s => s.trim()).filter(Boolean);
     const marcas = partes.map(p => (p.match(/\*+$/) || [''])[0]);
@@ -70,22 +89,17 @@ function lerCelula(valor) {
 async function coletarEstado(uf) {
     const estado = ESTADOS[uf];
     if (!estado) throw new Error(`UF desconhecida: ${uf}`);
-    const [pBronze, pPrataOuro, pPlatinum] = await Promise.all([
-        planos('bronze', estado), planos(['prata', 'ouro'], estado), planos('platinum', estado)]);
-    const nPrata = pPrataOuro.filter(n => /prata/i.test(n)).length;
-    const grupos = {
-        bronze: pBronze, prata: pPrataOuro.slice(0, nPrata), ouro: pPrataOuro.slice(nPrata), platinum: pPlatinum
-    };
+    const grupos = await cfg.grupos(estado);
     const avisos = [], prestadores = new Map();
     for (const [tipoRede, tipo] of [['Hospitais', 'hospital'], ['Laboratórios', 'clinica']]) {
         const dados = await post('ktc_get_providers',
-            { 'Tipo de Rede': tipoRede, estado, linha: LINHA, pf: 'false', regiao: '' });
+            { 'Tipo de Rede': tipoRede, estado, linha: cfg.linha, pf: 'false', regiao: '' });
         for (const [grupo, nomesPlanos] of Object.entries(grupos)) {
             for (const linha of dados[grupo] || []) {
                 const [nome, , regiao, cidade] = linha;
                 const celulas = linha.slice(4, -1);
                 if (celulas.length > nomesPlanos.length && celulas.slice(nomesPlanos.length).some(c => lerCelula(c)))
-                    avisos.push(`${nome} (${grupo}): coluna de plano sem nome; ignorada`);
+                    avisos.push(`${nome} (${grupo}): plano em coluna oculta no site; ignorado`);
                 const chave = [tipo, nome.trim(), cidade.trim()].join('|');
                 if (!prestadores.has(chave))
                     prestadores.set(chave, { nome: nome.trim(), cidade: titulo(cidade.trim()), regiao, tipo, codigos: new Set(), planos: [] });
@@ -106,7 +120,7 @@ async function coletarEstado(uf) {
     // O portal identifica registros por nome + cidade + UF: quem é hospital e laboratório vira um só registro.
     const unidos = new Map();
     for (const p of [...prestadores.values()].filter(p => p.planos.length)) {
-        const chave = [p.nome, p.cidade].join('|').toLowerCase();
+        const chave = RedeData.chave({ nome: p.nome, cidade: p.cidade, estado: uf });
         const atual = unidos.get(chave);
         if (!atual) { unidos.set(chave, { ...p, laboratorio: p.tipo === 'clinica' }); continue; }
         atual.tipo = 'hospital';
@@ -116,7 +130,7 @@ async function coletarEstado(uf) {
     }
     const ordem = Object.keys(LEGENDA);
     const linhas = [...unidos.values()].map(p => ({
-        Nome: p.nome, Estado: uf, Cidade: p.cidade, Tipo: p.tipo, Operadoras: 'amil',
+        Nome: p.nome, Estado: uf, Cidade: p.cidade, Tipo: p.tipo, Operadoras: cfg.operadora,
         Modalidades: [...ordem.filter(c => p.codigos.has(c)).map(c => LEGENDA[c]),
             ...(p.laboratorio ? ['Clínica/Laboratório'] : [])].join(', '),
         Planos: p.planos.join(', ')
@@ -125,7 +139,9 @@ async function coletarEstado(uf) {
 }
 
 async function main() {
-    const ufs = (process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(ESTADOS)).map(s => s.toUpperCase());
+    const args = process.argv.slice(2);
+    if (LINHAS[String(args[0]).toLowerCase()]) cfg = LINHAS[args.shift().toLowerCase()];
+    const ufs = (args.length ? args : Object.keys(ESTADOS)).map(s => s.toUpperCase());
     const saida = path.join(__dirname, 'saida');
     fs.mkdirSync(saida, { recursive: true });
     const todas = [], relatorio = [];
@@ -139,7 +155,7 @@ async function main() {
     }
     todas.sort((a, b) => a.Tipo.localeCompare(b.Tipo) || a.Cidade.localeCompare(b.Cidade) || a.Nome.localeCompare(b.Nome));
     const data = new Date().toISOString().slice(0, 10);
-    const prefixo = `amil_${ufs.length > 3 ? ufs.length + 'UFs' : ufs.join('-')}_`;
+    const prefixo = `${cfg.prefixo}_${ufs.length > 3 ? ufs.length + 'UFs' : ufs.join('-')}_`;
     const base = path.join(saida, prefixo + data);
     const anterior = fs.readdirSync(saida).filter(f => f.startsWith(prefixo) && /^\S+_\d{4}-\d{2}-\d{2}\.json$/.test(f)
         && f < prefixo + data).sort().pop();
