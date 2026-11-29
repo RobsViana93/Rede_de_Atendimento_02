@@ -106,6 +106,72 @@
             limpar() { geracao++; dados = []; carregado = false; pendente = null; }
         };
     }
+    // ---------- Publicação: cópia compacta da coleção para a página pública ----------
+    // A página pública lê poucos documentos grandes (coleção "publicacao") em vez de um por registro.
+    // Textos repetidos (UF, cidade, tipo, operadoras, modalidades, planos) ficam num dicionário.
+    const LIMITE_PARTE = 900000; // bytes UTF-8 por documento (o Firestore aceita até 1 MiB)
+    function montarPublicacao(registros) {
+        const dic = [], pos = new Map();
+        const ref = t => { t = String(t == null ? '' : t); if (!pos.has(t)) { pos.set(t, dic.length); dic.push(t); } return pos.get(t); };
+        const linhas = registros.map(x => [x.id, String(x.nome || ''), ref(x.estado), ref(x.cidade), ref(x.tipo),
+            ref((x.operadoras || []).join(',')), ref(x.modalidades), ref(x.planos)]);
+        const json = JSON.stringify({ formato: 1, d: dic, r: linhas });
+        const bytes = s => new TextEncoder().encode(s).length;
+        const partes = [];
+        for (let i = 0; i < json.length;) {
+            let fim = Math.min(json.length, i + LIMITE_PARTE);
+            while (bytes(json.slice(i, fim)) > LIMITE_PARTE) fim = i + Math.floor((fim - i) * 0.9);
+            if (fim < json.length && /[\uD800-\uDBFF]/.test(json[fim - 1])) fim--; // não corta par substituto
+            partes.push(json.slice(i, fim));
+            i = fim;
+        }
+        return partes;
+    }
+    function lerPublicacao(partes) {
+        const { formato, d, r } = JSON.parse(partes.join(''));
+        if (formato !== 1) throw new Error('Formato de publicação desconhecido');
+        return r.map(([id, nome, estado, cidade, tipo, operadoras, modalidades, planos]) => ({
+            id, nome, estado: d[estado], cidade: d[cidade], tipo: d[tipo],
+            operadoras: d[operadoras].split(',').filter(Boolean), modalidades: d[modalidades], planos: d[planos]
+        }));
+    }
+    async function publicar(db, colecao, registros) {
+        const partes = montarPublicacao(registros);
+        const versao = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        const meta = { versao, partes: partes.length, total: registros.length, atualizadoEm: new Date().toISOString() };
+        const batch = db.batch(); // atômico: a página nunca vê partes de versões diferentes gravadas pela metade
+        partes.forEach((dados, indice) => batch.set(colecao.doc('parte-' + indice), { versao, indice, dados }));
+        batch.set(colecao.doc('meta'), meta);
+        await batch.commit();
+        return meta;
+    }
+    // Repositório da página pública: lê a publicação (meta + partes); sem publicação válida, lê a coleção completa.
+    function criarRepositorioPublicado(colecaoPublicacao, colecaoCompleta) {
+        const completo = criarRepositorio(colecaoCompleta);
+        let dados = null, pendente = null;
+        const ler = async () => {
+            for (let tentativa = 0; tentativa < 2; tentativa++) {
+                const meta = await colecaoPublicacao.doc('meta').get();
+                if (!meta.exists) break;
+                const { versao, partes } = meta.data();
+                const docs = await Promise.all(Array.from({ length: partes }, (_, i) => colecaoPublicacao.doc('parte-' + i).get()));
+                if (docs.every(doc => doc.exists && doc.data().versao === versao)) {
+                    const lista = lerPublicacao(docs.map(doc => doc.data().dados));
+                    lista.publicadoEm = meta.data().atualizadoEm;
+                    return lista;
+                }
+            }
+            return completo.carregar(true);
+        };
+        return {
+            async carregar(forcar = false) {
+                if (pendente) return pendente;
+                if (dados && !forcar) return dados;
+                pendente = ler().catch(() => completo.carregar(true));
+                try { dados = await pendente; return dados; } finally { pendente = null; }
+            }
+        };
+    }
     // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
     // operadora ficam fora do escopo e nunca são alterados ou excluídos.
     function calcularAtualizacao(existentes, registros, op) {
@@ -170,5 +236,6 @@
         }
     }
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
-        indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao };
+        indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
+        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado };
 });

@@ -100,3 +100,19 @@ test('outras coleções negam leitura e escrita mesmo com email/senha', async ()
     await resultado(await pedido('GET', 'privado/documento', undefined, token()), 403);
     await resultado(await pedido('PATCH', 'privado/outro', valido(), token()), 403);
 });
+test('publicação: leitura pública e gravação só pelo admin com formato válido', async () => {
+    const meta = { versao: 'v1', partes: 1, total: 1, atualizadoEm: '2026-11-29T12:00:00.000Z' };
+    const parte = { versao: 'v1', indice: 0, dados: '{"formato":1,"d":[],"r":[]}' };
+    await resultado(await pedido('PATCH', 'publicacao/meta', meta, token()), 200);
+    await resultado(await pedido('PATCH', 'publicacao/parte-0', parte, token()), 200);
+    await resultado(await pedido('GET', 'publicacao/meta'), 200);
+    await resultado(await pedido('GET', 'publicacao/parte-0'), 200);
+    await resultado(await pedido('PATCH', 'publicacao/meta', meta), 403);
+    await resultado(await pedido('PATCH', 'publicacao/parte-1', parte, token('anonymous')), 403);
+    for (const [id, dados] of [['meta', { ...meta, extra: 'x' }], ['meta', { ...meta, partes: 0 }], ['meta', { ...meta, total: 'um' }],
+        ['parte-0', { ...parte, dados: 123 }], ['parte-0', { versao: 'v1', dados: 'x' }], ['outro', meta], ['parte-x', parte]]) {
+        await resultado(await pedido('PATCH', 'publicacao/' + id, dados, token()), 403);
+    }
+    await resultado(await pedido('DELETE', 'publicacao/parte-0'), 403);
+    await resultado(await pedido('DELETE', 'publicacao/parte-0', undefined, token()), 200);
+});

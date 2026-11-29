@@ -225,6 +225,12 @@
             </header>
 
             <main class="main-content">
+                <div id="publicacaoBar" role="status" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:0 0 16px;padding:10px 14px;border:1px solid #CBD5E1;border-radius:10px;background:#F8FAFC;font-size:.9rem">
+                    <span id="publicacaoStatus">Portal: verificando a última publicação...</span>
+                    <button type="button" id="publicarBtn" class="btn btn-secondary btn-sm" title="Publica a cópia dos dados que a página de pesquisa lê">
+                        <i class="fas fa-cloud-upload-alt"></i> Publicar no portal
+                    </button>
+                </div>
                 <div class="admin-tabs">
                     <button class="tab-btn active" data-tab="manual">Cadastro Manual</button>
                     <button class="tab-btn" data-tab="upload">Upload de Planilha</button>

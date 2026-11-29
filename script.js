@@ -11,7 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- VARIÁVEIS GLOBAIS ---
     const hospitaisCollection = db.collection('hospitais');
-    const repositorio = RedeData.criarRepositorio(hospitaisCollection);
+    // Lê a cópia compacta publicada pelo admin (poucas leituras); sem ela, lê a coleção completa.
+    const repositorio = RedeData.criarRepositorioPublicado(db.collection('publicacao'), hospitaisCollection);
     const refreshDataBtn = document.getElementById('refreshDataBtn');
     const dataUpdatedAt = document.getElementById('dataUpdatedAt');
     let carregando = false;
@@ -240,7 +241,9 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
         dadosHospitais = await repositorio.carregar(forcar);
         esconderLoading();
-        dataUpdatedAt.textContent = 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
+        dataUpdatedAt.textContent = dadosHospitais.publicadoEm
+            ? 'Dados atualizados em ' + new Date(dadosHospitais.publicadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+            : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
 
         if (dadosHospitais.length > 0) {
             realizarBusca();

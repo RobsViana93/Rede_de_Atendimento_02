@@ -280,6 +280,9 @@ function criarModalDuplicatas(duplicatas, callback) {
             let dadosHospitais = [];
             let dadosUpload = [];
             const repositorio = RedeData.criarRepositorio(hospitaisCollection);
+            const publicacaoCollection = db.collection('publicacao');
+            const publicacaoStatus = document.getElementById('publicacaoStatus');
+            const publicarBtn = document.getElementById('publicarBtn');
             let operacaoEmAndamento = false;
             let importacaoPendente = null;
             let errosPlanilha = [];
@@ -298,8 +301,37 @@ function criarModalDuplicatas(duplicatas, callback) {
                 uploadArea.setAttribute('aria-disabled', String(ocupado));
                 manualForm.querySelector('button[type="submit"]').disabled = ocupado;
                 reloadViewDataBtn.disabled = ocupado;
+                if (publicarBtn) publicarBtn.disabled = ocupado;
                 document.querySelectorAll('.tab-btn').forEach(btn => { btn.disabled = ocupado; });
             }
+            // --- PUBLICAÇÃO PARA A PÁGINA DE PESQUISA ---
+            // A página pública lê só a cópia compacta (poucas leituras); ela é refeita após cada alteração.
+            const mostrarPublicacao = meta => {
+                if (!publicacaoStatus) return;
+                publicacaoStatus.textContent = meta
+                    ? `Portal publicado em ${new Date(meta.atualizadoEm).toLocaleString('pt-BR')} com ${meta.total} registros.`
+                    : 'Portal sem publicação: a pesquisa está lendo o banco completo. Clique em Publicar no portal.';
+            };
+            async function lerStatusPublicacao() {
+                try { const meta = await publicacaoCollection.doc('meta').get(); mostrarPublicacao(meta.exists ? meta.data() : null); }
+                catch (e) { if (publicacaoStatus) publicacaoStatus.textContent = 'Não foi possível verificar a publicação do portal.'; }
+            }
+            async function publicarPortal() {
+                if (publicacaoStatus) publicacaoStatus.textContent = 'Publicando os dados no portal...';
+                try {
+                    const dados = await repositorio.carregar(); // usa os dados já carregados; não gera leituras novas
+                    mostrarPublicacao(await RedeData.publicar(db, publicacaoCollection, dados));
+                } catch (e) {
+                    console.error('Falha ao publicar:', e);
+                    if (publicacaoStatus) publicacaoStatus.textContent = 'ATENÇÃO: o portal não foi atualizado (' + e.message + '). Clique em Publicar no portal.';
+                }
+            }
+            if (publicarBtn) publicarBtn.addEventListener('click', async () => {
+                if (operacaoEmAndamento) return;
+                const sessao = versaoSessao;
+                definirOcupado(true);
+                try { await publicarPortal(); } finally { if (sessao === versaoSessao) definirOcupado(false); }
+            });
             function atualizarDadosLocais(dados) {
                 dadosHospitais = dados;
                 popularFiltroEstados(); popularFiltroCidades(); aplicarFiltrosETabela(false);
@@ -313,7 +345,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 document.getElementById('duplicateModal')?.remove();
                 document.getElementById('bulkDeleteModal')?.remove();
                 definirOcupado(false); atualizarBadgeSelecionados();
-                if (auth.currentUser) carregarDadosIniciais().catch(() => {});
+                if (auth.currentUser) { carregarDadosIniciais().catch(() => {}); lerStatusPublicacao(); }
             };
 
             // --- ELEMENTOS DO DOM ---
@@ -470,7 +502,9 @@ function criarModalDuplicatas(duplicatas, callback) {
                         const ref = await hospitaisCollection.add(registro);
                         exigirSessao(sessao);
                         atualizarDadosLocais(repositorio.adicionar([{ ...registro, id: ref.id }]));
-                        manualForm.reset(); alert('Cadastro realizado com sucesso!');
+                        manualForm.reset();
+                        await publicarPortal();
+                        alert('Cadastro realizado com sucesso!');
                     } catch (error) {
                         console.error(error); alert('Cadastro interrompido: ' + error.message);
                     } finally { if (sessao === versaoSessao) definirOcupado(false); }
@@ -829,13 +863,14 @@ function criarModalDuplicatas(duplicatas, callback) {
                 const label = nome ? `"${nome}"` : 'este estabelecimento';
                 if (confirm(`Tem certeza que deseja excluir ${label}? Esta ação é permanente.`)) {
                     definirOcupado(true);
-                    await hospitaisCollection.doc(id).delete().then(() => {
-                        alert('Item excluído com sucesso!');
+                    await hospitaisCollection.doc(id).delete().then(async () => {
                         dadosHospitais = repositorio.remover([id]);
                         itensSelecionados.delete(id);
                         popularFiltroEstados();
                         popularFiltroCidades();
                         aplicarFiltrosETabela(false);
+                        await publicarPortal();
+                        alert('Item excluído com sucesso!');
                     }).catch(error => {
                         console.error("Erro ao excluir:", error);
                         alert('Erro ao excluir o item.');
@@ -1015,6 +1050,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 popularFiltroCidades();
                 aplicarFiltrosETabela(false);
 
+                await publicarPortal();
                 alert(`${total} registro(s) excluído(s) com sucesso!`);
             }
 
@@ -1129,6 +1165,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                             confirmUploadBtn.textContent = 'Enviados ' + salvos + ' de ' + total;
                             previewTableContainer.textContent = 'Enviados ' + salvos + ' de ' + total + '. Ignorados: ' + ignoradosUpload;
                         }, () => exigirSessao(sessao));
+                    confirmUploadBtn.textContent = 'Publicando no portal...';
+                    await publicarPortal();
                     alert(importacaoPendente.atualizacao
                         ? 'Atualização concluída: ' + importacaoPendente.confirmados + ' inclusões, alterações e remoções gravadas.'
                         : importacaoPendente.confirmados + ' registros confirmados. Ignorados: ' + ignoradosUpload + '.');

@@ -56,9 +56,15 @@ function ambiente(publico = false) {
         doc: id => ({ id: id || 'novo-' + ++serial, delete: async () => { dados.delete(id); } }),
         add: async row => { const ref = collection.doc(); dados.set(ref.id, row); escritas++; return ref; }
     };
-    const db = { collection: () => collection, batch: () => {
-        const rows = []; return { set: (ref, row) => rows.push([ref.id, row]),
-            commit: async () => { rows.forEach(([id, row]) => dados.set(id, row)); escritas += rows.length; } };
+    // Coleção "publicacao": cópia compacta para a página pública, contada à parte.
+    const publicacao = new Map();
+    const colecaoPublicacao = { doc: id => ({ id, publicacao: true,
+        get: async () => ({ exists: publicacao.has(id), data: () => publicacao.get(id) }) }) };
+    const db = { collection: nome => nome === 'publicacao' ? colecaoPublicacao : collection, batch: () => {
+        const rows = []; return { set: (ref, row) => rows.push([ref, row]),
+            commit: async () => { rows.forEach(([ref, row]) => {
+                if (ref.publicacao) publicacao.set(ref.id, row); else { dados.set(ref.id, row); escritas++; }
+            }); } };
     } };
     let form = {}, matriz = [];
     const context = vm.createContext({ document, RedeData, db,
@@ -71,7 +77,7 @@ function ambiente(publico = false) {
             utils: { sheet_to_json: () => matriz, decode_range: () => ({ s: { r: 0 } }) } }
     });
     vm.runInContext(fs.readFileSync(publico ? 'script.js' : 'admin.js', 'utf8'), context);
-    return { el, dados, alertas, context, auth,
+    return { el, dados, publicacao, alertas, context, auth,
         async entrar() { auth.currentUser = { uid: 'admin' }; callbackAuth(auth.currentUser); await flush(); },
         async iniciarPublico() { eventos.DOMContentLoaded(); await flush(); },
         form: data => { form = data; },
@@ -89,6 +95,9 @@ test('painel importa 850 linhas com uma consulta, mantém filtros locais e event
     await a.planilha(Array.from({ length: 850 }, (_, i) => ['Hospital ' + i, 'SP', 'São Paulo', 'hospital', 'Amil']));
     await a.el('confirmUpload').emitir('click');
     assert.equal(a.escritas, 850); assert.equal(a.leituras, 2); assert.equal(a.dados.size, 850);
+    // Publicação para a página pública feita com os dados em memória, sem nova leitura da coleção.
+    assert.equal(a.publicacao.get('meta').total, 850);
+    assert.equal(RedeData.lerPublicacao([a.publicacao.get('parte-0').dados]).length, 850);
     await a.el('viewSearch').emitir('input'); await a.el('tab-view').emitir('click');
     assert.equal(a.leituras, 2);
     await a.auth.signOut(); await a.entrar();

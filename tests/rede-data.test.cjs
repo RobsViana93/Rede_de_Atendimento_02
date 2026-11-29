@@ -148,3 +148,29 @@ test('atualização preserva grafia, tipo clínica/laboratório e ignora ordem d
     assert.deepEqual({ nome, cidade, tipo, planos }, { nome: 'Hospital São Lucas', cidade: 'São Gonçalo', tipo: 'laboratorio', planos: 'Amil S750' });
     assert.equal(D.calcularAtualizacao([atual], [{ ...novo, tipo: 'hospital' }], 'amil-selecionada').alterados[0].dados.tipo, 'hospital');
 });
+
+test('publicação compacta: ida e volta, várias partes e versão consistente', async () => {
+    const regs = Array.from({ length: 6000 }, (_, i) => ({ id: 'id' + i, nome: 'Hospital São José ' + i + ' ' + 'ç'.repeat(150),
+        estado: i % 2 ? 'RJ' : 'SP', cidade: 'Niterói', tipo: 'hospital', operadoras: ['amil', 'bradesco'],
+        modalidades: 'Pronto Socorro', planos: 'Plano ' + (i % 7) }));
+    const partes = D.montarPublicacao(regs);
+    assert.ok(partes.length > 1);
+    partes.forEach(p => assert.ok(new TextEncoder().encode(p).length <= 900000));
+    assert.deepEqual(D.lerPublicacao(partes), regs);
+
+    const docs = new Map();
+    const colecao = { doc: id => ({ id, get: async () => ({ exists: docs.has(id), data: () => docs.get(id) }) }) };
+    const db = { batch: () => { const ops = []; return { set: (ref, v) => ops.push([ref.id, v]), commit: async () => ops.forEach(([id, v]) => docs.set(id, v)) }; } };
+    const meta = await D.publicar(db, colecao, regs);
+    assert.equal(meta.partes, partes.length); assert.equal(meta.total, 6000);
+    let completas = 0;
+    const completa = { get: async () => { completas++; return { docs: [] }; } };
+    const repo = D.criarRepositorioPublicado(colecao, completa);
+    assert.equal((await repo.carregar()).length, 6000); assert.equal(completas, 0);
+    docs.set('parte-0', { ...docs.get('parte-0'), versao: 'outra' });
+    assert.equal((await D.criarRepositorioPublicado(colecao, completa).carregar()).length, 0);
+    assert.equal(completas, 1);
+    docs.delete('meta');
+    await D.criarRepositorioPublicado(colecao, completa).carregar();
+    assert.equal(completas, 2);
+});

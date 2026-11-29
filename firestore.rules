@@ -42,6 +42,30 @@ service cloud.firestore {
       allow delete: if administrador();
     }
 
+    // Cópia compacta da rede para a página pública (poucos documentos grandes em vez de um por
+    // registro). Publicada pelo admin após cada alteração: "meta" + "parte-0", "parte-1"...
+    function publicacaoValida(id, d) {
+      return (id == 'meta'
+          && d.keys().hasAll(['versao', 'partes', 'total', 'atualizadoEm'])
+          && d.keys().hasOnly(['versao', 'partes', 'total', 'atualizadoEm'])
+          && d.versao is string && d.versao.size() > 0 && d.versao.size() <= 40
+          && d.partes is int && d.partes > 0 && d.partes <= 50
+          && d.total is int && d.total >= 0
+          && d.atualizadoEm is string && d.atualizadoEm.size() <= 40)
+        || (id.matches('parte-[0-9]{1,2}')
+          && d.keys().hasAll(['versao', 'indice', 'dados'])
+          && d.keys().hasOnly(['versao', 'indice', 'dados'])
+          && d.versao is string && d.versao.size() > 0 && d.versao.size() <= 40
+          && d.indice is int && d.indice >= 0
+          && d.dados is string);
+    }
+
+    match /publicacao/{docId} {
+      allow read: if true;
+      allow create, update: if administrador() && publicacaoValida(docId, request.resource.data);
+      allow delete: if administrador();
+    }
+
     // Qualquer outra coleção: negado por padrão.
     match /{document=**} {
       allow read, write: if false;

@@ -67,7 +67,17 @@ e escolha ignorar duplicadas. Operações e uploads simultâneos no mesmo painel
 
 ## Consulta pública
 
-O site carrega a coleção uma vez por abertura, sem assinatura `onSnapshot`.
+O site não lê a coleção `hospitais` documento a documento: lê a **publicação**, uma cópia
+compacta na coleção `publicacao` (`meta` + `parte-0`, `parte-1`...; textos repetidos num
+dicionário, até ~900 KB por documento). Com ~10 mil registros são 2 a 3 leituras por visita,
+em vez de uma por registro (a cota gratuita do Firestore é de 50 mil leituras por dia).
+O admin refaz a publicação, a partir dos dados já carregados na sessão, ao fim de cada
+importação, cadastro e exclusão; a barra no topo do admin mostra a data da última
+publicação e o botão **Publicar no portal** permite refazê-la. A gravação é um único lote
+atômico e a página confere a versão de todas as partes; sem publicação válida, ela volta a
+ler a coleção completa. A página mostra a data da publicação em "Dados atualizados em".
+
+O site carrega os dados uma vez por abertura, sem assinatura `onSnapshot`.
 Busca sem acentos, filtros e Mostrar mais trabalham localmente. Para obter novos
 cadastros sem reabrir a página, use **Atualizar dados**. Se a atualização falhar,
 os últimos resultados bem-sucedidos são preservados e a falha é informada.
@@ -227,7 +237,7 @@ A configuração usa somente localhost e o projeto fictício `demo-rede-tests`.
 Os testes recusam execução sem `FIRESTORE_EMULATOR_HOST` em loopback e não acessam
 o banco de produção. A limpeza de dados acontece apenas nessa base emulada.
 
-Os 10 testes de regras foram executados com sucesso: leitura pública de documento
+Os 11 testes de regras foram executados com sucesso: publicação da página pública, leitura pública de documento
 e coleção, rejeição de escrita sem login/anônima, criação/atualização/exclusão por
 e-mail/senha, rejeição de outros provedores, campos obrigatórios, formatos inválidos,
 limites de texto, opcionais ausentes, exclusão de legado e bloqueio de outras coleções.
