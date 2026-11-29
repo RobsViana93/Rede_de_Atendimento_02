@@ -3,9 +3,7 @@
 // de importação do portal. Uso: node robos/amil.cjs [amil|selecionada] [UF ...]
 // (padrão: amil, todas as UFs)
 'use strict';
-const fs = require('fs');
-const path = require('path');
-const { gerarXlsx } = require('./xlsx.cjs');
+const { titulo, salvarColeta } = require('./comum.cjs');
 const RedeData = require('../rede-data.js');
 
 const URL_AJAX = 'https://kitcorretoramil.com.br/wp-admin/admin-ajax.php';
@@ -71,9 +69,6 @@ async function planos(linha, produto, estado) {
     }
     return lista.map(p => p.plano);
 }
-
-const titulo = s => String(s).toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
-    .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, w => w.toLowerCase());
 
 function lerCelula(valor) {
     const texto = String(valor || '').trim();
@@ -142,8 +137,6 @@ async function main() {
     const args = process.argv.slice(2);
     if (LINHAS[String(args[0]).toLowerCase()]) cfg = LINHAS[args.shift().toLowerCase()];
     const ufs = (args.length ? args : Object.keys(ESTADOS)).map(s => s.toUpperCase());
-    const saida = path.join(__dirname, 'saida', cfg.operadora);
-    fs.mkdirSync(saida, { recursive: true });
     const todas = [], relatorio = [];
     for (const uf of ufs) {
         const { linhas, avisos, planos: p } = await coletarEstado(uf);
@@ -153,33 +146,8 @@ async function main() {
             `  Planos com prestadores: ${Object.values(p).flat().filter(n => linhas.some(l => l.Planos.split(', ').some(x => x.startsWith(n + ' (') || x === n))).join(', ')}`, ...avisos.map(a => '  AVISO: ' + a));
         if (!linhas.length) relatorio.push(`  ALERTA: nenhum prestador retornado para ${uf}; o site pode ter mudado.`);
     }
-    todas.sort((a, b) => a.Tipo.localeCompare(b.Tipo) || a.Cidade.localeCompare(b.Cidade) || a.Nome.localeCompare(b.Nome));
-    const data = new Date().toISOString().slice(0, 10);
-    const prefixo = `${cfg.prefixo}_${ufs.length > 3 ? ufs.length + 'UFs' : ufs.join('-')}_`;
-    const base = path.join(saida, prefixo + data);
-    const anterior = fs.readdirSync(saida).filter(f => f.startsWith(prefixo) && /^\S+_\d{4}-\d{2}-\d{2}\.json$/.test(f)
-        && f < prefixo + data).sort().pop();
-    relatorio.unshift(`Total: ${todas.length} prestadores em ${ufs.length} UF(s) — coleta de ${data}`);
-    if (anterior) {
-        const antes = JSON.parse(fs.readFileSync(path.join(saida, anterior), 'utf8'));
-        const chave = l => [l.Nome, l.Cidade, l.Estado].join(' | ');
-        const mapa = new Map(antes.map(l => [chave(l), l]));
-        const atuais = new Set(todas.map(chave));
-        const entraram = todas.filter(l => !mapa.has(chave(l)));
-        const sairam = antes.filter(l => !atuais.has(chave(l)));
-        const mudaram = todas.filter(l => mapa.has(chave(l)) &&
-            ['Tipo', 'Modalidades', 'Planos'].some(c => mapa.get(chave(l))[c] !== l[c]));
-        relatorio.push('', `Comparação com ${anterior}: ${entraram.length} entraram, ${sairam.length} saíram, ${mudaram.length} mudaram`,
-            ...entraram.map(l => '  + ' + chave(l)), ...sairam.map(l => '  - ' + chave(l)), ...mudaram.map(l => '  ~ ' + chave(l)));
-        if (antes.length && sairam.length / antes.length > 0.2)
-            relatorio.push(`ALERTA: ${sairam.length} de ${antes.length} prestadores sumiram. Confira o site da Amil antes de importar.`);
-    } else relatorio.push('', 'Sem coleta anterior para comparar.');
-    const cabecalhos = ['Nome', 'Estado', 'Cidade', 'Tipo', 'Operadoras', 'Modalidades', 'Planos'];
-    fs.writeFileSync(base + '.xlsx', gerarXlsx('Hospitais', cabecalhos, todas));
-    fs.writeFileSync(base + '.json', JSON.stringify(todas, null, 1));
-    fs.writeFileSync(base + '_relatorio.txt', relatorio.join('\n') + '\n');
-    console.log(relatorio.join('\n'));
-    console.log(`Gerado: ${base}.xlsx`);
+    salvarColeta({ operadora: cfg.operadora, prefixo: `${cfg.prefixo}_${ufs.length > 3 ? ufs.length + 'UFs' : ufs.join('-')}`,
+        linhas: todas, relatorio, fonte: 'o site da Amil' });
 }
 
 main().catch(e => { console.error('ERRO:', e.message); process.exit(1); });

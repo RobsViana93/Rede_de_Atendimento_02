@@ -98,7 +98,7 @@ Na leitura, grafias reconhecidas de documentos antigos são normalizadas apenas
 em memória. Nenhum documento existente é migrado ou sobrescrito automaticamente.
 Duplicatas existentes são preservadas para revisão manual.
 
-## Atualização semanal da Amil e Amil Selecionada
+## Atualização semanal das redes (robôs)
 
 `robos/amil.cjs` coleta o resumo da rede PME em kitcorretoramil.com.br (Linha Amil
 ou, com o argumento `selecionada`, Linha Selecionada), sem dependências npm, e grava
@@ -110,8 +110,19 @@ Selecionada valem os planos exibidos no site (S380, S450, S750); a coluna oculta
 `*`/`**` indicam acomodação apenas QP/QC no plano; laboratórios e clínicas recebem
 Tipo `clinica` e Modalidade `Clínica/Laboratório`.
 
-No Windows, a tarefa agendada "Rede de Atendimento - Robo Amil" executa
-`robos/executar-amil.cmd` toda segunda às 7h para as duas linhas (log em `robos/saida/execucoes.log`).
+`robos/liv.cjs` coleta a rede própria da Liv Saúde no guia médico
+(livtech.livsaude.com.br), rede a rede (Rede 150 a 800, Própria, Executivo...), e usa
+os nomes das redes como Planos. Ficam de fora a rede nacional Mediservice, a rede
+odontológica e profissionais individuais (médicos, psicólogos etc.). Hospitais viram
+`hospital`; laboratórios e centros de diagnóstico, `laboratorio`; clínicas, serviços
+de diagnose e pronto atendimento, `clinica`. Modalidades trazem as especialidades do
+guia e "Urgência e Emergência" quando marcado. Cada cidade de atendimento do
+prestador gera um registro.
+
+No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
+`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada e Liv Saúde
+(log em `robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha,
+do JSON e do relatório comum a todos os robôs.
 
 No admin, ao enviar uma planilha de uma única operadora, a opção **Atualizar a rede**
 inclui novos registros, atualiza os alterados e remove os que saíram, apenas para
