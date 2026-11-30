@@ -120,6 +120,18 @@ Selecionada valem os planos exibidos no site (S380, S450, S750); a coluna oculta
 `*`/`**` indicam acomodação apenas QP/QC no plano; laboratórios e clínicas recebem
 Tipo `clinica` e Modalidade `Clínica/Laboratório`.
 
+`robos/hapvida-unidades.cjs` coleta a rede própria do grupo Hapvida (Hapvida, NotreDame,
+Clinipam, Minas e Porto Alegre) pela API pública da página de unidades
+(www2.hapvida.com.br/unidades): clínicas, prontos atendimentos e laboratórios, que a ANS
+não publica. Cidade e UF saem do endereço em texto livre, conferidas com a lista de
+municípios do IBGE (cache de 30 dias em `robos/cache/`); o que não casar vai para o
+relatório. Ficam de fora unidades administrativas (central de atendimento, biometria,
+autorização), hospitais (vêm da ANS, com os planos; os não achados lá vão para o
+relatório) e clínicas que a ANS já traz. Planos: "Rede própria Hapvida", porque o site
+não informa planos por unidade. A planilha `hapvida_completa_<data>` junta essas unidades
+à última coleta da ANS (`hapvida_ans_*`): importe-a com "Atualizar a rede" da Hapvida, que
+substitui a rede inteira da operadora nas UFs da planilha.
+
 `robos/liv.cjs` coleta a rede própria da Liv Saúde no guia médico
 (livtech.livsaude.com.br), rede a rede (Rede 150 a 800, Própria, Executivo...), e usa
 os nomes das redes como Planos. Ficam de fora a rede nacional Mediservice, a rede
@@ -165,7 +177,7 @@ SulAmérica". A leitura da rede atual usa a API pública do Firestore (1 leitura
 com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
 No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
-`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada, Liv Saúde e ANS
+`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada, Liv Saúde, ANS e rede própria Hapvida
 (log em `robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha,
 do JSON e do relatório comum a todos os robôs.
 

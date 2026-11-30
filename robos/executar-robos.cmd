@@ -17,3 +17,7 @@ set PYTHON=C:\Users\rober\AppData\Local\Python\pythoncore-3.15-64\python.exe
 echo ==== ans %date% %time% ==== >> "robos\saida\execucoes.log"
 %NODE% robos\ans.cjs >> "robos\saida\execucoes.log" 2>&1
 echo codigo de saida: !errorlevel! >> "robos\saida\execucoes.log"
+rem Rede propria da Hapvida (clinicas e laboratorios), junta-se a ultima coleta da ANS.
+echo ==== hapvida-unidades %date% %time% ==== >> "robos\saida\execucoes.log"
+%NODE% robos\hapvida-unidades.cjs >> "robos\saida\execucoes.log" 2>&1
+echo codigo de saida: !errorlevel! >> "robos\saida\execucoes.log"
