@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { gerarXlsx } = require('./xlsx.cjs');
 
-const CABECALHOS = ['Nome', 'Estado', 'Cidade', 'Tipo', 'Operadoras', 'Modalidades', 'Planos'];
+const CABECALHOS = ['Nome', 'Estado', 'Cidade', 'Tipo', 'Operadoras', 'Modalidades', 'Planos', 'Razão Social'];
 
 const titulo = s => String(s).toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
     .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, w => w.toLowerCase());

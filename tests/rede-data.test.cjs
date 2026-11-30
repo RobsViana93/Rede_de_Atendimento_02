@@ -174,3 +174,19 @@ test('publicação compacta: ida e volta, várias partes e versão consistente',
     await D.criarRepositorioPublicado(colecao, completa).carregar();
     assert.equal(completas, 2);
 });
+
+test('razão social: lida da planilha, publicada, comparada na atualização e opcional', () => {
+    const { registros } = D.processarLinhas([
+        { Nome: 'HOSPITAL MONTE KLINIKUM', Estado: 'CE', Cidade: 'Fortaleza', Operadoras: 'bradesco',
+            'Razão Social': ' SEISA SERVICOS INTEGRADOS DE SAUDE LTDA ' },
+        { Nome: 'Sem Razão', Estado: 'CE', Cidade: 'Fortaleza', Operadoras: 'bradesco' }]);
+    assert.equal(registros[0].razaoSocial, 'SEISA SERVICOS INTEGRADOS DE SAUDE LTDA');
+    assert.equal('razaoSocial' in registros[1], false);
+    assert.deepEqual(D.validar({ ...registros[0], razaoSocial: 'x'.repeat(301) }), ['Razão Social: limite de 300 caracteres']);
+    const comId = registros.map((r, i) => ({ ...r, id: 'id' + i }));
+    assert.deepEqual(D.lerPublicacao(D.montarPublicacao(comId)), comId);
+    const existente = { ...registros[0], id: 'a', razaoSocial: 'NOME ANTIGO LTDA' };
+    const plano = D.calcularAtualizacao([existente], [registros[0]], 'bradesco');
+    assert.equal(plano.alterados.length, 1);
+    assert.equal(plano.alterados[0].dados.razaoSocial, 'SEISA SERVICOS INTEGRADOS DE SAUDE LTDA');
+});

@@ -127,6 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const matchTermo = !termo ||
                 normalizar(h.nome).includes(termo) ||
+                normalizar(h.razaoSocial).includes(termo) ||
                 normalizar(h.cidade).includes(termo) ||
                 normalizar(h.estado).includes(termo);
 
@@ -191,6 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <h3 class="result-title">${escaparHTML(h.nome)}</h3>
                         <span class="result-type">${escaparHTML(getTipoNome(h.tipo))}</span>
                     </div>
+                    ${h.razaoSocial ? `<p class="result-razao">${escaparHTML(h.razaoSocial)}</p>` : ''}
                     <p class="result-location">
                         <i class="fas fa-map-marker-alt"></i>
                         ${escaparHTML(h.cidade) || 'Cidade não informada'}${h.estado ? ', ' + escaparHTML(h.estado) : ''}

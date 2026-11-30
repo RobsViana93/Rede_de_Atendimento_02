@@ -82,7 +82,8 @@ const cidadeUf = (cidade, uf) => uf + '|' + RedeData.normalizar(cidade);
 
 function candidatos(registro, porCidade) {
     return (porCidade.get(cidadeUf(registro.cidade, registro.estado)) || [])
-        .map(h => ({ h, s: RedeData.normalizar(h.nome) === RedeData.normalizar(registro.nome) ? 2 : semelhanca(registro.nome, h.nome) }))
+        .map(h => ({ h, s: Math.max(...[h.nome, h.fantasia].filter(Boolean).map(n =>
+            RedeData.normalizar(n) === RedeData.normalizar(registro.nome) ? 2 : semelhanca(registro.nome, n))) }))
         .sort((a, b) => b.s - a.s);
 }
 
@@ -170,7 +171,9 @@ async function gerar({ dados, nomes, versao }) {
     const base = JSON.parse(fs.readFileSync(BASE, 'utf8'));
     const atual = estabelecimentos(dados, nomes);
     const portal = (await lerPortal(OP)).filter(r => r.operadoras.length === 1);
-    const atualPorChave = new Map([...atual.values()].map(h => [RedeData.chave({ nome: h.nome, cidade: h.cidade, estado: h.uf }), h]));
+    // Inclusões de rodadas anteriores podem ter vindo com a razão social (antes do CNES) ou com o nome fantasia.
+    const atualPorChave = new Map([...atual.values()].flatMap(h => [h.nome, h.fantasia].filter(Boolean)
+        .map(nome => [RedeData.chave({ nome, cidade: h.cidade, estado: h.uf }), h])));
     const usados = new Set(), saida = [], rel = { removidos: [], planos: [], verificar: [], novos: [] };
 
     for (const r of portal) {
@@ -188,6 +191,7 @@ async function gerar({ dados, nomes, versao }) {
         usados.add(id);
         const h = atual.get(id);
         if (!h) { rel.removidos.push(`${r.nome} / ${r.cidade} ${r.estado}`); continue; }
+        if (RedeData.normalizar(h.nome) !== RedeData.normalizar(r.nome)) linha['Razão Social'] = h.nome.slice(0, 300);
         if (incluidoPeloRobo) {
             linha.Planos = ORDEM.filter(x => h.rotulos.has(x)).join(', ') || r.planos;
         } else {
@@ -208,11 +212,12 @@ async function gerar({ dados, nomes, versao }) {
     }
     for (const h of atual.values()) {
         if (usados.has(h.id) || h.id in base.estabelecimentos) continue;
-        const k = RedeData.chave({ nome: h.nome, cidade: h.cidade, estado: h.uf });
+        const nome = h.fantasia || h.nome;
+        const k = RedeData.chave({ nome, cidade: h.cidade, estado: h.uf });
         if (saida.some(l => chave({ nome: l.Nome, cidade: l.Cidade, estado: l.Estado }) === k)) continue;
-        saida.push({ Nome: h.nome, Estado: h.uf, Cidade: titulo(h.cidade), ...hospitalAns(h), Operadoras: OP,
-            Planos: ORDEM.filter(x => h.rotulos.has(x)).join(', ') || 'Planos SulAmérica' });
-        rel.novos.push(`${h.nome} / ${titulo(h.cidade)} ${h.uf}`);
+        saida.push({ Nome: nome, Estado: h.uf, Cidade: titulo(h.cidade), ...hospitalAns(h), Operadoras: OP,
+            Planos: ORDEM.filter(x => h.rotulos.has(x)).join(', ') || 'Planos SulAmérica', 'Razão Social': h.razao || '' });
+        rel.novos.push(`${nome} / ${titulo(h.cidade)} ${h.uf}`);
     }
     const vinculados = Object.values(base.vinculos).filter(Boolean).length;
     salvarColeta({ operadora: OP, prefixo: 'sulamerica_ans', linhas: saida, fonte: 'os dados abertos da ANS', relatorio: [

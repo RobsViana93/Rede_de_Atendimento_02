@@ -19,6 +19,10 @@ const CACHE = path.join(__dirname, 'cache');
 const ZIP = path.join(CACHE, 'ans_produtos_prestadores_hospitalares.zip');
 const VERSAO = path.join(CACHE, 'ans_versao.json');
 const PLANOS = path.join(CACHE, 'ans_caracteristicas_produtos.csv');
+// Base pública do CNES (DATASUS, ~57 MB, atualizada mensalmente): nome fantasia de cada estabelecimento.
+const URL_CNES = 'https://s3.sa-east-1.amazonaws.com/ckan.saude.gov.br/CNES/cnes_estabelecimentos_csv.zip';
+const CNES = path.join(CACHE, 'cnes_estabelecimentos.zip');
+const FORMATO_FILTRO = 2; // muda quando ans_filtrar.py passa a gravar campos novos
 const PYTHON = process.env.PYTHON || 'python';
 // Operadora do portal → registros ANS e linhas comerciais. Cada plano entra na primeira linha cujo
 // padrão casa com o nome registrado na ANS (sem acentos, em maiúsculas); os demais vão para "outros".
@@ -82,7 +86,31 @@ async function baixarSeNovo(forcar) {
         console.log('Baixando os nomes dos planos...');
         await baixar(URL_PLANOS, PLANOS);
     }
+    if (!fs.existsSync(CNES) || Date.now() - fs.statSync(CNES).mtimeMs > 7 * 24 * 3600e3) {
+        console.log('Baixando a base do CNES (nomes fantasia)...');
+        await baixar(URL_CNES, CNES);
+    }
     return { versao, nova: true };
+}
+
+// A ANS traz só a razão social; o portal mostra o nome fantasia do CNES e guarda a razão social para a busca.
+// Preenche h.fantasia (nome exibido) e h.razao (só quando difere). Devolve, por operadora, quantos ficaram sem fantasia.
+function aplicarNomesFantasia(dados, json) {
+    const saida = path.join(CACHE, 'cnes_nomes.json');
+    const py = spawnSync(PYTHON, ['-I', path.join(__dirname, 'cnes_nomes.py'), CNES, json, saida], { stdio: 'inherit' });
+    if (py.status !== 0) throw new Error(`Cruzamento com o CNES terminou com código ${py.status}`);
+    const { cnes, cnpj } = JSON.parse(fs.readFileSync(saida, 'utf8'));
+    const semFantasia = {};
+    for (const [op, lista] of Object.entries(dados)) {
+        semFantasia[op] = 0;
+        for (const h of lista) {
+            const f = (h.cnes && cnes[h.cnes.trim().padStart(7, '0')]) || (!h.cnes && cnpj[`${h.cnpj}-${h.ibge}`]);
+            if (!f) semFantasia[op]++;
+            h.fantasia = f || h.nome;
+            h.razao = RedeData.normalizar(h.fantasia) === RedeData.normalizar(h.nome) ? '' : h.nome;
+        }
+    }
+    return semFantasia;
 }
 
 async function main() {
@@ -92,7 +120,7 @@ async function main() {
     const alvos = Object.fromEntries(ATIVAS.map(([op, c]) => [op, c.registros]));
     const json = path.join(CACHE, 'ans_hospitais.json');
     // O filtro (~5 min) só é refeito se a versão da ANS ou as operadoras mudaram.
-    const marca = `${versao} | ${JSON.stringify(alvos)}`;
+    const marca = `${versao} | ${JSON.stringify(alvos)} | formato ${FORMATO_FILTRO}`;
     const estado = JSON.parse(fs.readFileSync(VERSAO, 'utf8'));
     if (estado.filtrada !== marca || !fs.existsSync(json)) {
         console.log('Filtrando a base da ANS (pode levar uns 5 a 15 minutos)...');
@@ -103,6 +131,7 @@ async function main() {
     }
     const dados = JSON.parse(fs.readFileSync(json, 'utf8'));
     const nomes = nomesDosPlanos(PLANOS);
+    const semFantasia = aplicarNomesFantasia(dados, json);
 
     for (const [op, cfg] of ATIVAS) {
         if (cfg.modulo) { await require(cfg.modulo).gerar({ dados: dados[op], nomes, versao }); continue; }
@@ -116,9 +145,10 @@ async function main() {
         const linhas = new Map();
         let semNome = 0;
         for (const h of dados[op]) {
-            const chave = RedeData.chave({ nome: h.nome, cidade: h.cidade, estado: h.uf });
-            const atual = linhas.get(chave) || linhas.set(chave, { ...h, linhas: new Set() }).get(chave);
+            const chave = RedeData.chave({ nome: h.fantasia, cidade: h.cidade, estado: h.uf });
+            const atual = linhas.get(chave) || linhas.set(chave, { ...h, razoes: new Set(), linhas: new Set() }).get(chave);
             atual.urgencia ||= h.urgencia;
+            if (h.razao) atual.razoes.add(h.razao);
             for (const cod of h.planos) {
                 const linha = linhaDoPlano.get(cod);
                 if (!linha) { semNome++; continue; }
@@ -127,9 +157,10 @@ async function main() {
         }
         const ordem = [...cfg.linhas.map(([n]) => n), cfg.outros];
         const saida = [...linhas.values()].map(h => ({
-            Nome: h.nome, Estado: h.uf, Cidade: titulo(h.cidade),
+            Nome: h.fantasia, Estado: h.uf, Cidade: titulo(h.cidade),
             ...hospitalAns(h), Operadoras: op,
-            Planos: ordem.filter(n => h.linhas.has(n)).join(', ')
+            Planos: ordem.filter(n => h.linhas.has(n)).join(', '),
+            'Razão Social': [...h.razoes].join(' / ').slice(0, 300)
         }));
         const porUf = {};
         saida.forEach(l => { porUf[l.Estado] = (porUf[l.Estado] || 0) + 1; });
@@ -137,6 +168,7 @@ async function main() {
         salvarColeta({ operadora: op, prefixo: `${op}_ans`, linhas: saida, fonte: 'os dados abertos da ANS',
             relatorio: [`Fonte: ANS, Produtos e Prestadores Hospitalares (versão ${versao})`,
                 `Registros ANS: ${cfg.registros.join(', ')} | estabelecimentos ativos: ${dados[op].length}`,
+                `Nome fantasia (CNES): ${dados[op].length - semFantasia[op]} de ${dados[op].length}; sem ele, fica a razão social da ANS`,
                 `Com urgência/emergência: ${saida.filter(l => l.Modalidades.includes('Urgência')).length}`,
                 `Por UF: ${Object.entries(porUf).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')}`,
                 `Hospitais por linha de plano: ${ordem.filter(n => porLinha[n]).map(n => `${n} ${porLinha[n]}`).join(', ')}`,

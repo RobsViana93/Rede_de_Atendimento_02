@@ -37,6 +37,8 @@
             if (typeof registro[campo] !== 'string' || registro[campo].length > 10000)
                 erros.push(campo + ': limite de 10.000 caracteres');
         }
+        if (registro.razaoSocial !== undefined && (typeof registro.razaoSocial !== 'string' || registro.razaoSocial.length > 300))
+            erros.push('Razão Social: limite de 300 caracteres');
         return erros;
     }
     function processarLinhas(rows) {
@@ -51,6 +53,9 @@
                 operadoras: [...new Set(tokens.map(operadora).filter(Boolean))],
                 modalidades: String(row.Modalidades || '').trim(), planos: String(row.Planos || '').trim()
             };
+            // Razão social (opcional): a busca do portal também encontra o prestador por ela.
+            const razao = String(row['Razão Social'] || row['Razao Social'] || '').trim();
+            if (razao) registro.razaoSocial = razao;
             const problemas = validar(registro);
             if (desconhecidas.length) problemas.push('Operadoras desconhecidas: ' + desconhecidas.join(', '));
             if (problemas.length) { erros.push({ linha, problemas }); return; }
@@ -114,7 +119,7 @@
         const dic = [], pos = new Map();
         const ref = t => { t = String(t == null ? '' : t); if (!pos.has(t)) { pos.set(t, dic.length); dic.push(t); } return pos.get(t); };
         const linhas = registros.map(x => [x.id, String(x.nome || ''), ref(x.estado), ref(x.cidade), ref(x.tipo),
-            ref((x.operadoras || []).join(',')), ref(x.modalidades), ref(x.planos)]);
+            ref((x.operadoras || []).join(',')), ref(x.modalidades), ref(x.planos), ...(x.razaoSocial ? [String(x.razaoSocial)] : [])]);
         const json = JSON.stringify({ formato: 1, d: dic, r: linhas });
         const bytes = s => new TextEncoder().encode(s).length;
         const partes = [];
@@ -130,9 +135,10 @@
     function lerPublicacao(partes) {
         const { formato, d, r } = JSON.parse(partes.join(''));
         if (formato !== 1) throw new Error('Formato de publicação desconhecido');
-        return r.map(([id, nome, estado, cidade, tipo, operadoras, modalidades, planos]) => ({
+        return r.map(([id, nome, estado, cidade, tipo, operadoras, modalidades, planos, razaoSocial]) => ({
             id, nome, estado: d[estado], cidade: d[cidade], tipo: d[tipo],
-            operadoras: d[operadoras].split(',').filter(Boolean), modalidades: d[modalidades], planos: d[planos]
+            operadoras: d[operadoras].split(',').filter(Boolean), modalidades: d[modalidades], planos: d[planos],
+            ...(razaoSocial ? { razaoSocial } : {})
         }));
     }
     async function publicar(db, colecao, registros) {
@@ -192,7 +198,7 @@
             // Clínica e laboratório não são distinguidos nas fontes: mantém o tipo já cadastrado.
             const dados = { ...registro, nome: candidato.nome, cidade: candidato.cidade,
                 tipo: clinicaOuLab(candidato.tipo) && clinicaOuLab(registro.tipo) ? candidato.tipo : registro.tipo };
-            const mudou = dados.tipo !== candidato.tipo ||
+            const mudou = dados.tipo !== candidato.tipo || (dados.razaoSocial || '') !== (candidato.razaoSocial || '') ||
                 ['modalidades', 'planos'].some(c => itens(candidato[c]) !== itens(dados[c]));
             if (mudou) alterados.push({ id: candidato.id, dados, antes: candidato });
             else iguais++;

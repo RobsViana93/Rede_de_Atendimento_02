@@ -87,7 +87,7 @@ durante uma importação.
 ## Planilha e dados
 
 Cabeçalhos obrigatórios: `Nome`, `Estado`, `Cidade`, `Tipo`, `Operadoras`.
-Cabeçalhos opcionais: `Modalidades`, `Planos`. A primeira aba é importada.
+Cabeçalhos opcionais: `Modalidades`, `Planos`, `Razão Social` (a busca do portal também encontra o prestador por ela). A primeira aba é importada.
 Linhas completamente vazias são ignoradas. Erros indicam a linha original da planilha
 e bloqueiam o envio até a correção e nova seleção do arquivo.
 
@@ -135,7 +135,12 @@ zip (~2,3 GB, em `robos/cache/`, fora do Git) apenas quando a ANS publica versã
 filtro `robos/ans_filtrar.py` (Python, biblioteca padrão) lê o zip sem descompactar e
 mantém só vínculos ativos em planos ativos. Hoje cobre a Bradesco (registros 005711 e
 421715) e o grupo Hapvida (Hapvida, NotreDame Intermédica, H.B. Saúde, Clinipam e Centro
-Clínico Gaúcho): apenas hospitais, com "Urgência e Emergência" quando informado. A base
+Clínico Gaúcho): apenas hospitais, com "Urgência e Emergência" quando informado. A ANS
+traz só a razão social; `robos/cnes_nomes.py` cruza cada estabelecimento com a base
+pública do CNES (DATASUS, ~57 MB, renovada a cada 7 dias em `robos/cache/`) pelo código
+CNES (sem ele, por CNPJ + município) e o Nome passa a ser o nome fantasia (ex.: "SEISA
+SERVICOS INTEGRADOS DE SAUDE LTDA" vira "HOSPITAL MONTE KLINIKUM"); a razão social vai
+para a coluna `Razão Social`, também usada na busca do portal. A base
 liga cada hospital aos planos (`ID_PLANO`, único; `CD_PLANO` se repete entre
 operadoras); os nomes vêm da base "Características dos Produtos"
 (~72 MB, também em `robos/cache/`) e são agrupados em linhas comerciais (Premium, Top

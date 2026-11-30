@@ -30,7 +30,8 @@ with zipfile.ZipFile(caminho_zip) as z:
                 h = resultado[op].setdefault(chave, {
                     'nome': c[idx['NM_ESTABELECIMENTO_SAUDE']].strip(), 'cidade': c[idx['NM_MUNICIPIO']].strip(),
                     'uf': c[idx['SG_UF']].strip(), 'classificacao': c[idx['DE_CLAS_ESTB_SAUDE']].strip(),
-                    'cnes': c[idx['CD_CNES']], 'urgencia': False, 'planos': set()})
+                    'cnes': c[idx['CD_CNES']], 'cnpj': c[idx['CD_CNPJ_ESTB_SAUDE']].strip(),
+                    'ibge': c[idx['CD_MUNICIPIO']].strip(), 'urgencia': False, 'planos': set()})
                 h['urgencia'] |= c[idx['LG_URGENCIA_EMERGENCIA']] == '1'
                 # ID_PLANO é único; CD_PLANO se repete entre operadoras diferentes.
                 h['planos'].add(c[idx['ID_PLANO']])

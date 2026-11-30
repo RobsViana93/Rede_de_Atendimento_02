@@ -71,13 +71,13 @@ test('UF, tipo, operadora e tipos de campos inválidos são negados', async () =
     const casos = [ { estado: 'ZZ' }, { estado: 'sp' }, { tipo: 'farmacia' },
         { operadoras: ['unimed'] }, { operadoras: [] }, { operadoras: 'amil' },
         { nome: 123 }, { nome: '' }, { cidade: 123 }, { cidade: '' },
-        { modalidades: 123 }, { planos: null }, { extra: 'campo não previsto' } ];
+        { modalidades: 123 }, { planos: null }, { razaoSocial: 123 }, { extra: 'campo não previsto' } ];
     for (const [i, invalido] of casos.entries()) {
         await resultado(await pedido('PATCH', 'hospitais/invalido-' + i, { ...valido(), ...invalido }, token()), 403);
     }
 });
 test('limites de texto rejeitam excesso e aceitam valores de fronteira', async () => {
-    for (const [campo, limite] of [['nome', 300], ['cidade', 300], ['modalidades', 10000], ['planos', 10000]]) {
+    for (const [campo, limite] of [['nome', 300], ['cidade', 300], ['modalidades', 10000], ['planos', 10000], ['razaoSocial', 300]]) {
         await resultado(await pedido('PATCH', 'hospitais/limite-' + campo, { ...valido(), [campo]: 'a'.repeat(limite) }, token()), 200);
         await resultado(await pedido('PATCH', 'hospitais/excesso-' + campo, { ...valido(), [campo]: 'a'.repeat(limite + 1) }, token()), 403);
     }

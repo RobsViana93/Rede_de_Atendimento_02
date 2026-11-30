@@ -800,6 +800,14 @@ body {
     white-space: nowrap;
 }
 
+.result-razao {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    margin: -4px 0 6px;
+}
+
 .result-location {
     color: var(--text-secondary);
     font-size: 0.92rem;

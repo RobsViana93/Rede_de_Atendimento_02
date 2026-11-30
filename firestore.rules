@@ -16,7 +16,7 @@ service cloud.firestore {
 
     function estabelecimentoValido(d) {
       return d.keys().hasAll(['nome', 'estado', 'cidade', 'tipo', 'operadoras'])
-        && d.keys().hasOnly(['nome', 'estado', 'cidade', 'tipo', 'operadoras', 'modalidades', 'planos'])
+        && d.keys().hasOnly(['nome', 'estado', 'cidade', 'tipo', 'operadoras', 'modalidades', 'planos', 'razaoSocial'])
         && d.nome is string && d.nome.size() > 0 && d.nome.size() <= 300
         && d.cidade is string && d.cidade.size() > 0 && d.cidade.size() <= 300
         && d.estado in ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']
@@ -24,7 +24,8 @@ service cloud.firestore {
         && d.operadoras is list && d.operadoras.size() > 0 && d.operadoras.size() <= 6
         && d.operadoras.hasOnly(['amil', 'amil-selecionada', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'])
         && d.get('modalidades', '') is string && d.get('modalidades', '').size() <= 10000
-        && d.get('planos', '') is string && d.get('planos', '').size() <= 10000;
+        && d.get('planos', '') is string && d.get('planos', '').size() <= 10000
+        && d.get('razaoSocial', '') is string && d.get('razaoSocial', '').size() <= 300;
     }
 
     // Coleta de estabelecimentos da rede credenciada
