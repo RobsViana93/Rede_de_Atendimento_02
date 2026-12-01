@@ -7,12 +7,10 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { salvarColeta } = require('./comum.cjs');
+const { salvarColeta, listaMunicipios } = require('./comum.cjs');
 const RedeData = require('../rede-data.js');
 
 const URL_UNIDADES = 'https://www2.hapvida.com.br/o/c/unidades?pageSize=500&page=';
-const URL_MUNICIPIOS = 'https://servicodados.ibge.gov.br/api/v1/localidades/municipios';
-const CACHE_MUNICIPIOS = path.join(__dirname, 'cache', 'ibge_municipios.json');
 const SAIDA = path.join(__dirname, 'saida', 'hapvida');
 const PLANOS = 'Rede própria Hapvida';
 const UFS = RedeData.UFS;
@@ -45,16 +43,8 @@ function tipoDaUnidade(categorias, nome) {
 }
 
 async function municipios() {
-    if (!fs.existsSync(CACHE_MUNICIPIOS) || Date.now() - fs.statSync(CACHE_MUNICIPIOS).mtimeMs > 30 * 24 * 3600e3) {
-        const r = await fetch(URL_MUNICIPIOS);
-        if (!r.ok) throw new Error(`IBGE respondeu HTTP ${r.status}`);
-        const lista = (await r.json()).map(m => ({ nome: m.nome, uf: m.microrregiao?.mesorregiao?.UF?.sigla ||
-            m['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla }));
-        fs.mkdirSync(path.dirname(CACHE_MUNICIPIOS), { recursive: true });
-        fs.writeFileSync(CACHE_MUNICIPIOS, JSON.stringify(lista));
-    }
     const porUf = {};
-    for (const m of JSON.parse(fs.readFileSync(CACHE_MUNICIPIOS, 'utf8')))
+    for (const m of await listaMunicipios())
         (porUf[m.uf] ||= []).push({ nome: m.nome, n: palavras(m.nome) });
     return porUf;
 }

@@ -169,6 +169,18 @@ A coluna Planos lista as linhas que o hospital atende; planos sem linha reconhec
 aparecem como "Outros planos Bradesco Saúde" (na Hapvida, "Planos de operadoras incorporadas"). A base não
 traz especialidades.
 
+As clínicas e laboratórios da Bradesco vêm do "buscador" (.xlsb) baixado manualmente em
+bradescoseguros.com.br (Plano de Saúde › Rede de clínicas e consultórios), já que o site bloqueia robôs:
+`node robos/bradesco-clinicas.cjs <arquivo.xlsb>` (requer `pip install pyxlsb`) gera
+`robos/saida/bradesco/bradesco_clinicas_<data>`. A aba "27 ufs" tem uma linha por prestador e
+especialidade; cada nome + cidade + UF vira um registro, com as especialidades em Modalidades e as
+colunas de plano marcadas em Planos. Ficam de fora profissionais individuais (código com 7 ou mais
+dígitos), consultórios com nome de pessoa (prenome comum entre os profissionais, sem palavra como
+Clínica, Centro, Instituto ou Ltda) e hospitais (vêm da ANS); todos vão listados no relatório. Cidades
+seguem a grafia do IBGE e, no DF, as regiões administrativas viram Brasília. A rede de setembro/2026
+gerou 13.690 registros (268 laboratórios). Importe pelo upload comum, não por "Atualizar a rede", que
+substituiria os hospitais da Bradesco; cerca de 400 nomes já existem no portal e aparecem como duplicatas.
+
 A SulAmérica foi cadastrada manualmente (nomes do site da operadora, que só coincidem com os
 da ANS em ~20% dos casos), então `robos/sulamerica.cjs` não gera a rede pela ANS: aplica sobre
 a rede atual do portal apenas o que mudou na ANS desde a base de vínculos.

@@ -90,4 +90,18 @@ async function lerPortal(operadora) {
     });
 }
 
-module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal };
+// Municípios do IBGE [{ nome, uf }], com cache de 30 dias em robos/cache/.
+const CACHE_MUNICIPIOS = path.join(__dirname, 'cache', 'ibge_municipios.json');
+async function listaMunicipios() {
+    if (!fs.existsSync(CACHE_MUNICIPIOS) || Date.now() - fs.statSync(CACHE_MUNICIPIOS).mtimeMs > 30 * 24 * 3600e3) {
+        const r = await fetch('https://servicodados.ibge.gov.br/api/v1/localidades/municipios');
+        if (!r.ok) throw new Error(`IBGE respondeu HTTP ${r.status}`);
+        const lista = (await r.json()).map(m => ({ nome: m.nome, uf: m.microrregiao?.mesorregiao?.UF?.sigla ||
+            m['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla }));
+        fs.mkdirSync(path.dirname(CACHE_MUNICIPIOS), { recursive: true });
+        fs.writeFileSync(CACHE_MUNICIPIOS, JSON.stringify(lista));
+    }
+    return JSON.parse(fs.readFileSync(CACHE_MUNICIPIOS, 'utf8'));
+}
+
+module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal, listaMunicipios };
