@@ -37,7 +37,10 @@ documentos quando atendida pelo servidor.
 Agora o admin lê a mesma cópia compacta que a página pública (`publicacao/meta` e
 `publicacao/parte-N`, poucos documentos grandes), e não um documento por registro:
 
-1. O login lê `meta`, a marca `pendente` e as partes: cerca de 3 a 7 leituras, em vez de uma por registro.
+1. O login lê `meta`, a marca `pendente` e as partes, e a barra de status confere `meta` e `pendente`
+   de novo. Medido em 01/12/2026, com 11.012 registros em 2 partes: **6 leituras por login**
+   (antes, cerca de 11 mil). O uso do console do Firebase também conta na cota: abrir a aba Dados
+   do Firestore pode custar centenas de leituras.
 2. Antes de cada cadastro ou importação, o admin confere `meta` e `pendente` (2 leituras). Só relê as
    partes se outra versão foi publicada (por exemplo, por outro administrador).
 3. Antes de gravar no banco, o admin cria `publicacao/pendente`; a publicação, refeita após cada
