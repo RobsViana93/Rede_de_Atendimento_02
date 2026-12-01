@@ -279,8 +279,9 @@ function criarModalDuplicatas(duplicatas, callback) {
             const hospitaisCollection = db.collection('hospitais');
             let dadosHospitais = [];
             let dadosUpload = [];
-            const repositorio = RedeData.criarRepositorio(hospitaisCollection);
             const publicacaoCollection = db.collection('publicacao');
+            // Lê a cópia compacta publicada (poucas leituras); o banco completo só se ela estiver defasada ou no botão Recarregar.
+            const repositorio = RedeData.criarRepositorioAdmin(hospitaisCollection, publicacaoCollection);
             const publicacaoStatus = document.getElementById('publicacaoStatus');
             const publicarBtn = document.getElementById('publicarBtn');
             let operacaoEmAndamento = false;
@@ -313,14 +314,21 @@ function criarModalDuplicatas(duplicatas, callback) {
                     : 'Portal sem publicação: a pesquisa está lendo o banco completo. Clique em Publicar no portal.';
             };
             async function lerStatusPublicacao() {
-                try { const meta = await publicacaoCollection.doc('meta').get(); mostrarPublicacao(meta.exists ? meta.data() : null); }
+                try {
+                    const [meta, marca] = await Promise.all([publicacaoCollection.doc('meta').get(), publicacaoCollection.doc('pendente').get()]);
+                    mostrarPublicacao(meta.exists ? meta.data() : null);
+                    if (marca.exists && publicacaoStatus) publicacaoStatus.textContent +=
+                        ' ATENÇÃO: há alterações no banco ainda não publicadas. Clique em Publicar no portal.';
+                }
                 catch (e) { if (publicacaoStatus) publicacaoStatus.textContent = 'Não foi possível verificar a publicação do portal.'; }
             }
             async function publicarPortal() {
                 if (publicacaoStatus) publicacaoStatus.textContent = 'Publicando os dados no portal...';
                 try {
                     const dados = await repositorio.carregar(); // usa os dados já carregados; não gera leituras novas
-                    mostrarPublicacao(await RedeData.publicar(db, publicacaoCollection, dados));
+                    const meta = await RedeData.publicar(db, publicacaoCollection, dados);
+                    repositorio.publicado(meta);
+                    mostrarPublicacao(meta);
                 } catch (e) {
                     console.error('Falha ao publicar:', e);
                     if (publicacaoStatus) publicacaoStatus.textContent = 'ATENÇÃO: o portal não foi atualizado (' + e.message + '). Clique em Publicar no portal.';
@@ -489,7 +497,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                     const sessao = versaoSessao;
                     definirOcupado(true);
                     try {
-                        const dados = await repositorio.carregar(true);
+                        const dados = await repositorio.sincronizar();
                         atualizarDadosLocais(dados);
                         const duplicatas = RedeData.indice(dados).get(chaveRegistro(registro)) || [];
                         if (duplicatas.length) {
@@ -499,6 +507,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                             if (acao !== 'prosseguir') return;
                         }
                         exigirSessao(sessao);
+                        await repositorio.marcarAlteracao();
                         const ref = await hospitaisCollection.add(registro);
                         exigirSessao(sessao);
                         atualizarDadosLocais(repositorio.adicionar([{ ...registro, id: ref.id }]));
@@ -863,7 +872,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 const label = nome ? `"${nome}"` : 'este estabelecimento';
                 if (confirm(`Tem certeza que deseja excluir ${label}? Esta ação é permanente.`)) {
                     definirOcupado(true);
-                    await hospitaisCollection.doc(id).delete().then(async () => {
+                    await repositorio.marcarAlteracao().then(() => hospitaisCollection.doc(id).delete()).then(async () => {
                         dadosHospitais = repositorio.remover([id]);
                         itensSelecionados.delete(id);
                         popularFiltroEstados();
@@ -1020,6 +1029,7 @@ function criarModalDuplicatas(duplicatas, callback) {
             async function processarExclusaoEmLotesFirestore(ids, onProgresso) {
                 const CHUNK_SIZE = 400;
                 const total = ids.length;
+                await repositorio.marcarAlteracao();
 
                 for (let i = 0; i < total; i += CHUNK_SIZE) {
                     const chunk = ids.slice(i, i + CHUNK_SIZE);
@@ -1110,7 +1120,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 try {
                     if (!importacaoPendente && operadoraAtualizacao && document.getElementById('modoAtualizacao')?.checked) {
                         confirmUploadBtn.textContent = 'Comparando com o portal...';
-                        const dados = await repositorio.carregar(true);
+                        const dados = await repositorio.sincronizar();
                         atualizarDadosLocais(dados);
                         const plano = RedeData.calcularAtualizacao(dados, dadosUpload, operadoraAtualizacao);
                         const exemplos = (lista, f) => lista.slice(0, 5).map(x => '  • ' + f(x)).join('\n');
@@ -1133,7 +1143,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                     }
                     if (!importacaoPendente) {
                         confirmUploadBtn.textContent = 'Verificando duplicatas...';
-                        const dados = await repositorio.carregar(true);
+                        const dados = await repositorio.sincronizar();
                         atualizarDadosLocais(dados);
                         const indice = RedeData.indice(dados);
                         const duplicatas = dadosUpload.flatMap(registro =>
@@ -1156,6 +1166,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                         importacaoPendente = RedeData.criarImportacao(hospitaisCollection, dadosUpload);
                     }
                     exigirSessao(sessao);
+                    await repositorio.marcarAlteracao();
                     await RedeData.enviarImportacao(db, importacaoPendente,
                         (registros, removidos = []) => {
                             repositorio.adicionar(registros);

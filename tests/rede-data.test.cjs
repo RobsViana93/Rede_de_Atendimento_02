@@ -160,7 +160,8 @@ test('publicação compacta: ida e volta, várias partes e versão consistente',
 
     const docs = new Map();
     const colecao = { doc: id => ({ id, get: async () => ({ exists: docs.has(id), data: () => docs.get(id) }) }) };
-    const db = { batch: () => { const ops = []; return { set: (ref, v) => ops.push([ref.id, v]), commit: async () => ops.forEach(([id, v]) => docs.set(id, v)) }; } };
+    const db = { batch: () => { const ops = []; return { set: (ref, v) => ops.push([ref.id, v]), delete: ref => ops.push([ref.id]),
+        commit: async () => ops.forEach(([id, v]) => v === undefined ? docs.delete(id) : docs.set(id, v)) }; } };
     const meta = await D.publicar(db, colecao, regs);
     assert.equal(meta.partes, partes.length); assert.equal(meta.total, 6000);
     let completas = 0;
@@ -189,4 +190,56 @@ test('razão social: lida da planilha, publicada, comparada na atualização e o
     const plano = D.calcularAtualizacao([existente], [registros[0]], 'bradesco');
     assert.equal(plano.alterados.length, 1);
     assert.equal(plano.alterados[0].dados.razaoSocial, 'SEISA SERVICOS INTEGRADOS DE SAUDE LTDA');
+});
+
+test('admin lê a cópia publicada, relê só quando muda e cai para o banco se a cópia está defasada', async () => {
+    const reg = i => ({ id: 'id' + i, nome: 'Clínica ' + i, estado: 'CE', cidade: 'Fortaleza', tipo: 'clinica',
+        operadoras: ['bradesco'], modalidades: '', planos: '' });
+    const docs = new Map();
+    let leituras = 0, completas = 0;
+    const colecao = { doc: id => ({ id, get: async () => { leituras++; return { exists: docs.has(id), data: () => docs.get(id) }; },
+        set: async v => { docs.set(id, v); } }) };
+    const db = { batch: () => { const ops = []; return { set: (ref, v) => ops.push([ref.id, v]), delete: ref => ops.push([ref.id]),
+        commit: async () => ops.forEach(([id, v]) => v === undefined ? docs.delete(id) : docs.set(id, v)) }; } };
+    const banco = [reg(1), reg(2), reg(3)];
+    const completa = { get: async () => { completas++; return { docs: banco.map(({ id, ...d }) => ({ id, data: () => d })) }; } };
+    await D.publicar(db, colecao, banco.slice(0, 2)); // cópia com 2 de 3 registros
+
+    // Login: lê meta + marca + 1 parte; nenhum documento da coleção.
+    const repo = D.criarRepositorioAdmin(completa, colecao);
+    leituras = 0;
+    assert.equal((await repo.carregar()).length, 2);
+    assert.equal(repo.origem(), 'publicacao'); assert.equal(leituras, 3); assert.equal(completas, 0);
+
+    // Antes de importar, sem nova publicação: só meta + marca.
+    leituras = 0;
+    assert.equal((await repo.sincronizar()).length, 2); assert.equal(leituras, 2);
+
+    // Outro admin publicou: relê as partes.
+    await D.publicar(db, colecao, banco);
+    leituras = 0;
+    assert.equal((await repo.sincronizar()).length, 3); assert.equal(leituras, 3); assert.equal(completas, 0);
+
+    // Gravação sem publicação (importação interrompida): a marca força a leitura do banco.
+    await repo.marcarAlteracao();
+    assert.ok(docs.has('pendente'));
+    assert.equal((await repo.sincronizar()).length, 3);
+    assert.equal(repo.origem(), 'banco'); assert.equal(completas, 1);
+
+    // Publicar apaga a marca; o próximo sincronizar volta a usar a cópia.
+    const meta = await D.publicar(db, colecao, banco);
+    repo.publicado(meta);
+    assert.equal(docs.has('pendente'), false);
+    leituras = 0;
+    await repo.sincronizar();
+    assert.equal(leituras, 2); assert.equal(repo.origem(), 'publicacao'); assert.equal(completas, 1);
+
+    // Atualização da rede substitui pelo id, sem duplicar.
+    assert.equal(repo.adicionar([{ ...reg(1), planos: 'Premium' }]).length, 3);
+    assert.equal(repo.adicionar([reg(4)]).length, 4);
+
+    // Botão Recarregar: sempre o banco. Cópia com partes de versões diferentes também cai para o banco.
+    await repo.carregar(true); assert.equal(completas, 2);
+    docs.set('parte-0', { ...docs.get('parte-0'), versao: 'outra' });
+    await D.criarRepositorioAdmin(completa, colecao).carregar(); assert.equal(completas, 3);
 });

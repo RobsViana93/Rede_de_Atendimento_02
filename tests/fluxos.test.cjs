@@ -58,12 +58,16 @@ function ambiente(publico = false) {
     };
     // Coleção "publicacao": cópia compacta para a página pública, contada à parte.
     const publicacao = new Map();
+    let leiturasPublicacao = 0;
     const colecaoPublicacao = { doc: id => ({ id, publicacao: true,
-        get: async () => ({ exists: publicacao.has(id), data: () => publicacao.get(id) }) }) };
+        get: async () => { leiturasPublicacao++; return { exists: publicacao.has(id), data: () => publicacao.get(id) }; },
+        set: async row => { publicacao.set(id, row); } }) };
     const db = { collection: nome => nome === 'publicacao' ? colecaoPublicacao : collection, batch: () => {
-        const rows = []; return { set: (ref, row) => rows.push([ref, row]),
+        const rows = []; return { set: (ref, row) => rows.push([ref, row]), delete: ref => rows.push([ref]),
             commit: async () => { rows.forEach(([ref, row]) => {
-                if (ref.publicacao) publicacao.set(ref.id, row); else { dados.set(ref.id, row); escritas++; }
+                if (ref.publicacao) { if (row === undefined) publicacao.delete(ref.id); else publicacao.set(ref.id, row); }
+                else if (row === undefined) dados.delete(ref.id);
+                else { dados.set(ref.id, row); escritas++; }
             }); } };
     } };
     let form = {}, matriz = [];
@@ -86,6 +90,7 @@ function ambiente(publico = false) {
             el('fileInput').files = [{ name: 'rede.xlsx' }]; await el('fileInput').emitir('change');
         },
         get leituras() { return leituras; }, get escritas() { return escritas; },
+        get leiturasPublicacao() { return leiturasPublicacao; },
         falharLeitura(value) { falharLeitura = value; }
     };
 }
@@ -153,4 +158,22 @@ test('consulta pública lê uma vez, filtra localmente e só atualiza por ação
     a.falharLeitura(true); await a.el('refreshDataBtn').emitir('click'); await flush();
     assert.match(a.el('resultsContainer').innerHTML, /Hospital/);
     assert.match(a.el('dataUpdatedAt').textContent, /Falha/);
+});
+
+test('com a cópia publicada, login e nova importação não leem a coleção; marca pendente força o banco', async () => {
+    const a = ambiente(); await a.entrar();
+    await a.planilha(Array.from({ length: 300 }, (_, i) => ['Hospital ' + i, 'SP', 'São Paulo', 'hospital', 'Amil']));
+    await a.el('confirmUpload').emitir('click');
+    assert.equal(a.leituras, 2); assert.equal(a.publicacao.has('pendente'), false);
+    await a.auth.signOut(); await a.entrar();
+    assert.equal(a.leituras, 2, 'login lê a cópia publicada');
+    // 1 duplicado + 1 novo: a checagem de duplicatas usa a cópia (meta + marca), sem ler a coleção.
+    await a.planilha([['Hospital 7', 'SP', 'São Paulo', 'hospital', 'Amil'], ['Hospital Novo', 'SP', 'São Paulo', 'hospital', 'Amil']]);
+    const envio = a.el('confirmUpload').emitir('click'); await flush();
+    await a.el('ignorarDuplicata').emitir('click'); await envio;
+    assert.equal(a.leituras, 2); assert.equal(a.escritas, 301); assert.equal(a.publicacao.get('meta').total, 301);
+    // Gravação que não chegou a ser publicada: o próximo admin lê o banco completo.
+    a.publicacao.set('pendente', { desde: '2026-11-30T00:00:00.000Z' });
+    await a.auth.signOut(); await a.entrar();
+    assert.equal(a.leituras, 3);
 });

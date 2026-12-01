@@ -58,7 +58,11 @@ service cloud.firestore {
           && d.keys().hasOnly(['versao', 'indice', 'dados'])
           && d.versao is string && d.versao.size() > 0 && d.versao.size() <= 40
           && d.indice is int && d.indice >= 0
-          && d.dados is string);
+          && d.dados is string)
+        // Marca gravada pelo admin antes de alterar o banco; publicar() a apaga. Presente = cópia defasada.
+        || (id == 'pendente'
+          && d.keys().hasOnly(['desde'])
+          && d.desde is string && d.desde.size() <= 40);
     }
 
     match /publicacao/{docId} {

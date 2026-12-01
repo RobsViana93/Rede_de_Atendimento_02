@@ -113,6 +113,11 @@ test('publicação: leitura pública e gravação só pelo admin com formato vá
         ['parte-0', { ...parte, dados: 123 }], ['parte-0', { versao: 'v1', dados: 'x' }], ['outro', meta], ['parte-x', parte]]) {
         await resultado(await pedido('PATCH', 'publicacao/' + id, dados, token()), 403);
     }
+    await resultado(await pedido('PATCH', 'publicacao/pendente', { desde: '2026-11-30T12:00:00.000Z' }, token()), 200);
+    await resultado(await pedido('PATCH', 'publicacao/pendente', { desde: '2026-11-30T12:00:00.000Z' }), 403);
+    await resultado(await pedido('PATCH', 'publicacao/pendente', { desde: 123 }, token()), 403);
+    await resultado(await pedido('PATCH', 'publicacao/pendente', { desde: 'x', extra: 1 }, token()), 403);
+    await resultado(await pedido('DELETE', 'publicacao/pendente', undefined, token()), 200);
     await resultado(await pedido('DELETE', 'publicacao/parte-0'), 403);
     await resultado(await pedido('DELETE', 'publicacao/parte-0', undefined, token()), 200);
 });

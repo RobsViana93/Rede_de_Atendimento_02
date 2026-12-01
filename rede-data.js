@@ -148,6 +148,7 @@
         const batch = db.batch(); // atômico: a página nunca vê partes de versões diferentes gravadas pela metade
         partes.forEach((dados, indice) => batch.set(colecao.doc('parte-' + indice), { versao, indice, dados }));
         batch.set(colecao.doc('meta'), meta);
+        batch.delete(colecao.doc('pendente')); // a cópia volta a refletir o banco
         await batch.commit();
         return meta;
     }
@@ -176,6 +177,63 @@
                 pendente = ler().catch(() => completo.carregar(true));
                 try { dados = await pendente; return dados; } finally { pendente = null; }
             }
+        };
+    }
+    // Repositório do admin: lê a cópia compacta (meta + partes) em vez de um documento por registro.
+    // Antes de gravar no banco, o admin marca "publicacao/pendente"; publicar() apaga a marca no mesmo lote.
+    // Com a marca presente (publicação falhou ou foi interrompida), a cópia pode estar defasada: lê o banco completo.
+    //   carregar()      dados já carregados; na primeira vez, a cópia (ou o banco, se defasada)
+    //   sincronizar()   antes de comparar/gravar: 2 leituras (meta + marca); relê as partes só se outra versão foi publicada
+    //   carregar(true)  força a leitura completa do banco (botão Recarregar)
+    function criarRepositorioAdmin(colecaoCompleta, colecaoPublicacao) {
+        const completo = criarRepositorio(colecaoCompleta);
+        let dados = [], carregado = false, versao = null, origem = null, geracao = 0, pendente = null;
+        const estado = async () => {
+            const [meta, marca] = await Promise.all([colecaoPublicacao.doc('meta').get({ source: 'server' }),
+                colecaoPublicacao.doc('pendente').get({ source: 'server' })]);
+            return { meta: meta.exists ? meta.data() : null, defasada: marca.exists };
+        };
+        const lerPartes = async meta => {
+            const docs = await Promise.all(Array.from({ length: meta.partes },
+                (_, i) => colecaoPublicacao.doc('parte-' + i).get({ source: 'server' })));
+            if (!docs.every(doc => doc.exists && doc.data().versao === meta.versao)) return null;
+            const lista = lerPublicacao(docs.map(doc => doc.data().dados));
+            return lista.length === meta.total ? lista : null;
+        };
+        const executar = modo => {
+            if (pendente) return pendente;
+            const atual = geracao;
+            pendente = (async () => {
+                let lista = null, novaVersao = null;
+                if (modo !== 'banco') {
+                    const { meta, defasada } = await estado();
+                    if (meta && !defasada) {
+                        if (modo === 'sincronizar' && carregado && origem === 'publicacao' && meta.versao === versao) return dados;
+                        lista = await lerPartes(meta);
+                        novaVersao = meta.versao;
+                    }
+                }
+                if (!lista) { lista = await completo.carregar(true); novaVersao = null; }
+                if (atual !== geracao) throw new Error('Sessão alterada; carregue os dados novamente.');
+                dados = lista; carregado = true; versao = novaVersao; origem = novaVersao ? 'publicacao' : 'banco';
+                return dados;
+            })();
+            return pendente.finally(() => { if (atual === geracao) pendente = null; });
+        };
+        return {
+            carregar(forcar = false) { return !forcar && carregado && !pendente ? Promise.resolve(dados) : executar(forcar ? 'banco' : 'inicial'); },
+            sincronizar() { return executar('sincronizar'); },
+            async marcarAlteracao() { await colecaoPublicacao.doc('pendente').set({ desde: new Date().toISOString() }); },
+            publicado(meta) { if (meta && carregado) { versao = meta.versao; origem = 'publicacao'; } },
+            origem() { return origem; },
+            adicionar(itens) { // inclui ou substitui pelo id (alterações da atualização da rede)
+                const map = new Map(dados.map(item => [item.id, item]));
+                itens.forEach(item => map.set(item.id, item));
+                dados = [...map.values()];
+                return dados;
+            },
+            remover(ids) { const set = new Set(ids); dados = dados.filter(item => !set.has(item.id)); return dados; },
+            limpar() { geracao++; completo.limpar(); dados = []; carregado = false; versao = null; origem = null; pendente = null; }
         };
     }
     // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
@@ -243,5 +301,5 @@
     }
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
-        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado };
+        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin };
 });

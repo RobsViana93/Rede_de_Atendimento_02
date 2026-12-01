@@ -34,22 +34,27 @@ Antes, cada linha da planilha provocava uma consulta de toda a coleção. Para u
 base de N documentos e M linhas, a verificação podia ler aproximadamente N × M
 documentos quando atendida pelo servidor.
 
-Agora:
+Agora o admin lê a mesma cópia compacta que a página pública (`publicacao/meta` e
+`publicacao/parte-N`, poucos documentos grandes), e não um documento por registro:
 
-1. O login carrega a coleção uma vez. Consultas concorrentes compartilham a mesma promessa.
-2. Uma nova importação faz uma consulta ao servidor, compartilhando um carregamento que já esteja em andamento.
-3. Um `Map` agrupa a base por nome, cidade e estado normalizados. Todas as linhas são comparadas em memória.
-4. Duplicatas internas são removidas. Duplicatas da base podem ser ignoradas, canceladas ou enviadas por escolha explícita.
-5. A gravação usa até 400 documentos por lote e uma estimativa conservadora de 4 MiB em UTF-8 para limitar o tamanho dos pedidos.
-6. Cada lote confirmado atualiza a memória e a tabela. Não há consulta completa após gravar ou excluir.
+1. O login lê `meta`, a marca `pendente` e as partes: cerca de 3 a 7 leituras, em vez de uma por registro.
+2. Antes de cada cadastro ou importação, o admin confere `meta` e `pendente` (2 leituras). Só relê as
+   partes se outra versão foi publicada (por exemplo, por outro administrador).
+3. Antes de gravar no banco, o admin cria `publicacao/pendente`; a publicação, refeita após cada
+   alteração, apaga a marca no mesmo lote. Se a marca existe (publicação falhou ou importação foi
+   interrompida), a cópia pode estar defasada e o admin lê a coleção completa, como antes.
+4. "Recarregar do banco" lê a coleção completa sob demanda (uma leitura por registro).
+5. Um `Map` agrupa a base por nome, cidade e estado normalizados. Todas as linhas são comparadas em memória.
+6. Duplicatas internas são removidas. Duplicatas da base podem ser ignoradas, canceladas ou enviadas por escolha explícita.
+7. A gravação usa até 400 documentos por lote e uma estimativa conservadora de 4 MiB em UTF-8 para limitar o tamanho dos pedidos.
+8. Cada lote confirmado atualiza a memória e a tabela. Não há consulta completa após gravar ou excluir.
 
-Filtros, paginação e mudança de aba reutilizam os dados da sessão. Recarregar dados
-consulta o servidor explicitamente. Uma coleção vazia também fica em memória.
-Se a leitura falhar, a importação é interrompida; a falha não significa base vazia.
+Filtros, paginação e mudança de aba reutilizam os dados da sessão. Se a leitura falhar,
+a importação é interrompida; a falha não significa base vazia.
 
-Exemplo: uma base de 2.000 documentos e uma planilha de 500 registros passam de
-aproximadamente 1.000.000 para 2.000 leituras na etapa de verificação. O carregamento
-do login e os acessos públicos são operações adicionais. Esta é uma estimativa,
+Exemplo: com 11 mil registros (2 partes), entrar no admin e importar uma planilha custa
+cerca de 6 leituras, contra cerca de 22 mil antes (a coleção inteira no login e de novo
+na verificação). O plano gratuito permite 50 mil leituras por dia. Esta é uma estimativa,
 não um contador de faturamento. Consulte o uso real no console Firebase.
 
 ### Falha parcial e retomada
