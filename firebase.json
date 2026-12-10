@@ -24,6 +24,8 @@
       "tests/**",
       "robos/**",
       ".claude/**",
+      ".github/**",
+      "CLAUDE.md",
       "download"
     ],
     "headers": [
