@@ -62,7 +62,14 @@ function ambiente(publico = false) {
     const colecaoPublicacao = { doc: id => ({ id, publicacao: true,
         get: async () => { leiturasPublicacao++; return { exists: publicacao.has(id), data: () => publicacao.get(id) }; },
         set: async row => { publicacao.set(id, row); } }) };
-    const db = { collection: nome => nome === 'publicacao' ? colecaoPublicacao : collection, batch: () => {
+    // Coleções auxiliares: admins (papel) e histórico, contadas à parte da rede.
+    const admins = new Set(['admin']), historico = [];
+    const colecoes = {
+        publicacao: colecaoPublicacao,
+        admins: { doc: id => ({ get: async () => ({ exists: admins.has(id) }) }) },
+        historico: { add: async row => { historico.push(row); } }
+    };
+    const db = { collection: nome => colecoes[nome] || collection, batch: () => {
         const rows = []; return { set: (ref, row) => rows.push([ref, row]), delete: ref => rows.push([ref]),
             commit: async () => { rows.forEach(([ref, row]) => {
                 if (ref.publicacao) { if (row === undefined) publicacao.delete(ref.id); else publicacao.set(ref.id, row); }
@@ -72,7 +79,8 @@ function ambiente(publico = false) {
     } };
     let form = {}, matriz = [];
     const context = vm.createContext({ document, RedeData, db,
-        firebase: { firestore: () => db, auth: () => auth }, firebaseConfig: {},
+        firebase: { firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 'agora' } }), auth: () => auth },
+        firebaseConfig: {},
         window: { addEventListener() {} }, console: { log() {}, error() {} },
         alert: text => alertas.push(text), confirm: () => true, setTimeout, clearTimeout,
         FormData: class { get(key) { return form[key] || ''; } getAll(key) { return form[key] || []; } },
@@ -81,8 +89,8 @@ function ambiente(publico = false) {
             utils: { sheet_to_json: () => matriz, decode_range: () => ({ s: { r: 0 } }) } }
     });
     vm.runInContext(fs.readFileSync(publico ? 'script.js' : 'admin.js', 'utf8'), context);
-    return { el, dados, publicacao, alertas, context, auth,
-        async entrar() { auth.currentUser = { uid: 'admin' }; callbackAuth(auth.currentUser); await flush(); },
+    return { el, dados, publicacao, alertas, context, auth, historico,
+        async entrar(uid = 'admin') { auth.currentUser = { uid }; callbackAuth(auth.currentUser); await flush(); },
         async iniciarPublico() { eventos.DOMContentLoaded(); await flush(); },
         form: data => { form = data; },
         async planilha(rows) {
@@ -176,4 +184,21 @@ test('com a cópia publicada, login e nova importação não leem a coleção; m
     a.publicacao.set('pendente', { desde: '2026-11-30T00:00:00.000Z' });
     await a.auth.signOut(); await a.entrar();
     assert.equal(a.leituras, 3);
+});
+
+test('conta sem documento em admins é desconectada e não lê a rede', async () => {
+    const a = ambiente(); await a.entrar('intruso');
+    assert.equal(a.auth.currentUser, null);
+    assert.equal(a.leituras, 0);
+    assert.match(a.el('errorMessage').textContent, /permissão de administrador/);
+});
+
+test('importação registra o histórico com a quantidade incluída', async () => {
+    const a = ambiente(); await a.entrar();
+    await a.planilha([['Hospital A', 'SP', 'São Paulo', 'hospital', 'Amil']]);
+    await a.el('confirmUpload').emitir('click');
+    assert.equal(a.historico.length, 1);
+    assert.equal(a.historico[0].acao, 'importacao');
+    assert.equal(a.historico[0].incluidos, 1);
+    assert.equal(a.historico[0].uid, 'admin');
 });

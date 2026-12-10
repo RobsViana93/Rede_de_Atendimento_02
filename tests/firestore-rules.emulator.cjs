@@ -9,12 +9,12 @@ if (!host || !/^127\.0\.0\.1:\d+$/.test(host)) {
 const base = `http://${host}/v1/projects/${project}/databases/(default)/documents`;
 const valido = () => ({ nome: 'Hospital Teste', estado: 'SP', cidade: 'São Paulo',
     tipo: 'hospital', operadoras: ['amil'], modalidades: '', planos: '' });
-function token(provider = 'password') {
+function token(provider = 'password', uid = 'usuario-teste') {
     const now = Math.floor(Date.now() / 1000);
     const encode = obj => Buffer.from(JSON.stringify(obj)).toString('base64url');
     return encode({ alg: 'none', typ: 'JWT' }) + '.' + encode({
         iss: `https://securetoken.google.com/${project}`, aud: project,
-        sub: 'usuario-teste', user_id: 'usuario-teste', iat: now, exp: now + 3600, auth_time: now,
+        sub: uid, user_id: uid, iat: now, exp: now + 3600, auth_time: now,
         firebase: { sign_in_provider: provider, identities: {} }
     }) + '.';
 }
@@ -33,6 +33,16 @@ async function pedido(method, path, dados, auth) {
         signal: AbortSignal.timeout(15000)
     });
 }
+// Grava com um campo de hora do servidor (serverTimestamp), exigido pelas regras de histórico e reportes.
+async function comHora(path, dados, campoHora, auth) {
+    const nome = `projects/${project}/databases/(default)/documents/${path}`;
+    return fetch(`${base.replace(/\/documents$/, '')}/documents:commit`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...(auth ? { Authorization: `Bearer ${auth}` } : {}) },
+        body: JSON.stringify({ writes: [{ update: { name: nome, fields: campos(dados) },
+            updateTransforms: [{ fieldPath: campoHora, setToServerValue: 'REQUEST_TIME' }] }] }),
+        signal: AbortSignal.timeout(15000)
+    });
+}
 async function resultado(response, status) {
     const text = await response.text();
     assert.equal(response.status, status, text);
@@ -42,6 +52,49 @@ before(async () => {
         { method: 'DELETE', signal: AbortSignal.timeout(15000) });
     assert.equal(reset.status, 200);
     await resultado(await pedido('PATCH', 'hospitais/publico', valido(), 'owner'), 200);
+    await resultado(await pedido('PATCH', 'admins/usuario-teste', { nome: 'Equipe' }, 'owner'), 200);
+});
+test('conta email/senha fora de admins não escreve; admins só lê o próprio documento', async () => {
+    const outro = token('password', 'sem-papel');
+    await resultado(await pedido('PATCH', 'hospitais/sem-papel', valido(), outro), 403);
+    await resultado(await pedido('PATCH', 'publicacao/pendente', { desde: 'x' }, outro), 403);
+    await resultado(await pedido('GET', 'admins/usuario-teste', undefined, token()), 200);
+    await resultado(await pedido('GET', 'admins/usuario-teste', undefined, outro), 403);
+    await resultado(await pedido('GET', 'admins/usuario-teste'), 403);
+    await resultado(await pedido('PATCH', 'admins/sem-papel', { nome: 'x' }, outro), 403);
+    await resultado(await pedido('PATCH', 'admins/novo', { nome: 'x' }, token()), 403);
+});
+test('histórico: só admin cria com a própria conta e hora do servidor; ninguém altera', async () => {
+    const reg = { uid: 'usuario-teste', email: 'a@b.c', acao: 'atualizacao-rede', operadora: 'amil', ufs: 'RJ,SP',
+        incluidos: 3, alterados: 2, removidos: 1 };
+    await resultado(await comHora('historico/h1', reg, 'quando', token()), 200);
+    await resultado(await pedido('GET', 'historico', undefined, token()), 200);
+    await resultado(await pedido('GET', 'historico/h1'), 403);
+    await resultado(await pedido('GET', 'historico/h1', undefined, token('password', 'sem-papel')), 403);
+    await resultado(await comHora('historico/h2', reg, 'quando', token('password', 'sem-papel')), 403);
+    await resultado(await comHora('historico/h3', { ...reg, uid: 'outra-pessoa' }, 'quando', token()), 403);
+    await resultado(await comHora('historico/h4', { ...reg, acao: 'apagar-tudo' }, 'quando', token()), 403);
+    await resultado(await comHora('historico/h5', { ...reg, incluidos: -1 }, 'quando', token()), 403);
+    await resultado(await pedido('PATCH', 'historico/h6', { ...reg, quando: '2026-01-01' }, token()), 403);
+    await resultado(await comHora('historico/h1', { ...reg, incluidos: 0 }, 'quando', token()), 403);
+    await resultado(await pedido('DELETE', 'historico/h1', undefined, token()), 403);
+});
+test('reportes: qualquer visitante cria aberto; só admin lê e marca resolvido', async () => {
+    const rep = { hospitalId: 'publico', nome: 'Hospital Teste', mensagem: 'Não atende mais o plano', status: 'aberto' };
+    await resultado(await comHora('reportes/r1', rep, 'criadoEm'), 200);
+    await resultado(await comHora('reportes/r2', { ...rep, contato: 'x@y.z' }, 'criadoEm'), 200);
+    for (const [i, invalido] of [{ status: 'resolvido' }, { mensagem: 'oi' }, { mensagem: 'a'.repeat(1001) },
+        { contato: 'a'.repeat(201) }, { extra: 'x' }, { hospitalId: '' }].entries()) {
+        await resultado(await comHora('reportes/inv-' + i, { ...rep, ...invalido }, 'criadoEm'), 403);
+    }
+    await resultado(await pedido('PATCH', 'reportes/sem-hora', { ...rep, criadoEm: '2026-01-01' }), 403);
+    await resultado(await pedido('GET', 'reportes/r1'), 403);
+    await resultado(await pedido('GET', 'reportes', undefined, token()), 200);
+    await resultado(await pedido('PATCH', 'reportes/r1?updateMask.fieldPaths=status', { status: 'resolvido' }), 403);
+    await resultado(await pedido('PATCH', 'reportes/r1?updateMask.fieldPaths=mensagem', { mensagem: 'trocada pelo admin' }, token()), 403);
+    await resultado(await pedido('PATCH', 'reportes/r1?updateMask.fieldPaths=status', { status: 'resolvido' }, token()), 200);
+    await resultado(await pedido('DELETE', 'reportes/r2'), 403);
+    await resultado(await pedido('DELETE', 'reportes/r2', undefined, token()), 200);
 });
 test('leitura pública de documento e listagem da coleção', async () => {
     await resultado(await pedido('GET', 'hospitais/publico'), 200);
@@ -104,6 +157,8 @@ test('publicação: leitura pública e gravação só pelo admin com formato vá
     const meta = { versao: 'v1', partes: 1, total: 1, atualizadoEm: '2026-11-29T12:00:00.000Z' };
     const parte = { versao: 'v1', indice: 0, dados: '{"formato":1,"d":[],"r":[]}' };
     await resultado(await pedido('PATCH', 'publicacao/meta', meta, token()), 200);
+    await resultado(await pedido('PATCH', 'publicacao/meta', { ...meta, operadoras: { amil: meta.atualizadoEm } }, token()), 200);
+    await resultado(await pedido('PATCH', 'publicacao/meta', { ...meta, operadoras: 'amil' }, token()), 403);
     await resultado(await pedido('PATCH', 'publicacao/parte-0', parte, token()), 200);
     await resultado(await pedido('GET', 'publicacao/meta'), 200);
     await resultado(await pedido('GET', 'publicacao/parte-0'), 200);

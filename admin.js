@@ -166,9 +166,20 @@ function criarModalDuplicatas(duplicatas, callback) {
         let uidSessao = null;
 
         // Verificar autenticação
-        auth.onAuthStateChanged((user) => {
+        auth.onAuthStateChanged(async (user) => {
             if (user) {
-                // Usuário logado - mostrar conteúdo admin
+                // Só contas com documento em admins/{uid} (criado no console do Firebase) administram.
+                let autorizado = false;
+                try { autorizado = (await db.collection('admins').doc(user.uid).get()).exists; }
+                catch (e) { console.error('Falha ao verificar permissão:', e); }
+                if (auth.currentUser !== user) return;
+                if (!autorizado) {
+                    errorMessage.textContent = 'Esta conta não tem permissão de administrador. Peça a inclusão do UID ' +
+                        user.uid + ' na coleção admins.';
+                    errorMessage.style.display = 'block';
+                    await auth.signOut();
+                    return;
+                }
                 loginOverlay.style.display = 'none';
                 adminContent.classList.add('active');
                 logoutBtn.style.display = 'block';
@@ -322,11 +333,19 @@ function criarModalDuplicatas(duplicatas, callback) {
                 }
                 catch (e) { if (publicacaoStatus) publicacaoStatus.textContent = 'Não foi possível verificar a publicação do portal.'; }
             }
-            async function publicarPortal() {
+            // Histórico de quem alterou o quê; falha aqui não desfaz a operação já gravada.
+            async function registrarHistorico(registro) {
+                try {
+                    const user = auth.currentUser;
+                    await db.collection('historico').add({ uid: user.uid, email: user.email || '',
+                        quando: firebase.firestore.FieldValue.serverTimestamp(), ...registro });
+                } catch (e) { console.error('Falha ao registrar histórico:', e); }
+            }
+            async function publicarPortal(operadora = null) {
                 if (publicacaoStatus) publicacaoStatus.textContent = 'Publicando os dados no portal...';
                 try {
                     const dados = await repositorio.carregar(); // usa os dados já carregados; não gera leituras novas
-                    const meta = await RedeData.publicar(db, publicacaoCollection, dados);
+                    const meta = await RedeData.publicar(db, publicacaoCollection, dados, operadora);
                     repositorio.publicado(meta);
                     mostrarPublicacao(meta);
                 } catch (e) {
@@ -338,7 +357,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                 if (operacaoEmAndamento) return;
                 const sessao = versaoSessao;
                 definirOcupado(true);
-                try { await publicarPortal(); } finally { if (sessao === versaoSessao) definirOcupado(false); }
+                try { await publicarPortal(); await registrarHistorico({ acao: 'publicacao' }); }
+                finally { if (sessao === versaoSessao) definirOcupado(false); }
             });
             function atualizarDadosLocais(dados) {
                 dadosHospitais = dados;
@@ -438,6 +458,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                     if (targetTab === 'view') {
                         carregarTabelaDados();
                     }
+                    if (targetTab === 'auditoria') carregarAuditoria();
                 }
             }
 
@@ -448,6 +469,66 @@ function criarModalDuplicatas(duplicatas, callback) {
                     switchTab(targetTab);
                 });
             });
+
+            // --- HISTÓRICO E REPORTES (lidos só ao abrir a aba: até 30 + 50 leituras) ---
+            const NOMES_ACOES = { cadastro: 'Cadastro', importacao: 'Importação', 'atualizacao-rede': 'Atualização da rede',
+                exclusao: 'Exclusão', publicacao: 'Publicação manual', reporte: 'Reporte' };
+            const dataHora = valor => {
+                const data = valor && valor.toDate ? valor.toDate() : (valor ? new Date(valor) : null);
+                return data ? data.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+            };
+            const reportesTabela = document.getElementById('reportesTabela');
+            const historicoTabela = document.getElementById('historicoTabela');
+            let reportesAbertos = [];
+            async function carregarAuditoria() {
+                if (!reportesTabela || !historicoTabela) return;
+                reportesTabela.textContent = 'Carregando...'; historicoTabela.textContent = 'Carregando...';
+                try {
+                    const snap = await db.collection('reportes').where('status', '==', 'aberto').limit(50).get();
+                    reportesAbertos = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+                        .sort((a, b) => (b.criadoEm?.toMillis?.() || 0) - (a.criadoEm?.toMillis?.() || 0));
+                    reportesTabela.innerHTML = reportesAbertos.length ? '<table><thead><tr><th>Quando</th><th>Estabelecimento</th>' +
+                        '<th>Mensagem</th><th>Contato</th><th></th></tr></thead><tbody>' + reportesAbertos.map(r =>
+                        `<tr><td>${dataHora(r.criadoEm)}</td><td>${escaparHTML(r.nome)}</td><td>${escaparHTML(r.mensagem)}</td>` +
+                        `<td>${escaparHTML(r.contato || '')}</td><td><button type="button" class="btn btn-secondary btn-sm" ` +
+                        `data-resolver="${escaparHTML(r.id)}">Resolvido</button></td></tr>`).join('') + '</tbody></table>'
+                        : '<p>Nenhum erro reportado em aberto.</p>';
+                } catch (e) {
+                    console.error('Falha ao ler reportes:', e);
+                    reportesTabela.textContent = 'Não foi possível carregar os reportes.';
+                }
+                try {
+                    const snap = await db.collection('historico').orderBy('quando', 'desc').limit(30).get();
+                    const linhas = snap.docs.map(doc => doc.data());
+                    historicoTabela.innerHTML = linhas.length ? '<table><thead><tr><th>Quando</th><th>Quem</th><th>Ação</th>' +
+                        '<th>Operadora/UFs</th><th>+ / ~ / −</th><th>Detalhe</th></tr></thead><tbody>' + linhas.map(h =>
+                        `<tr><td>${dataHora(h.quando)}</td><td>${escaparHTML(h.email || h.uid)}</td>` +
+                        `<td>${escaparHTML(NOMES_ACOES[h.acao] || h.acao)}</td>` +
+                        `<td>${escaparHTML(h.operadora ? getOperadoraNome(h.operadora) : '')}${h.ufs ? ' — ' + escaparHTML(h.ufs) : ''}</td>` +
+                        `<td>${h.incluidos || 0} / ${h.alterados || 0} / ${h.removidos || 0}</td>` +
+                        `<td>${escaparHTML(h.detalhe || '')}</td></tr>`).join('') + '</tbody></table>'
+                        : '<p>Nenhuma alteração registrada ainda.</p>';
+                } catch (e) {
+                    console.error('Falha ao ler histórico:', e);
+                    historicoTabela.textContent = 'Não foi possível carregar o histórico.';
+                }
+            }
+            if (reportesTabela) reportesTabela.addEventListener('click', async evento => {
+                const id = evento.target?.closest?.('[data-resolver]')?.getAttribute('data-resolver');
+                const reporte = reportesAbertos.find(r => r.id === id);
+                if (!reporte) return;
+                evento.target.disabled = true;
+                try {
+                    await db.collection('reportes').doc(id).update({ status: 'resolvido' });
+                    await registrarHistorico({ acao: 'reporte', detalhe: ('Resolvido: ' + reporte.nome).slice(0, 500) });
+                    await carregarAuditoria();
+                } catch (e) {
+                    evento.target.disabled = false;
+                    alert('Não foi possível marcar como resolvido: ' + e.message);
+                }
+            });
+            const recarregarAuditoriaBtn = document.getElementById('recarregarAuditoriaBtn');
+            if (recarregarAuditoriaBtn) recarregarAuditoriaBtn.addEventListener('click', carregarAuditoria);
 
             // --- CARREGAMENTO INICIAL DOS DADOS ---
             async function carregarDadosIniciais(forcar = false) {
@@ -512,6 +593,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                         exigirSessao(sessao);
                         atualizarDadosLocais(repositorio.adicionar([{ ...registro, id: ref.id }]));
                         manualForm.reset();
+                        await registrarHistorico({ acao: 'cadastro', incluidos: 1, detalhe: registro.nome.slice(0, 500) });
                         await publicarPortal();
                         alert('Cadastro realizado com sucesso!');
                     } catch (error) {
@@ -878,6 +960,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                         popularFiltroEstados();
                         popularFiltroCidades();
                         aplicarFiltrosETabela(false);
+                        await registrarHistorico({ acao: 'exclusao', removidos: 1, detalhe: String(nome || id).slice(0, 500) });
                         await publicarPortal();
                         alert('Item excluído com sucesso!');
                     }).catch(error => {
@@ -1060,6 +1143,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 popularFiltroCidades();
                 aplicarFiltrosETabela(false);
 
+                await registrarHistorico({ acao: 'exclusao', removidos: total });
                 await publicarPortal();
                 alert(`${total} registro(s) excluído(s) com sucesso!`);
             }
@@ -1140,6 +1224,9 @@ function criarModalDuplicatas(duplicatas, callback) {
                         }
                         if (!confirm(resumo)) return;
                         importacaoPendente = RedeData.criarAtualizacao(hospitaisCollection, plano);
+                        importacaoPendente.historico = { acao: 'atualizacao-rede', operadora: operadoraAtualizacao,
+                            ufs: plano.ufs.join(','), incluidos: plano.novos.length, alterados: plano.alterados.length,
+                            removidos: plano.removidos.length };
                     }
                     if (!importacaoPendente) {
                         confirmUploadBtn.textContent = 'Verificando duplicatas...';
@@ -1164,6 +1251,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                             uploadPreview.classList.add('hidden'); return;
                         }
                         importacaoPendente = RedeData.criarImportacao(hospitaisCollection, dadosUpload);
+                        importacaoPendente.historico = { acao: 'importacao', incluidos: dadosUpload.length,
+                            ...(operadoraAtualizacao ? { operadora: operadoraAtualizacao } : {}) };
                     }
                     exigirSessao(sessao);
                     await repositorio.marcarAlteracao();
@@ -1177,7 +1266,9 @@ function criarModalDuplicatas(duplicatas, callback) {
                             previewTableContainer.textContent = 'Enviados ' + salvos + ' de ' + total + '. Ignorados: ' + ignoradosUpload;
                         }, () => exigirSessao(sessao));
                     confirmUploadBtn.textContent = 'Publicando no portal...';
-                    await publicarPortal();
+                    const historico = importacaoPendente.historico || { acao: 'importacao' };
+                    await registrarHistorico(historico);
+                    await publicarPortal(historico.acao === 'atualizacao-rede' ? historico.operadora : null);
                     alert(importacaoPendente.atualizacao
                         ? 'Atualização concluída: ' + importacaoPendente.confirmados + ' inclusões, alterações e remoções gravadas.'
                         : importacaoPendente.confirmados + ' registros confirmados. Ignorados: ' + ignoradosUpload + '.');

@@ -141,13 +141,15 @@
             ...(razaoSocial ? { razaoSocial } : {})
         }));
     }
-    async function publicar(db, colecao, registros) {
+    // operadora: rede atualizada nesta operação; a data dela entra no mapa meta.operadoras (merge mantém as demais).
+    async function publicar(db, colecao, registros, operadora = null) {
         const partes = montarPublicacao(registros);
         const versao = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
         const meta = { versao, partes: partes.length, total: registros.length, atualizadoEm: new Date().toISOString() };
+        if (operadora) meta.operadoras = { [operadora]: meta.atualizadoEm };
         const batch = db.batch(); // atômico: a página nunca vê partes de versões diferentes gravadas pela metade
         partes.forEach((dados, indice) => batch.set(colecao.doc('parte-' + indice), { versao, indice, dados }));
-        batch.set(colecao.doc('meta'), meta);
+        batch.set(colecao.doc('meta'), meta, { merge: true });
         batch.delete(colecao.doc('pendente')); // a cópia volta a refletir o banco
         await batch.commit();
         return meta;
@@ -165,6 +167,7 @@
                 if (docs.every(doc => doc.exists && doc.data().versao === versao)) {
                     const lista = lerPublicacao(docs.map(doc => doc.data().dados));
                     lista.publicadoEm = meta.data().atualizadoEm;
+                    lista.operadorasAtualizadas = meta.data().operadoras || {};
                     return lista;
                 }
             }

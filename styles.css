@@ -1478,3 +1478,53 @@ body {
         justify-content: flex-end;
     }
 }
+
+/* Data da última atualização de cada rede */
+.operadoras-atualizadas {
+    margin: -8px 0 16px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* Reportar erro */
+.reportar-btn {
+    margin-top: 10px;
+    background: none;
+    border: none;
+    padding: 4px 0;
+    align-self: flex-start;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+.reportar-btn:hover,
+.reportar-btn:focus-visible { color: var(--danger); }
+
+.reporte-dialog {
+    width: min(440px, calc(100vw - 32px));
+    margin: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    color: var(--text-primary);
+    background: var(--surface);
+}
+.reporte-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+.reporte-dialog form { display: flex; flex-direction: column; gap: 8px; }
+.reporte-dialog h3 { margin: 0; }
+.reporte-nome { margin: 0 0 6px; color: var(--text-secondary); font-size: 0.875rem; }
+.reporte-dialog label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+.reporte-dialog textarea,
+.reporte-dialog input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    font: inherit;
+}
+.reporte-status { min-height: 1.2em; margin: 0; font-size: 0.82rem; color: var(--text-secondary); }
+.reporte-acoes { display: flex; justify-content: flex-end; gap: 8px; }
+.reporte-enviar { background: var(--cta); border-color: var(--cta); color: #fff; }
+.reporte-enviar:hover { background: var(--cta-hover); color: #fff; }
+.reporte-enviar:disabled { opacity: 0.6; cursor: default; }

@@ -235,6 +235,7 @@
                     <button class="tab-btn active" data-tab="manual">Cadastro Manual</button>
                     <button class="tab-btn" data-tab="upload">Upload de Planilha</button>
                     <button class="tab-btn" data-tab="view">Visualizar Dados</button>
+                    <button class="tab-btn" data-tab="auditoria">Histórico e Reportes</button>
                 </div>
 
                 <!-- Tab Cadastro Manual -->
@@ -414,6 +415,23 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Tab Histórico e Reportes: lidos só quando a aba é aberta -->
+                <div id="auditoria" class="tab-content">
+                    <div class="view-section">
+                        <div class="view-header-row">
+                            <h2>Erros reportados pelos visitantes</h2>
+                            <div class="view-header-actions">
+                                <button type="button" id="recarregarAuditoriaBtn" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-sync-alt"></i> Recarregar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="reportesTabela" class="data-table"><p>Abra a aba para carregar.</p></div>
+                        <h2 style="margin-top: 2rem;">Últimas alterações</h2>
+                        <div id="historicoTabela" class="data-table"><p>Abra a aba para carregar.</p></div>
                     </div>
                 </div>
             </main>

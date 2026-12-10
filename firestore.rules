@@ -7,11 +7,16 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Administradores atuais usam contas provisionadas com email/senha.
-    // Exclui contas anônimas e outros provedores, sem leituras extras nas regras.
+    // Administrador: conta email/senha cujo UID tem um documento em admins/{uid}.
+    // Os documentos de admins são criados só pelo console do Firebase (1 leitura por gravação).
     function administrador() {
       return request.auth != null
-        && request.auth.token.firebase.sign_in_provider == 'password';
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
     }
 
     function estabelecimentoValido(d) {
@@ -48,11 +53,12 @@ service cloud.firestore {
     function publicacaoValida(id, d) {
       return (id == 'meta'
           && d.keys().hasAll(['versao', 'partes', 'total', 'atualizadoEm'])
-          && d.keys().hasOnly(['versao', 'partes', 'total', 'atualizadoEm'])
+          && d.keys().hasOnly(['versao', 'partes', 'total', 'atualizadoEm', 'operadoras'])
           && d.versao is string && d.versao.size() > 0 && d.versao.size() <= 40
           && d.partes is int && d.partes > 0 && d.partes <= 50
           && d.total is int && d.total >= 0
-          && d.atualizadoEm is string && d.atualizadoEm.size() <= 40)
+          && d.atualizadoEm is string && d.atualizadoEm.size() <= 40
+          && (!d.keys().hasAny(['operadoras']) || (d.operadoras is map && d.operadoras.size() <= 20)))
         || (id.matches('parte-[0-9]{1,2}')
           && d.keys().hasAll(['versao', 'indice', 'dados'])
           && d.keys().hasOnly(['versao', 'indice', 'dados'])
@@ -69,6 +75,40 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if administrador() && publicacaoValida(docId, request.resource.data);
       allow delete: if administrador();
+    }
+
+    // Histórico de alterações: só inclusão, gravada pelo admin após cada operação.
+    match /historico/{docId} {
+      allow read: if administrador();
+      allow create: if administrador()
+        && request.resource.data.keys().hasAll(['uid', 'email', 'quando', 'acao'])
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'quando', 'acao', 'operadora', 'ufs', 'incluidos', 'alterados', 'removidos', 'detalhe'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.quando == request.time
+        && request.resource.data.acao in ['cadastro', 'importacao', 'atualizacao-rede', 'exclusao', 'publicacao', 'reporte']
+        && request.resource.data.get('operadora', '') is string && request.resource.data.get('operadora', '').size() <= 40
+        && request.resource.data.get('ufs', '') is string && request.resource.data.get('ufs', '').size() <= 200
+        && request.resource.data.get('incluidos', 0) is int && request.resource.data.get('incluidos', 0) >= 0
+        && request.resource.data.get('alterados', 0) is int && request.resource.data.get('alterados', 0) >= 0
+        && request.resource.data.get('removidos', 0) is int && request.resource.data.get('removidos', 0) >= 0
+        && request.resource.data.get('detalhe', '') is string && request.resource.data.get('detalhe', '').size() <= 500;
+    }
+
+    // Erros reportados pelos visitantes; o admin revisa e marca como resolvido.
+    match /reportes/{docId} {
+      allow create: if request.resource.data.keys().hasAll(['hospitalId', 'nome', 'mensagem', 'criadoEm', 'status'])
+        && request.resource.data.keys().hasOnly(['hospitalId', 'nome', 'mensagem', 'contato', 'criadoEm', 'status'])
+        && request.resource.data.hospitalId is string && request.resource.data.hospitalId.size() > 0 && request.resource.data.hospitalId.size() <= 40
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 300
+        && request.resource.data.mensagem is string && request.resource.data.mensagem.size() >= 5 && request.resource.data.mensagem.size() <= 1000
+        && request.resource.data.get('contato', '') is string && request.resource.data.get('contato', '').size() <= 200
+        && request.resource.data.criadoEm == request.time
+        && request.resource.data.status == 'aberto';
+      allow read, delete: if administrador();
+      allow update: if administrador()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['aberto', 'resolvido'];
     }
 
     // Qualquer outra coleção: negado por padrão.

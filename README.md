@@ -39,7 +39,7 @@ Agora o admin lê a mesma cópia compacta que a página pública (`publicacao/me
 
 1. O login lê `meta`, a marca `pendente` e as partes, e a barra de status confere `meta` e `pendente`
    de novo. Medido em 01/12/2026, com 11.012 registros em 2 partes: **6 leituras por login**
-   (antes, cerca de 11 mil). O uso do console do Firebase também conta na cota: abrir a aba Dados
+   (antes, cerca de 11 mil), mais 1 leitura de `admins/{uid}` para conferir o papel. O uso do console do Firebase também conta na cota: abrir a aba Dados
    do Firestore pode custar centenas de leituras.
 2. Antes de cada cadastro ou importação, o admin confere `meta` e `pendente` (2 leituras). Só relê as
    partes se outra versão foi publicada (por exemplo, por outro administrador).
@@ -212,16 +212,31 @@ operadora são removidas.
 
 ## Segurança
 
-Leitura de `hospitais` é pública. Criação e atualização exigem autenticação pelo
-provedor e-mail/senha e os campos/tipos acima. Exclusão exige o mesmo provedor,
-mas pode remover documentos antigos fora do novo formato. Outras coleções são negadas.
-As regras não consultam documentos auxiliares, evitando leituras adicionais para autorização.
+**Administradores por UID.** Só administra quem entra por e-mail/senha **e** tem um documento
+em `admins/{uid}`. Esses documentos são criados apenas pelo console do Firebase (Firestore →
+coleção `admins` → ID do documento = UID da conta em Authentication; o conteúdo pode ser
+`{ nome: "..." }`). Uma conta sem documento é desconectada no login com uma mensagem que
+mostra o UID dela. Cada gravação custa 1 leitura a mais (o `exists()` das regras).
+**Antes de publicar estas regras, crie o documento da sua própria conta**, ou ninguém
+conseguirá gravar. Para tirar o acesso de alguém, apague o documento dessa pessoa.
 
-**O provedor de login não é um papel administrativo.** Todas as contas e-mail/senha
-do projeto continuam podendo administrar a coleção. Mantenha essas contas restritas
-à equipe. Caso existam contas de clientes nesse provedor, defina uma autorização
-explícita por UID ou custom claim antes de publicar. Não foi inventada uma lista de
-administradores sem conhecer os usuários reais do projeto.
+**Histórico.** Cada cadastro, importação, atualização de rede, exclusão, publicação manual e
+reporte resolvido grava um documento em `historico` (quem, quando pela hora do servidor, ação,
+operadora/UFs e quantos registros entraram, mudaram ou saíram). Ninguém altera nem apaga esses
+documentos pelo site. A aba **Histórico e Reportes** do admin mostra as últimas 30 entradas, e
+elas só são lidas quando a aba é aberta.
+
+**Reportes.** Cada card da pesquisa tem **Reportar erro**. Qualquer visitante pode criar um reporte
+(mensagem de 5 a 1.000 caracteres e contato opcional), e só o admin lê e marca como resolvido.
+A criação é aberta, sem login: se aparecer spam, a próxima medida é o Firebase App Check.
+
+**Data por operadora.** Ao concluir **Atualizar a rede** de uma operadora, a publicação grava em
+`publicacao/meta.operadoras` a data dessa operadora (com merge, mantendo as demais), e a pesquisa
+mostra "Redes atualizadas em: ...". Importações comuns e cadastros não mudam essas datas.
+
+Leitura de `hospitais` é pública. Criação e atualização exigem autenticação pelo
+provedor e-mail/senha, o documento em `admins` e os campos/tipos acima. Exclusão exige o mesmo,
+mas pode remover documentos antigos fora do novo formato. Outras coleções são negadas.
 
 Os valores da configuração web são entregues ao navegador. A proteção está nas
 regras e na autorização. `.env`, logs, testes e arquivos internos são excluídos do
@@ -274,7 +289,8 @@ A configuração usa somente localhost e o projeto fictício `demo-rede-tests`.
 Os testes recusam execução sem `FIRESTORE_EMULATOR_HOST` em loopback e não acessam
 o banco de produção. A limpeza de dados acontece apenas nessa base emulada.
 
-Os 11 testes de regras foram executados com sucesso: publicação da página pública, leitura pública de documento
+Os 14 testes de regras foram executados com sucesso (10/12/2026): papel de admin por UID, histórico e reportes,
+publicação da página pública, leitura pública de documento
 e coleção, rejeição de escrita sem login/anônima, criação/atualização/exclusão por
 e-mail/senha, rejeição de outros provedores, campos obrigatórios, formatos inválidos,
 limites de texto, opcionais ausentes, exclusão de legado e bloqueio de outras coleções.
