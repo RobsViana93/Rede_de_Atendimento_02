@@ -65,7 +65,23 @@ const hospitalAns = h => ({
     Modalidades: [CLASSIFICACAO[h.classificacao] || 'Serviços Hospitalares', ...(h.urgencia ? ['Urgência e Emergência'] : [])].join(', ')
 });
 
-// Registros atuais de uma operadora no portal (leitura pública do Firestore; 1 leitura por documento).
+// Cópia compacta publicada pelo admin (meta + partes, ~3 leituras). Devolve null se ausente ou defasada.
+async function lerPublicacaoRest(docs) {
+    const doc = async id => {
+        const r = await fetch(`${docs}/publicacao/${id}`);
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`Leitura da publicação: HTTP ${r.status}`);
+        return (await r.json()).fields;
+    };
+    const [meta, pendente] = await Promise.all([doc('meta'), doc('pendente')]);
+    if (!meta || pendente) return null;
+    const versao = meta.versao.stringValue, partes = Number(meta.partes.integerValue);
+    const lista = await Promise.all(Array.from({ length: partes }, (_, i) => doc('parte-' + i)));
+    if (!lista.every(p => p && p.versao.stringValue === versao)) return null;
+    return require('../rede-data.js').lerPublicacao(lista.map(p => p.dados.stringValue));
+}
+
+// Registros atuais de uma operadora no portal: a cópia publicada; sem ela, a coleção (1 leitura por documento).
 async function lerPortal(operadora) {
     // PORTAL_JSON aponta para uma cópia local (lista de registros), para não gastar leituras do Firestore.
     if (process.env.PORTAL_JSON) {
@@ -74,11 +90,15 @@ async function lerPortal(operadora) {
             operadoras: r.operadoras || r.ops || [operadora], modalidades: r.modalidades ?? r.mod ?? '', planos: r.planos ?? '' }))
             .filter(r => r.operadoras.includes(operadora));
     }
-    const cfg = fs.readFileSync(path.join(__dirname, '..', 'firebase-config.js'), 'utf8');
-    const [apiKey, projeto] = ['apiKey', 'projectId'].map(k => (cfg.match(new RegExp(k + `\\s*:\\s*['"]([^'"]+)`)) || [])[1]);
-    if (!apiKey || !projeto) throw new Error('firebase-config.js sem apiKey/projectId');
-    const url = `https://firestore.googleapis.com/v1/projects/${projeto}/databases/(default)/documents:runQuery?key=${apiKey}`;
-    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+    // Leitura pública, sem chave: o projeto vem do .firebaserc (também existe no GitHub Actions).
+    const projeto = process.env.FIREBASE_PROJECT ||
+        JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.firebaserc'), 'utf8')).projects.default;
+    const docs = `https://firestore.googleapis.com/v1/projects/${projeto}/databases/(default)/documents`;
+    const publicada = await lerPublicacaoRest(docs);
+    if (publicada) return publicada.filter(r => (r.operadoras || []).includes(operadora)).map(r => ({
+        nome: r.nome, estado: String(r.estado).trim().toUpperCase(), cidade: r.cidade, tipo: r.tipo,
+        operadoras: r.operadoras, modalidades: r.modalidades || '', planos: r.planos || '' }));
+    const r = await fetch(docs + ':runQuery', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
         structuredQuery: { from: [{ collectionId: 'hospitais' }],
             where: { fieldFilter: { field: { fieldPath: 'operadoras' }, op: 'ARRAY_CONTAINS', value: { stringValue: operadora } } } } }) });
     if (!r.ok) throw new Error(`Leitura do portal: HTTP ${r.status}`);

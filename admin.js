@@ -300,6 +300,7 @@ function criarModalDuplicatas(duplicatas, callback) {
             let errosPlanilha = [];
             let ignoradosUpload = 0;
             let operadoraAtualizacao = null;
+            let origemRobo = null; // coleta do robô carregada na prévia (vai para o histórico)
             let versaoSessao = 0;
             function exigirSessao(versao) {
                 if (versao !== versaoSessao || !auth.currentUser) throw new Error('Sessão alterada. Entre novamente.');
@@ -412,6 +413,7 @@ function criarModalDuplicatas(duplicatas, callback) {
             function handleFile(file) {
                 if (operacaoEmAndamento) return;
                 if (importacaoPendente && !confirm('Há uma importação pendente. Substituir a planilha? Os lotes já confirmados permanecerão salvos.')) return;
+                origemRobo = null;
                 if (!file || !file.name.match(/\.(xlsx|xls)$/)) {
                     alert('Por favor, selecione um arquivo Excel (.xlsx ou .xls).');
                 return;
@@ -459,6 +461,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                         carregarTabelaDados();
                     }
                     if (targetTab === 'auditoria') carregarAuditoria();
+                    if (targetTab === 'upload') carregarColetasRobos();
                 }
             }
 
@@ -469,6 +472,57 @@ function criarModalDuplicatas(duplicatas, callback) {
                     switchTab(targetTab);
                 });
             });
+
+            // --- COLETAS DOS ROBÔS (branch dados-robos no GitHub; não consome a cota do Firestore) ---
+            const URL_ROBOS = 'https://raw.githubusercontent.com/RobsViana93/Rede_de_Atendimento_02/dados-robos/';
+            const robosTabela = document.getElementById('robosTabela');
+            let coletasRobos = [];
+            async function carregarColetasRobos() {
+                if (!robosTabela) return;
+                robosTabela.textContent = 'Carregando...';
+                try {
+                    const r = await fetch(URL_ROBOS + 'manifest.json', { cache: 'no-store' });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const manifesto = await r.json();
+                    coletasRobos = (manifesto.coletas || []).filter(c => c.modo !== 'base');
+                    robosTabela.innerHTML = coletasRobos.length ? '<p>Última execução: ' + escaparHTML(dataHora(manifesto.geradoEm)) + '</p>' +
+                        '<table><thead><tr><th>Operadora</th><th>Coleta</th><th>Total</th><th>Comparação</th><th></th></tr></thead><tbody>' +
+                        coletasRobos.map((c, i) => `<tr><td>${escaparHTML(getOperadoraNome(c.operadora))}</td>` +
+                            `<td>${escaparHTML(c.data.split('-').reverse().join('/'))}</td><td>${Number(c.total) || 0}</td>` +
+                            `<td>${escaparHTML(c.comparacao)}${c.alerta ? '<br><strong style="color:#DC2626">' + escaparHTML(c.alerta) + '</strong>' : ''}` +
+                            `${c.aviso ? '<br><em>' + escaparHTML(c.aviso) + '</em>' : ''}</td>` +
+                            `<td><button type="button" class="btn btn-primary btn-sm" data-coleta="${i}">Revisar</button> ` +
+                            `<a class="btn btn-outline btn-sm" href="${escaparHTML(URL_ROBOS + c.relatorio)}" target="_blank" rel="noopener">Relatório</a></td></tr>`
+                        ).join('') + '</tbody></table>' : '<p>Nenhuma coleta publicada ainda.</p>';
+                } catch (e) {
+                    console.error('Falha ao ler as coletas dos robôs:', e);
+                    robosTabela.textContent = 'Não foi possível ler as coletas dos robôs (' + e.message + ').';
+                }
+            }
+            async function revisarColeta(coleta, botao) {
+                if (operacaoEmAndamento) return;
+                if (importacaoPendente && !confirm('Há uma importação pendente. Substituir pela coleta do robô? Os lotes já confirmados permanecerão salvos.')) return;
+                if (botao) botao.disabled = true;
+                try {
+                    const r = await fetch(URL_ROBOS + coleta.json, { cache: 'no-store' });
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    const linhas = await r.json();
+                    processarDadosPlanilha(linhas.map((linha, i) => ({ __linha: i + 2, ...linha })));
+                    origemRobo = coleta.json;
+                    const modo = document.getElementById('modoAtualizacao');
+                    if (modo && operadoraAtualizacao && coleta.modo === 'atualizar') modo.checked = true;
+                    if (uploadPreview.scrollIntoView) uploadPreview.scrollIntoView({ behavior: 'smooth' });
+                } catch (e) {
+                    alert('Não foi possível carregar a coleta: ' + e.message);
+                } finally { if (botao) botao.disabled = false; }
+            }
+            if (robosTabela) robosTabela.addEventListener('click', evento => {
+                const botao = evento.target?.closest?.('[data-coleta]');
+                const coleta = botao && coletasRobos[Number(botao.getAttribute('data-coleta'))];
+                if (coleta) revisarColeta(coleta, botao);
+            });
+            const recarregarRobosBtn = document.getElementById('recarregarRobosBtn');
+            if (recarregarRobosBtn) recarregarRobosBtn.addEventListener('click', carregarColetasRobos);
 
             // --- HISTÓRICO E REPORTES (lidos só ao abrir a aba: até 30 + 50 leituras) ---
             const NOMES_ACOES = { cadastro: 'Cadastro', importacao: 'Importação', 'atualizacao-rede': 'Atualização da rede',
@@ -1226,7 +1280,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                         importacaoPendente = RedeData.criarAtualizacao(hospitaisCollection, plano);
                         importacaoPendente.historico = { acao: 'atualizacao-rede', operadora: operadoraAtualizacao,
                             ufs: plano.ufs.join(','), incluidos: plano.novos.length, alterados: plano.alterados.length,
-                            removidos: plano.removidos.length };
+                            removidos: plano.removidos.length,
+                            ...(origemRobo ? { detalhe: ('Coleta do robô ' + origemRobo).slice(0, 500) } : {}) };
                     }
                     if (!importacaoPendente) {
                         confirmUploadBtn.textContent = 'Verificando duplicatas...';
@@ -1252,7 +1307,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                         }
                         importacaoPendente = RedeData.criarImportacao(hospitaisCollection, dadosUpload);
                         importacaoPendente.historico = { acao: 'importacao', incluidos: dadosUpload.length,
-                            ...(operadoraAtualizacao ? { operadora: operadoraAtualizacao } : {}) };
+                            ...(operadoraAtualizacao ? { operadora: operadoraAtualizacao } : {}),
+                            ...(origemRobo ? { detalhe: ('Coleta do robô ' + origemRobo).slice(0, 500) } : {}) };
                     }
                     exigirSessao(sessao);
                     await repositorio.marcarAlteracao();

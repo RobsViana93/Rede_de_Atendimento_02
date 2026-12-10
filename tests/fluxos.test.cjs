@@ -20,6 +20,7 @@ function ambiente(publico = false) {
         async emitir(tipo, extra = {}) { for (const fn of this.eventos[tipo] || []) await fn({ target: this, preventDefault() {}, ...extra }); }
         set innerHTML(value) { this.html = value; }
         get innerHTML() { return this.html; }
+        insertAdjacentHTML(_, html) { this.html += html; }
         querySelector(selector) { return el(this.id + ':' + selector); }
         querySelectorAll() { return []; }
         getAttribute(key) { return key === 'data-tab' ? this.dataset.tab : this[key]; }
@@ -201,4 +202,27 @@ test('importação registra o histórico com a quantidade incluída', async () =
     assert.equal(a.historico[0].acao, 'importacao');
     assert.equal(a.historico[0].incluidos, 1);
     assert.equal(a.historico[0].uid, 'admin');
+});
+
+test('coleta do robô: carrega na prévia, marca Atualizar a rede e registra a origem no histórico', async () => {
+    const a = ambiente();
+    const coleta = { operadora: 'amil', prefixo: 'amil_27UFs', data: '2026-12-14', json: 'amil/amil_27UFs_2026-12-14.json',
+        relatorio: 'amil/amil_27UFs_2026-12-14_relatorio.txt', modo: 'atualizar', total: 1, comparacao: '', alerta: '' };
+    const pedidos = [];
+    a.context.fetch = async url => { pedidos.push(url); return { ok: true, json: async () => url.endsWith('manifest.json')
+        ? { geradoEm: '2026-12-14T10:30:00Z', coletas: [coleta, { ...coleta, prefixo: 'hapvida_ans', modo: 'base' }] }
+        : [{ Nome: 'Hospital A', Estado: 'SP', Cidade: 'São Paulo', Tipo: 'hospital', Operadoras: 'amil', Modalidades: '', Planos: 'Amil 400' }] }; };
+    await a.entrar();
+    await a.el('tab-upload').emitir('click'); await flush();
+    assert.match(pedidos[0], /dados-robos\/manifest\.json$/);
+    assert.doesNotMatch(a.el('robosTabela').innerHTML, /hapvida_ans/);
+    const botao = { getAttribute: () => '0', disabled: false }; botao.closest = () => botao;
+    await a.el('robosTabela').emitir('click', { target: botao }); await flush();
+    assert.equal(a.el('modoAtualizacao').checked, true);
+    await a.el('confirmUpload').emitir('click');
+    assert.equal(a.dados.size, 1);
+    assert.equal(a.historico[0].acao, 'atualizacao-rede');
+    assert.equal(a.historico[0].operadora, 'amil');
+    assert.equal(a.historico[0].detalhe, 'Coleta do robô amil/amil_27UFs_2026-12-14.json');
+    assert.equal(a.publicacao.get('meta').operadoras.amil, a.publicacao.get('meta').atualizadoEm);
 });
