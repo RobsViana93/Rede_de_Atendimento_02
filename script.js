@@ -200,6 +200,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="result-operadoras">${operadorasBadges}</div>
                     ${modalidadesHTML}
                     ${planosHTML}
+                    <button type="button" class="reportar-btn" data-reportar="${escaparHTML(h.id)}">
+                        <i class="fas fa-flag"></i> Reportar erro
+                    </button>
                 </div>
             `;
         }).join('');
@@ -246,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         dataUpdatedAt.textContent = dadosHospitais.publicadoEm
             ? 'Dados atualizados em ' + new Date(dadosHospitais.publicadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
             : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
+        mostrarOperadorasAtualizadas(dadosHospitais.operadorasAtualizadas || {});
 
         if (dadosHospitais.length > 0) {
             realizarBusca();
@@ -282,6 +286,59 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     refreshDataBtn.addEventListener('click', () => carregarDados(true));
+
+    // --- DATA DA ÚLTIMA ATUALIZAÇÃO DE CADA REDE ---
+    const operadorasAtualizadas = document.getElementById('operadorasAtualizadas');
+    function mostrarOperadorasAtualizadas(mapa) {
+        if (!operadorasAtualizadas) return;
+        const itens = Object.entries(mapa).sort(([a], [b]) => getOperadoraNome(a).localeCompare(getOperadoraNome(b)))
+            .map(([op, data]) => escaparHTML(getOperadoraNome(op)) + ' ' +
+                new Date(data).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
+        operadorasAtualizadas.innerHTML = itens.length ? '<i class="fas fa-history"></i> Redes atualizadas em: ' + itens.join(' · ') : '';
+        operadorasAtualizadas.classList.toggle('hidden', !itens.length);
+    }
+
+    // --- REPORTAR ERRO EM UM ESTABELECIMENTO ---
+    const reporteDialog = document.getElementById('reporteDialog');
+    const reporteForm = document.getElementById('reporteForm');
+    const reporteStatus = document.getElementById('reporteStatus');
+    const reportados = new Set(); // um reporte por estabelecimento a cada abertura da página
+    let reporteAtual = null;
+    resultsContainer.addEventListener('click', evento => {
+        const id = evento.target?.closest?.('[data-reportar]')?.getAttribute('data-reportar');
+        const registro = id && dadosHospitais.find(h => h.id === id);
+        if (!registro || !reporteDialog || !reporteDialog.showModal) return;
+        reporteAtual = registro;
+        document.getElementById('reporteNome').textContent = registro.nome + ' — ' + (registro.cidade || '') + '/' + (registro.estado || '');
+        reporteForm.reset();
+        reporteStatus.textContent = reportados.has(id) ? 'Você já reportou este estabelecimento. Obrigado!' : '';
+        document.getElementById('reporteEnviar').disabled = reportados.has(id);
+        reporteDialog.showModal();
+    });
+    if (reporteDialog) document.getElementById('reporteCancelar').addEventListener('click', () => reporteDialog.close());
+    if (reporteForm) reporteForm.addEventListener('submit', async evento => {
+        evento.preventDefault();
+        const mensagem = document.getElementById('reporteMensagem').value.trim();
+        const contato = document.getElementById('reporteContato').value.trim();
+        if (!reporteAtual || mensagem.length < 5) { reporteStatus.textContent = 'Descreva o erro em pelo menos 5 caracteres.'; return; }
+        const enviar = document.getElementById('reporteEnviar');
+        enviar.disabled = true;
+        reporteStatus.textContent = 'Enviando...';
+        try {
+            await db.collection('reportes').add({
+                hospitalId: String(reporteAtual.id).slice(0, 40), nome: String(reporteAtual.nome || '').slice(0, 300),
+                mensagem: mensagem.slice(0, 1000), ...(contato ? { contato: contato.slice(0, 200) } : {}),
+                criadoEm: firebase.firestore.FieldValue.serverTimestamp(), status: 'aberto'
+            });
+            reportados.add(reporteAtual.id);
+            reporteStatus.textContent = 'Obrigado! A equipe vai revisar.';
+            setTimeout(() => reporteDialog.close(), 1500);
+        } catch (e) {
+            console.error('Falha ao enviar reporte:', e);
+            reporteStatus.textContent = 'Não foi possível enviar. Tente novamente.';
+            enviar.disabled = false;
+        }
+    });
 
     // --- EVENT LISTENERS ---
     const buscarDebounced = debounce(realizarBusca, 250);

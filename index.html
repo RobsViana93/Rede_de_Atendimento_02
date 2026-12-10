@@ -154,6 +154,7 @@
                     <span id="dataUpdatedAt" role="status">Carregando a rede credenciada...</span>
                     <button type="button" id="refreshDataBtn" class="quick-action-btn">Atualizar dados</button>
                 </div>
+                <p id="operadorasAtualizadas" class="operadoras-atualizadas hidden"></p>
                 <div id="resultSummary" class="result-summary hidden"></div>
 
                 <div id="loading" class="loading hidden">
@@ -183,6 +184,23 @@
     </div>
 
     <!-- Firebase SDKs -->
+    <dialog id="reporteDialog" class="reporte-dialog" aria-labelledby="reporteTitulo">
+        <form id="reporteForm">
+            <h3 id="reporteTitulo">Reportar erro</h3>
+            <p id="reporteNome" class="reporte-nome"></p>
+            <label for="reporteMensagem">O que está errado?</label>
+            <textarea id="reporteMensagem" required minlength="5" maxlength="1000" rows="4"
+                placeholder="Ex.: não atende mais este plano, mudou de nome, fechou..."></textarea>
+            <label for="reporteContato">Seu contato (opcional)</label>
+            <input id="reporteContato" type="text" maxlength="200" placeholder="E-mail ou telefone, se quiser retorno">
+            <p id="reporteStatus" class="reporte-status" role="status"></p>
+            <div class="reporte-acoes">
+                <button type="button" id="reporteCancelar" class="quick-action-btn">Cancelar</button>
+                <button type="submit" id="reporteEnviar" class="quick-action-btn reporte-enviar">Enviar</button>
+            </div>
+        </form>
+    </dialog>
+
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 
