@@ -297,6 +297,9 @@ limites de texto, opcionais ausentes, exclusão de legado e bloqueio de outras c
 O emulador carregou e avaliou o arquivo `firestore.rules` da raiz sem erro de compilação.
 Repita essa validação após alterar as regras e antes de publicar.
 
+No GitHub, o workflow `.github/workflows/ci.yml` roda a sintaxe, os testes offline e os testes
+de regras no emulador em cada pull request e em cada push no `main`.
+
 Publicação, quando autorizada:
 
 ```bash
