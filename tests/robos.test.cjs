@@ -42,3 +42,46 @@ test('Hapvida: cidade/UF do endereço livre, tipo da unidade e mesmo hospital da
     assert.ok(!mesmoHospital('Hapvida Diagnóstico Sumaré', h('CAPS II ORQUIDEA SUMARE', 'Sumare'), true));
     assert.ok(!mesmoHospital('Clínica Campinense', h('COCAN COOPERATIVA CAMPINENSE DOS ANESTESISTAS', 'Campina Grande'), true));
 });
+
+test('manifesto: última coleta por prefixo, apaga as antigas e marca a base da Hapvida', () => {
+    const { planejar, resumir } = require('../robos/manifesto.cjs');
+    const arquivos = d => [`_${d}.json`, `_${d}.xlsx`, `_${d}_relatorio.txt`];
+    const { coletas, apagar } = planejar({
+        amil: [...['2026-11-30', '2026-12-14'].flatMap(d => arquivos(d).map(s => 'amil_27UFs' + s)), 'notas.txt'],
+        hapvida: [...arquivos('2026-12-14').map(s => 'hapvida_ans' + s), ...arquivos('2026-12-14').map(s => 'hapvida_completa' + s)]
+    });
+    assert.deepEqual(apagar.sort(), arquivos('2026-11-30').map(s => 'amil/amil_27UFs' + s).sort());
+    assert.deepEqual(coletas.map(c => [c.prefixo, c.data, c.modo]), [
+        ['amil_27UFs', '2026-12-14', 'atualizar'], ['hapvida_ans', '2026-12-14', 'base'], ['hapvida_completa', '2026-12-14', 'atualizar']]);
+    assert.equal(coletas[0].json, 'amil/amil_27UFs_2026-12-14.json');
+    const r = resumir('Total: 1520 prestadores — coleta de 2026-12-14\n\nComparação com x.json: 3 entraram, 2 saíram, 1 mudaram\n  + A\nALERTA: muitos sumiram.');
+    assert.deepEqual(r, { total: 1520, comparacao: 'Comparação com x.json: 3 entraram, 2 saíram, 1 mudaram', alerta: 'ALERTA: muitos sumiram.' });
+});
+
+test('lerPortal lê a cópia publicada (poucas leituras) e cai para a coleção se ela estiver defasada', async () => {
+    const RedeData = require('../rede-data.js');
+    const { lerPortal } = require('../robos/comum.cjs');
+    const [parte] = RedeData.montarPublicacao([
+        { id: 'a', nome: 'Hospital A', estado: 'RJ', cidade: 'Rio', tipo: 'hospital', operadoras: ['sulamerica'], modalidades: 'PS', planos: 'Exato' },
+        { id: 'b', nome: 'Hospital B', estado: 'SP', cidade: 'Santos', tipo: 'hospital', operadoras: ['amil'], modalidades: '', planos: '' }]);
+    const docs = { meta: { versao: { stringValue: 'v1' }, partes: { integerValue: '1' } },
+        'parte-0': { versao: { stringValue: 'v1' }, dados: { stringValue: parte } } };
+    const pedidos = [];
+    const original = global.fetch;
+    global.fetch = async (url, opcoes) => {
+        pedidos.push(url);
+        if (opcoes && opcoes.method === 'POST') return { ok: true, json: async () => [] };
+        const id = url.split('/publicacao/')[1];
+        return docs[id] ? { ok: true, status: 200, json: async () => ({ fields: docs[id] }) } : { ok: false, status: 404 };
+    };
+    try {
+        const lista = await lerPortal('sulamerica');
+        assert.deepEqual(lista.map(r => [r.nome, r.estado, r.planos]), [['Hospital A', 'RJ', 'Exato']]);
+        assert.equal(pedidos.length, 3);
+        assert.match(pedidos[0], /projects\/rede-de-atendimento-saude\//);
+        docs.pendente = { desde: { stringValue: 'x' } };
+        pedidos.length = 0;
+        assert.deepEqual(await lerPortal('sulamerica'), []);
+        assert.ok(pedidos.some(u => u.endsWith(':runQuery')));
+    } finally { global.fetch = original; }
+});

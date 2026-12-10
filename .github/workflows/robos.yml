@@ -1,0 +1,97 @@
+name: Robôs semanais
+
+# Coleta as redes toda segunda às 7h (Brasília) e publica o resultado no branch dados-robos,
+# que o admin lê para revisar e aplicar. Nada é gravado no Firestore aqui.
+on:
+  schedule:
+    - cron: '0 10 * * 1'
+  workflow_dispatch:
+    inputs:
+      ans_forcar:
+        description: Reprocessar a ANS mesmo sem versão nova
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robos
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    name: Coletar redes
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      # Última coleta de cada robô (comparação com a anterior) e o estado da ANS.
+      - uses: actions/checkout@v4
+        with:
+          ref: dados-robos
+          path: robos/saida
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Estado da ANS
+        run: |
+          mkdir -p robos/cache
+          if [ -f robos/saida/ans_versao.json ]; then cp robos/saida/ans_versao.json robos/cache/; fi
+
+      - name: Amil
+        id: amil
+        continue-on-error: true
+        run: node robos/amil.cjs
+      - name: Amil Selecionada
+        id: selecionada
+        continue-on-error: true
+        run: node robos/amil.cjs selecionada
+      - name: Liv Saúde
+        id: liv
+        continue-on-error: true
+        run: node robos/liv.cjs
+      - name: ANS (Bradesco, Hapvida e SulAmérica)
+        id: ans
+        continue-on-error: true
+        env:
+          PYTHON: python
+        run: node robos/ans.cjs ${{ inputs.ans_forcar && '--forcar' || '' }}
+      - name: Rede própria Hapvida
+        id: hapvida
+        continue-on-error: true
+        run: node robos/hapvida-unidades.cjs
+
+      - name: Índice das coletas
+        run: |
+          if [ -f robos/cache/ans_versao.json ]; then cp robos/cache/ans_versao.json robos/saida/; fi
+          node robos/manifesto.cjs robos/saida
+      # Um commit só, substituído a cada execução: o branch não cresce com o histórico das coletas.
+      - name: Publicar no branch dados-robos
+        working-directory: robos/saida
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan publicar
+          git add -A
+          git commit -q -m "Coletas de $(date -u +%Y-%m-%d)"
+          git push -f origin HEAD:dados-robos
+      - name: Planilhas para download
+        uses: actions/upload-artifact@v4
+        with:
+          name: coletas
+          path: |
+            robos/saida/**/*.xlsx
+            robos/saida/**/*_relatorio.txt
+          retention-days: 30
+
+      - name: Falhas
+        if: >
+          steps.amil.outcome == 'failure' || steps.selecionada.outcome == 'failure' ||
+          steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.hapvida.outcome == 'failure'
+        run: |
+          echo "Robôs com falha: amil=${{ steps.amil.outcome }} selecionada=${{ steps.selecionada.outcome }} liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          exit 1

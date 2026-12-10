@@ -193,13 +193,33 @@ da SulAmérica: remove os vinculados que saíram da rede, retira dos Planos os r
 sumiram desde a base (Exato/Clássico/Especial/Executivo/Prestige/Direto, com Enf/Apt pelo
 QC/QP do nome do plano; "Todos os planos" vira a lista explícita) e inclui hospitais que
 entraram depois da base. Registros sem vínculo nunca mudam. Importe com "Atualizar a rede
-SulAmérica". A leitura da rede atual usa a API pública do Firestore (1 leitura por registro);
+SulAmérica". A leitura da rede atual usa a cópia publicada do portal (cerca de 3 leituras, sem chave);
 com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
-No Windows, a tarefa agendada "Rede de Atendimento - Robos" executa
-`robos/executar-robos.cmd` toda segunda às 7h para Amil, Amil Selecionada, Liv Saúde, ANS e rede própria Hapvida
-(log em `robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha,
-do JSON e do relatório comum a todos os robôs.
+### Execução semanal no GitHub Actions
+
+O workflow `.github/workflows/robos.yml` roda toda segunda às 7h (Brasília) e também sob demanda
+(Actions → Robôs semanais → Run workflow; a opção "Reprocessar a ANS" força o `--forcar`).
+Executa Amil, Amil Selecionada, Liv Saúde, ANS (Bradesco, Hapvida e SulAmérica) e rede própria
+Hapvida; a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
+(o GitHub avisa por e-mail quem configurou o agendamento). Nada é gravado no Firestore.
+
+As saídas ficam no branch `dados-robos`, com um único commit substituído a cada execução: só a
+última coleta de cada prefixo (que serve de comparação para a seguinte), o estado da ANS
+(`ans_versao.json`, para baixar o zip de 2,3 GB só quando houver versão nova) e o
+`manifest.json` gerado por `robos/manifesto.cjs`. As planilhas e relatórios também ficam
+30 dias como artefato da execução. O robô da SulAmérica lê a cópia publicada do portal
+(cerca de 3 leituras) em vez da coleção inteira.
+
+No admin, a aba Upload mostra **Coletas dos robôs** (lidas do GitHub, sem custo no Firestore).
+**Revisar** carrega a coleta na prévia e marca "Atualizar a rede" quando cabe; a gravação só
+acontece depois de confirmar o resumo, e o histórico registra a coleta de origem.
+`hapvida_ans` não aparece porque já está dentro de `hapvida_completa`. As clínicas da Bradesco
+(.xlsb) continuam manuais.
+
+`robos/executar-robos.cmd` continua disponível para rodar localmente (log em
+`robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha, do JSON e do
+relatório comum a todos os robôs.
 
 No admin, ao enviar uma planilha de uma única operadora, a opção **Atualizar a rede**
 inclui novos registros, atualiza os alterados e remove os que saíram, apenas para

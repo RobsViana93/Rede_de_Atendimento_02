@@ -1528,3 +1528,12 @@ body {
 .reporte-enviar { background: var(--cta); border-color: var(--cta); color: #fff; }
 .reporte-enviar:hover { background: var(--cta-hover); color: #fff; }
 .reporte-enviar:disabled { opacity: 0.6; cursor: default; }
+
+/* Coletas dos robôs (admin, aba Upload) */
+.robos-section {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+.robos-ajuda { color: var(--text-secondary); font-size: 0.875rem; margin: 6px 0 12px; }
+.robos-section td .btn { white-space: nowrap; margin: 2px 0; }
