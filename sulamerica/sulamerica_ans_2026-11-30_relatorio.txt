@@ -1,0 +1,9 @@
+Total: 1242 prestadores — coleta de 2026-11-30
+Fonte: ANS (versão Tue, 24 Nov 2026 10:43:13 GMT) sobre a rede atual do portal; base de vínculos de 2026-11-29 (ANS Tue, 24 Nov 2026 10:43:13 GMT)
+Registros no portal: 1242 | vinculados à ANS: 558 | sem vínculo (mantidos como estão): 684
+Saíram da rede (removidos): 0
+Planos retirados: 0
+Entraram na rede (incluídos): 0
+Importe no admin com "Atualizar a rede SulAmérica"; registros sem vínculo seguem iguais.
+
+Comparação com sulamerica_ans_2026-11-29.json: 0 entraram, 0 saíram, 0 mudaram

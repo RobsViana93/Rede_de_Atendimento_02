@@ -1,0 +1,91 @@
+{
+ "geradoEm": "2026-12-10T23:38:47.664Z",
+ "coletas": [
+  {
+   "operadora": "amil",
+   "prefixo": "amil_27UFs",
+   "data": "2026-12-10",
+   "json": "amil/amil_27UFs_2026-12-10.json",
+   "planilha": "amil/amil_27UFs_2026-12-10.xlsx",
+   "relatorio": "amil/amil_27UFs_2026-12-10_relatorio.txt",
+   "modo": "atualizar",
+   "total": 2471,
+   "comparacao": "Comparação com amil_27UFs_2026-11-30.json: 2 entraram, 0 saíram, 4 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "amil-selecionada",
+   "prefixo": "amil-selecionada_27UFs",
+   "data": "2026-12-10",
+   "json": "amil-selecionada/amil-selecionada_27UFs_2026-12-10.json",
+   "planilha": "amil-selecionada/amil-selecionada_27UFs_2026-12-10.xlsx",
+   "relatorio": "amil-selecionada/amil-selecionada_27UFs_2026-12-10_relatorio.txt",
+   "modo": "atualizar",
+   "total": 2529,
+   "comparacao": "Comparação com amil-selecionada_27UFs_2026-11-30.json: 2 entraram, 0 saíram, 2 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "bradesco",
+   "prefixo": "bradesco_ans",
+   "data": "2026-11-30",
+   "json": "bradesco/bradesco_ans_2026-11-30.json",
+   "planilha": "bradesco/bradesco_ans_2026-11-30.xlsx",
+   "relatorio": "bradesco/bradesco_ans_2026-11-30_relatorio.txt",
+   "modo": "atualizar",
+   "aviso": "Atualizar a rede da Bradesco também remove as clínicas e laboratórios importados pelo buscador (.xlsb) nas UFs da planilha.",
+   "total": 1909,
+   "comparacao": "Comparação com bradesco_ans_2026-11-29.json: 1698 entraram, 1636 saíram, 42 mudaram",
+   "alerta": "ALERTA: 1636 de 1847 prestadores sumiram. Confira os dados abertos da ANS antes de importar."
+  },
+  {
+   "operadora": "hapvida",
+   "prefixo": "hapvida_ans",
+   "data": "2026-11-30",
+   "json": "hapvida/hapvida_ans_2026-11-30.json",
+   "planilha": "hapvida/hapvida_ans_2026-11-30.xlsx",
+   "relatorio": "hapvida/hapvida_ans_2026-11-30_relatorio.txt",
+   "modo": "base",
+   "aviso": "Já incluída em hapvida_completa; não importe separadamente.",
+   "total": 2065,
+   "comparacao": "Comparação com hapvida_ans_2026-11-29.json: 1493 entraram, 1477 saíram, 21 mudaram",
+   "alerta": "ALERTA: 1477 de 2049 prestadores sumiram. Confira os dados abertos da ANS antes de importar."
+  },
+  {
+   "operadora": "hapvida",
+   "prefixo": "hapvida_completa",
+   "data": "2026-12-10",
+   "json": "hapvida/hapvida_completa_2026-12-10.json",
+   "planilha": "hapvida/hapvida_completa_2026-12-10.xlsx",
+   "relatorio": "hapvida/hapvida_completa_2026-12-10_relatorio.txt",
+   "modo": "atualizar",
+   "total": 2608,
+   "comparacao": "Comparação com hapvida_completa_2026-11-30.json: 2 entraram, 2 saíram, 0 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "liv-saude",
+   "prefixo": "liv-saude",
+   "data": "2026-12-10",
+   "json": "liv-saude/liv-saude_2026-12-10.json",
+   "planilha": "liv-saude/liv-saude_2026-12-10.xlsx",
+   "relatorio": "liv-saude/liv-saude_2026-12-10_relatorio.txt",
+   "modo": "atualizar",
+   "total": 260,
+   "comparacao": "Comparação com liv-saude_2026-11-29.json: 1 entraram, 1 saíram, 2 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "sulamerica",
+   "prefixo": "sulamerica_ans",
+   "data": "2026-11-30",
+   "json": "sulamerica/sulamerica_ans_2026-11-30.json",
+   "planilha": "sulamerica/sulamerica_ans_2026-11-30.xlsx",
+   "relatorio": "sulamerica/sulamerica_ans_2026-11-30_relatorio.txt",
+   "modo": "atualizar",
+   "total": 1242,
+   "comparacao": "Comparação com sulamerica_ans_2026-11-29.json: 0 entraram, 0 saíram, 0 mudaram",
+   "alerta": ""
+  }
+ ]
+}

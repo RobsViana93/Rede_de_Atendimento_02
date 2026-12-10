@@ -1,0 +1,44 @@
+Total: 2608 prestadores — coleta de 2026-12-10
+Hospitais (ANS, hapvida_ans_2026-11-30.json): 2065
+Rede própria (www2.hapvida.com.br/unidades): 869 unidades no site → 543 incluídas (344 clínicas, 199 laboratórios)
+Fora: 122 unidades administrativas (central de atendimento, biometria, autorização), 69 repetidas (mesmo nome ou endereço), 104 hospitais já presentes na ANS
+Clínicas que a ANS já traz (fica o registro da ANS): 23
+  = Clínica Espinheiro = HAPCLINICA ESPINHEIRO / Recife PE
+  = Clínica Dique = HAPCLINICA DIQUE / Salvador BA
+  = Clínica Joaquim Távora = HAPCLINICA JOAQUIM TAVORA / Fortaleza CE
+  = Pronto Atendimento Bezerra de Menezes = PA BEZERRA DE MENEZES / Fortaleza CE
+  = Pronto Atendimento Maria Mendes = PA MARIA MENDES / Américo Brasiliense SP
+  = Clínica Uruguai = ULTRA SOM SERV MED LTDA  PA URUGUAI / Salvador BA
+  = Pronto Atendimento Parangaba = PRONTO ATENDIMENTO PARANGABA / Fortaleza CE
+  = Pronto Atendimento Anápolis = PRONTO ATENDIMENTO ANAPOLIS / Anápolis GO
+  = Fisioterapia Parque Amorim = MEDICINA PREVENTIVA PARQUE AMORIM / Recife PE
+  = Pronto Atendimento Cora Coralina = PRONTO ATENDIMENTO CORA CORALINA / Goiânia GO
+  = Clínica Hapvida Pecém = HAPVIDA PRONTO ATENDIMENTO PECEM / São Gonçalo do Amarante CE
+  = Pronto Atendimento Santa Efigênia (Contorno) = MAIS SAUDE SANTA EFIGENIA / Belo Horizonte MG
+  = Pronto Atendimento Attentis = CLINICA ATTENTIS / Jacareí SP
+  = Clínica Duque de Caxias = HAPCLINICA DUQUE DE CAXIAS / Manaus AM
+  = Clínica Parque Bela Vista = MEDICINA PREVENTIVA PARQUE BELA VISTA / Salvador BA
+  = Pronto Atendimento Santa Maria = PRONTO ATENDIMENTO SANTA MARIA / Uberaba MG
+  = Clínica Attentis = CLINICA ATTENTIS / Jacareí SP
+  = Clínica Complexo Alecrim = HAPCLINICA ALECRIM / Natal RN
+  = Pronto Atendimento Uruguai = ULTRA SOM SERV MED LTDA  PA URUGUAI / Salvador BA
+  = Clínica Mais Saúde Santa Efigênia = MAIS SAUDE SANTA EFIGENIA / Belo Horizonte MG
+  = Clínica Lia Varella = HAPCLINICA LIA VARELLA / São Luís MA
+  = Pronto Atendimento Pecém = HAPVIDA PRONTO ATENDIMENTO PECEM / São Gonçalo do Amarante CE
+  = Pronto Atendimento Mário Barreto = PRONTO ATENDIMENTO MARIO BARRETO / Fortaleza CE
+Hospitais do site não achados na ANS (não incluídos; conferir): 5
+  ? Hospital NotreCare Rio / Rio de Janeiro RJ
+  ? Hospital Lifecenter Contagem / Contagem MG
+  ? Conheça o Hospital Lifecenter Contagem / Contagem MG
+  ? Hospital Lifecenter Contagem / Uberlândia MG
+  ? Hospital Ônix Mateus Leme / Curitiba PR
+Unidades sem cidade/UF reconhecida (não incluídas): 2
+  ! Pronto Atendimento Ivinhema | Av. Brasil, 647 - Centro, Invinhema – MS
+  ! Clínica e Diagnóstico Celso Garcia | Praça Pádua Dias, 30 - Tatuapé - CEP: 03067-050
+Importe no admin com "Atualizar a rede" da Hapvida: esta planilha já traz os hospitais da ANS.
+
+Comparação com hapvida_completa_2026-11-30.json: 2 entraram, 2 saíram, 0 mudaram
+  + Clínica Guaira | Franca | SP
+  + Unidade TEA Zona Norte Santana | São Paulo | SP
+  - Centro Clínico Santana | São Paulo | SP
+  - Hapvida Diagnóstico Campos Sales | Franca | SP

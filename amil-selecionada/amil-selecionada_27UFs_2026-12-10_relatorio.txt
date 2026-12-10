@@ -1,0 +1,69 @@
+Total: 2529 prestadores — coleta de 2026-12-10
+AC: 5 prestadores (4 hospitais, 1 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+AL: 29 prestadores (15 hospitais, 14 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+AP: 7 prestadores (2 hospitais, 5 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+AM: 14 prestadores (5 hospitais, 9 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+BA: 240 prestadores (104 hospitais, 136 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+CE: 61 prestadores (26 hospitais, 35 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+DF: 64 prestadores (23 hospitais, 41 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+ES: 64 prestadores (24 hospitais, 40 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+GO: 76 prestadores (38 hospitais, 38 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+MA: 31 prestadores (15 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+MT: 26 prestadores (10 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+MS: 25 prestadores (9 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+MG: 293 prestadores (142 hospitais, 151 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+PA: 43 prestadores (23 hospitais, 20 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+PB: 30 prestadores (16 hospitais, 14 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+PR: 246 prestadores (102 hospitais, 144 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+PE: 124 prestadores (55 hospitais, 69 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+PI: 21 prestadores (13 hospitais, 8 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+RJ: 293 prestadores (133 hospitais, 160 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+RN: 40 prestadores (8 hospitais, 32 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+RS: 107 prestadores (41 hospitais, 66 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+RO: 4 prestadores (2 hospitais, 2 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+RR: 3 prestadores (2 hospitais, 1 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+SC: 81 prestadores (32 hospitais, 49 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+SE: 20 prestadores (11 hospitais, 9 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+SP: 571 prestadores (278 hospitais, 293 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+  AVISO: NUCLEOMED MEDICINA NUCLEAR COMPUTADORIZADA (amil): plano em coluna oculta no site; ignorado
+  AVISO: INSTITUTO DE ANALISES CLINICAS DE SANTOS (amil): plano em coluna oculta no site; ignorado
+  AVISO: INSTITUTO DE ANALISES CLINICAS DE SANTOS (amil): plano em coluna oculta no site; ignorado
+  AVISO: HERMES PARDINI MOGI DAS CRUZES (amil): plano em coluna oculta no site; ignorado
+  AVISO: LABORATORIO DE ANALISES CLINICAS JORGE EID (amil): plano em coluna oculta no site; ignorado
+  AVISO: I.T. CAVALCANTE CLINICA (amil): plano em coluna oculta no site; ignorado
+  AVISO: TEC-LAB MEDICINA DIAGNOSTICA (amil): plano em coluna oculta no site; ignorado
+  AVISO: INSTITUTO DE ANALISES CLINICAS DE SANTOS (amil): plano em coluna oculta no site; ignorado
+TO: 11 prestadores (6 hospitais, 5 clínicas/laboratórios)
+  Planos com prestadores: Amil S380, Amil S450, Amil S750
+
+Comparação com amil-selecionada_27UFs_2026-11-30.json: 2 entraram, 0 saíram, 2 mudaram
+  + UNIMED FERJ PRONTO ATENDIMENTO BARRA | Rio de Janeiro | RJ
+  + UNIMED FERJ PRONTO ATENDIMENTO COPACABANA | Rio de Janeiro | RJ
+  ~ HOSPITAL GASTROCLINICA | Fortaleza | CE
+  ~ HOSPITAL SAO MATEUS | Fortaleza | CE

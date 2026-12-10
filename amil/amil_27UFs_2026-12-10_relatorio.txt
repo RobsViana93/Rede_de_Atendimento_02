@@ -1,0 +1,63 @@
+Total: 2471 prestadores — coleta de 2026-12-10
+AC: 4 prestadores (3 hospitais, 1 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Platinum, Platinum Mais
+AL: 26 prestadores (12 hospitais, 14 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+AP: 7 prestadores (2 hospitais, 5 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+AM: 14 prestadores (5 hospitais, 9 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+BA: 229 prestadores (93 hospitais, 136 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+CE: 60 prestadores (25 hospitais, 35 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+DF: 63 prestadores (22 hospitais, 41 clínicas/laboratórios)
+  Planos com prestadores: Bronze DF, Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+ES: 65 prestadores (24 hospitais, 41 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+GO: 78 prestadores (38 hospitais, 40 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+MA: 30 prestadores (14 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+MT: 26 prestadores (10 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+MS: 25 prestadores (9 hospitais, 16 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+MG: 293 prestadores (142 hospitais, 151 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+PA: 41 prestadores (21 hospitais, 20 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+PB: 28 prestadores (14 hospitais, 14 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+PR: 244 prestadores (101 hospitais, 143 clínicas/laboratórios)
+  Planos com prestadores: Bronze PR, Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+PE: 120 prestadores (51 hospitais, 69 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+PI: 21 prestadores (13 hospitais, 8 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+RJ: 283 prestadores (119 hospitais, 164 clínicas/laboratórios)
+  Planos com prestadores: Bronze RJ, Bronze RJ Mais, Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+RN: 40 prestadores (8 hospitais, 32 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+RS: 102 prestadores (38 hospitais, 64 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+RO: 4 prestadores (2 hospitais, 2 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Platinum, Platinum Mais
+RR: 3 prestadores (2 hospitais, 1 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+SC: 80 prestadores (31 hospitais, 49 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+SE: 19 prestadores (10 hospitais, 9 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+SP: 555 prestadores (256 hospitais, 299 clínicas/laboratórios)
+  Planos com prestadores: Bronze SP, Bronze SP Mais, Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+TO: 11 prestadores (6 hospitais, 5 clínicas/laboratórios)
+  Planos com prestadores: Prata II, Prata, Ouro, Ouro II, Platinum, Platinum Mais
+
+Comparação com amil_27UFs_2026-11-30.json: 2 entraram, 0 saíram, 4 mudaram
+  + UNIMED FERJ PRONTO ATENDIMENTO BARRA | Rio de Janeiro | RJ
+  + UNIMED FERJ PRONTO ATENDIMENTO COPACABANA | Rio de Janeiro | RJ
+  ~ HOSPITAL SAO FRANCISCO | Brasilia | DF
+  ~ HOSPITAL DA CRIANCA | Fortaleza | CE
+  ~ HOSPITAL GASTROCLINICA | Fortaleza | CE
+  ~ HOSPITAL SAO MATEUS | Fortaleza | CE

@@ -1,0 +1,31 @@
+Total: 260 prestadores — coleta de 2026-12-10
+Por UF: CE 134, RJ 96, RN 20, SP 9, PE 1
+Prestadores distintos no guia: 244
+Redes coletadas:
+  Rede 200: 84 + 160 página(s), 67 prestadores
+  Rede 300: 90 + 181 página(s), 89 prestadores
+  Rede 400: 85 + 181 página(s), 71 prestadores
+  Rede 500: 105 + 264 página(s), 158 prestadores
+  Rede 600: 46 + 177 página(s), 150 prestadores
+  Rede Própria: 130 + 238 página(s), 67 prestadores
+  Rede 150 Standard: 81 + 145 página(s), 52 prestadores
+  Rede 550 Premium: 83 + 151 página(s), 65 prestadores
+  Rede Ambulatorial: 10 + 16 página(s), 14 prestadores
+  Rede Executivo: 45 + 186 página(s), 163 prestadores
+  Rede 550 Standard Especial: 82 + 148 página(s), 60 prestadores
+  Rede 350: 87 + 170 página(s), 80 prestadores
+  Rede 600 RN PF: 5 + 10 página(s), 15 prestadores
+  Rede 600 RJ: 19 + 78 página(s), 67 prestadores
+  Rede Própria RJ: 17 + 55 página(s), 19 prestadores
+  Rede 800 RJ: 15 + 82 página(s), 66 prestadores
+  Rede 500 RJ Funcionários: 9 + 66 página(s), 39 prestadores
+  Rede Eventual: 5 + 29 página(s), 20 prestadores
+  Rede 300 RJ: 12 + 57 página(s), 53 prestadores
+  Rede 400 RJ: 15 + 73 página(s), 66 prestadores
+Ignorados (tipos fora do portal, prestadores distintos): Médico 696, Cooperativa 5, Serviço de remoção 3, Fornecedor 3, Nutricionista 3, Dentista/Profissional de odontologia 1, Fisioterapeuta 1, Psicólogo 2, Enfermeiro 2, Terapeuta Ocupacional 1
+
+Comparação com liv-saude_2026-11-29.json: 1 entraram, 1 saíram, 2 mudaram
+  + LABORATORIO REDE ICC | Fortaleza | CE
+  - LABORATORIO LIV SAUDE | Fortaleza | CE
+  ~ CONEXA SAUDE SERVICOS MEDICOS LTDA | Sao Paulo | SP
+  ~ CLINICA HAYASHI - CIRURGIA PLASTICA E MEDICINA ESTETICA LTDA | Volta Redonda | RJ

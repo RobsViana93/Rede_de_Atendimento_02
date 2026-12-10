@@ -1,0 +1,2342 @@
+[
+ {
+  "Nome": "CENTRO DE SAUDE OCULAR DE BARRA DO PIRAI",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLIN OFTALMOLOGICA DRA CLAUDIA MARIA FIGUEIREDO ROCHA LTDA",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA ANTONIO FRANCISCO",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Colonoscopia, Densitometria Ossea, Doppler Mmii e Mmss, Endoscopia, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA DI BIASE",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Eletroencefalografia, Neurocirurgia, Neurologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA OTORRINOLARINGOLOGICA DR PAULO ANNICCHINO SOBRINHO",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ortopedia e Traumatologia, Otorrinolaringologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA SAO MIGUEL LTDA",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiologia, Cirurgia Geral, Dermatologia, Gastroenterologia, Ginecologia, Neurologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Proctologia, Psiquiatria",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "REDE LIV BARRA DO PIRAI",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral), Fisioterapia, Ginecologia e Obstetricia, Pediatria, Psicologia, Psiquiatria",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Executivo, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários"
+ },
+ {
+  "Nome": "VITACLIN",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral, Pediatria",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ALERGO TRAUMA CLINICA MEDICA LTDA - EPP",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Alergologista Pediatrico, Dermatologia, Ortopedia e Traumatologia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "CENTRO OFTALMOLOGICO KARINE FABIANO",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ENDODIAG SERVICOS MEDICOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinica Medica, Eda, Endocrinologia e Metabologia, Gastroenterologia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "J B CAMARGO MILLEN CLINICA DE PSICOLOGIA",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psicologia, Psicopedagogo",
+  "Planos": "Rede 400, Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "MARINI GOMIDE SAUDE LTDA",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral Urgencia",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "NEST BARRA MANSA",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Agar, Cardiologia, Cirurgia Geral, Cirurgia Vascular, Clinico Geral Urgencia, Dermatologia, Doppler Mmii e Mmss, Doutor Liv (Clinico Geral), Ecocardiografia, Eletrocardiograma, Endocrinologia e Metabologia, Fisioterapia, Fonoaudiologia, Ginecologia e Obstetricia, Holter 24 Horas, Mapa, Mastologia, Neurologia, Nutricao, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pequenas Cirurgias, Psicologia, Psiquiatria, Ultrassonografia, Urologia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Própria, Rede Executivo, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários"
+ },
+ {
+  "Nome": "RADIOVIDA",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Densitometria Ossea, Doppler Mmii e Mmss, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "BEM ESTAR SERVICOS EM REABILITACAO LTDA",
+  "Estado": "CE",
+  "Cidade": "Caucaia",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Psicologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "REDE LIV GRANOS",
+  "Estado": "CE",
+  "Cidade": "Caucaia",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral), Ginecologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "NEUROALIVIO",
+  "Estado": "CE",
+  "Cidade": "Eusebio",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Eletroencefalografia, Eletroencefalograma Com Mapeamento Cerebral Computadorizado",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "OMNIMAGEM MILLENIUM",
+  "Estado": "CE",
+  "Cidade": "Eusebio",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia, Densitometria Ossea, Doppler Mmii e Mmss, Mapa, Pet Scan, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "BOGHOS BOYADJIAN DIAGNOSTICO POR IMAGEM",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ressonancia Magnetica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CASTIS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Terapia Ocupacional",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CE BARAO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Psicologia, Psiquiatria Pediatrica, Terapia Ocupacional",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CE FATIMA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Alergologista Pediatrico, Bloqueios de Nervos, Cardiologia, Cirurgia Geral, Coloproctologia, Dermatologia, Doppler Mmii e Mmss, Doutor Liv (Clinico Geral), Eletrocardiograma, Eletroencefalografia, Endocrinologia e Metabologia, Endocrinologia Pediatrico, Gastroenterologia, Geriatria, Ginecologia, Lc N, Lc Sm, Linha de Cuidado Saude Mental, Mapa, Mapeamento de Endometriose, Mastologia, Neurologia, Neurologia Pediatrica, Nutricao, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pequenas Cirurgias, Pneumologia, Pneumologia Pediatrica, Psiquiatria, Psiquiatria Pediatrica, Reumatologia, Teleamparo (Doutor Liv), Teleconsulta Linha de Cuidado, Terapia Ocupacional, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CE MESSEJANA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Cirurgia Ginecologica, Cirurgia Vascular, Doutor Liv (Clinico Geral), Eletrocardiograma, Eletroencefalografia, Endocrinologia e Metabologia, Espirometria, Gastroenterologia, Ginecologia, Ginecologia e Obstetricia, Holter 24 Horas, Linha de Cuidado Agar, Mapa, Neurologia, Obstetricia, Otorrinolaringologia, Pediatria, Psiquiatria, Psiquiatria Pediatrica, Terapia Ocupacional, Ultrassonografia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CENTER SAUDE",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Clinica Medica, Eletrocardiograma, Radiologia e Diagnostico Por Imagem, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "CENTRO DE PNEUMOLOGIA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Acupuntura, Alergia e Imunologia, Otorrinolaringologia, Pneumologia, Polissonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "CENTRO MEDICO AGNUS DEI",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinica Medica, Fisioterapia, Fonoaudiologia, Oftalmologia, Ortopedia e Traumatologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 800 RJ"
+ },
+ {
+  "Nome": "CIRURGIOES TORACICOS ASSOCIADOS SS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Toracica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "CITYCOR",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Cirurgia Cardiovascular, Eletrofisiologia Clinica Invasiva, Teste Ergometrico",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICA BEROALDO JUREMA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia, Core / Paaf, Densitometria Ossea, Doppler Mmii e Mmss, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICA DE PSICOLOGIA SER & VIDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psicologia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICA DELFOS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Densitometria Ossea, Ecocardiografia, Eletrocardiograma, Holter 24 Horas, Mapa, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CLINICA DERMATOLOGICA RAIMUNDO GILMARIO EDUARDO BEZERRA LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Dermatologia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICA DR MARIO MARCIO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CLINICA EXISTENCE",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Obstetricia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CLINICA LIV SAUDE SERVICOS ESPECIALIZADOS SA - CE DOM LUIS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Agar, Angiologia, Bloqueios de Nervos, Cardiologia, Cirurgia da Cabeca e Pescoco, Cirurgia Geral, Cirurgia Ginecologica, Cirurgia Vascular, Clinica da Dor, Clinico Geral, Coloproctologia, Dermatologia, Doppler Mmii e Mmss, Doutor Liv (Clinico Geral), Ecocardiografia, Eletrocardiograma, Endocrinologia e Metabologia, Endocrinologia Pediatrico, Gastroenterologia, Ginecologia, Holter 24 Horas, Linha de Cuidados Continuados, Mapa, Mastologia, Neurocirurgia, Neurologia, Neurologia Pediatrica, Nutricao, Obstetricia, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pacientes Criticos, Pediatria, Pneumologia, Psicologia, Psiquiatria, Psiquiatria Pediatrica, Reumatologia, Teleamparo (Doutor Liv), Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350, Rede Própria RJ"
+ },
+ {
+  "Nome": "CLINICA MEDICA BE",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Pediatria - Rqe Nº 14483",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CLINICA ODONTO & FONO LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Psicomotricidade, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICA OFTALMEDICA SC LTDA ME",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo"
+ },
+ {
+  "Nome": "CLINICA SAUDE DA MULHER LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Cirurgia Ginecologica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CLINICARDIO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Ecocardiografia, Eletrocardiograma, Holter 24 Horas, Mapa, Radiologia e Diagnostico Por Imagem",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "CV CLINIC",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiologia, Cirurgia Vascular",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "DAVITA MEIRELES",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hemodialise, Nefrologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "DIOGO VARELA MAIA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Neurocirurgia",
+  "Planos": "Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "DOUTORMED-CONSULTAS E EXAMES",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "ELECE ELETROFISIOLOGISTAS DO CEARA SS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Eletrofisiologia Cardiaca/Ablacao",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "FISIOCLIN",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Psicologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "FISIOSERH LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "FONOSISTEM",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Audiometria",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 550 Premium, Rede Executivo"
+ },
+ {
+  "Nome": "FUJISAN",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hematologia e Hemoterapia, Hematologia Pediatrica, Hemoterapia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "INFANCLINIC SAUDE INFANTIL",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Pediatrica",
+  "Planos": "Rede 200, Rede 300, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "JBBF SERVICOS MEDICOS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Gastroenterologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "KALINNE FONOAUDIOLOGIA LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "MARIA DANIELE DE SOUZA PEREIRA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "MATEUS VILLARROEL PSICOLOGO CLINICO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psicologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "ML REUMATOLOGIA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Reumatologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "MLIT SERVICOS MEDICOS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Reumatologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "MRS PSICOLOGIA E NEUROPSICOLOGIA LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Psicologia, Psicomotricidade, Psicopedagogo",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "MULTICLINICA FORTALEZA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiologia, Audiometria, Cardiologia, Clinica Medica, Dermatologia, Doppler Mmii e Mmss, Ecocardiografia, Eletrocardiograma, Eletroencefalografia, Endocrinologia e Metabologia, Fisioterapia, Fonoaudiologia, Gastroenterologia, Geriatria, Ginecologia, Infectologia, Mamografia, Mastologia, Neurologia, Nutricao, Obstetricia, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Psicologia, Psiquiatria, Radiologia e Diagnostico Por Imagem, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ, Rede 800 RJ"
+ },
+ {
+  "Nome": "MULTIMED",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ginecologia e Obstetricia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "NAMI - FUNDACAO EDSON QUEIROZ",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Fisioterapia, Fonoaudiologia, Nutricao, Psicologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "NATALICIA GIRAO AMARAL CARNEIRO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede Executivo"
+ },
+ {
+  "Nome": "OBESITRATE CLINICA DE SAUDE INTEGRADA LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia do Aparelho Digestivo, Cirurgia Geral",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "OMNIMAGEM MILLENIUM",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia, Densitometria Ossea, Doppler Mmii e Mmss, Mapa, Pet Scan, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "PERDIGAO E MONTEIRO SAUDE",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ginecologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "PONTE ROMUALDO SERVICOS MEDICOS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psiquiatria - Rqe Nº 14490",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "PRONTO ATENDIMENTO HAROLDO JUACABA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Clinico Geral",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "PRONTOCLINICA ARRUDA BASTOS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Geral, Clinica Medica, Coloproctologia, Dermatologia, Fisioterapia, Gastroenterologia, Ginecologia, Mastologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "PRONTOFISIO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Nutricao, Psicologia, Psicomotricidade, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "RADIOGENESIS RR - SERVICOS MEDICOS S/S LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "REDE LIV HSR",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Cirurgia Cardiovascular, Doutor Liv (Clinico Geral), Neurologia Pediatrica, Ortopedia e Traumatologia, Otorrinolaringologia, Pacientes Criticos, Pediatria, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "REDE LIV PARANGABA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral), Nutricao, Pediatria, Psicologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "REDE LIV RODOLFO TEOFILO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Colonoscopia, Ecocardiografia, Endoscopia, Linha de Cuidados Continuados, Oncologia Clinica, Ortopedia e Traumatologia, Pequenas Cirurgias",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "REDE LIV SANGATI",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "REDE LIV THERA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Lc Sm, Linha de Cuidado Saude Mental, Psicologia, Psiquiatria, Psiquiatria Pediatrica, Terapia Ocupacional",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "RMVC SERVICOS MEDICOS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ultrassonografia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "SAO LUIS E SANTA ZELIA SERVICOS MEDICOS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "SARA O. DA SILVA SERVICOS MEDICOS S S LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral Urgencia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "SARA SERVICO DE APOIO AO RENAL AGUDO SC LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hemodialise, Nefrologia, Nefrologia Pediatrica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "SOFTMEDIC",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "SONOVA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psiquiatria",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "TEREZA AMANDA B B SERVICOS MEDICOS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral) - Rqe Nº 18117",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "TSM SERVICOS DE NUTRICAO LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Nutricao",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "ULTRAFOCUS LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ultrassonografia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "UNISAUDE",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Pediatria",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "UNITA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Neurologia Pediatrica",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "UNO FISIOTERAPIA LTDA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 200, Rede 300, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "FISIOMAIS",
+  "Estado": "CE",
+  "Cidade": "Horizonte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Nutricao, Psicologia, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 200, Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "GLR MED",
+  "Estado": "CE",
+  "Cidade": "Horizonte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral, Fisioterapia, Ginecologia, Oftalmologia, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "SANTE CLINICA Y OFTALMOLOGIA E MEDICINA INTEGRADA",
+  "Estado": "CE",
+  "Cidade": "Horizonte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Cirurgia Geral, Clinica Medica, Endocrinologia e Metabologia, Gastroenterologia, Ginecologia, Nutricao, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Radiologia e Diagnostico Por Imagem, Ultrassonografia, Urologia",
+  "Planos": "Rede 500, Rede 600"
+ },
+ {
+  "Nome": "POLICLINICA SAO VICENTE DE IGUATU",
+  "Estado": "CE",
+  "Cidade": "Iguatu",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Clinica Medica, Densitometria Ossea, Doppler Mmii e Mmss, Ecocardiografia, Eletrocardiograma, Ginecologia e Obstetricia, Holter 24 Horas, Mapa, Ortopedia e Traumatologia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "PERRONI FILHO CLINICA MEDICA LTDA",
+  "Estado": "SP",
+  "Cidade": "Indaiatuba",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oncologia Clinica",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "HOPE HOSPITAL DE OLHOS DE PERNAMBUCO LTDA",
+  "Estado": "PE",
+  "Cidade": "Jaboatao dos Guararapes",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Otorrinolaringologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CFG CLINICA DE FISIOTERAPIA GERAL LTDA",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Acupuntura, Fisioterapia, Fonoaudiologia, Nutricao, Psicologia, Terapia Ocupacional",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "CIREP",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "CLINIAFAGU",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Cardiologia, Cirurgia Geral, Cirurgia Vascular, Clinica Medica, Densitometria Ossea, Dermatologia, Eletrocardiograma, Endocrinologia e Metabologia, Espirometria, Fisioterapia, Fonoaudiologia, Gastroenterologia, Geriatria, Ginecologia e Obstetricia, Hematologia e Hemoterapia, Mastologia, Neurocirurgia, Neurologia, Neurologia Pediatrica, Nutricao, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pneumologia, Psicologia, Psiquiatria, Radiologia e Diagnostico Por Imagem, Reumatologia, Teste Ergometrico, Ultrassonografia, Urologia",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "IMEDICA",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "MEDIMAGEM CARIRI",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "SUPORTE NUTRICIONAL E QUIMIOTERAPIA LTDA",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hematologia e Hemoterapia, Oncologia Clinica, Quimioterapia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "CL MEDIC LTDA",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral Urgencia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "FISIOCE SERVICO DE FISIOTERAPIA LTDA ME",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "FLORESCER ESPACO TERAPEUTICO",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Musicoterapia, Psicologia, Psicomotricidade, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "INSTITUTO BOSQUE TEA - IBT",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Fonoaudiologia / Método Aba, Musicoterapia, Nutricao, Psicologia, Psicologia / Método Aba, Psicomotricidade, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "NEST MARACANAU",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Clinico Geral Urg Noturno, Clinico Geral Urgencia, Dermatologia, Doutor Liv (Clinico Geral), Eletrocardiograma, Enfermeira Obstetrica, Ginecologia, Holter 24 Horas, Linha de Cuidado Agar, Mapa, Obstetricia, Oftalmologia, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Psicologia, Radiologia e Diagnostico Por Imagem, Ultrassonografia",
+  "Planos": "Rede Própria, Rede Própria RJ"
+ },
+ {
+  "Nome": "OMNIMAGEM MILLENIUM",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia, Densitometria Ossea, Doppler Mmii e Mmss, Mapa, Pet Scan, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "REDE LIV CERBRAS",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral), Ginecologia, Nutricao",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "SALA DE RAIO X NEST MARACANAU",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "UNO DIAGNOSTICOS",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Densitometria Ossea, Ecodopplercardiograma, Mamografia, Radiologia e Diagnostico Por Imagem, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "NEURO VASCULAR",
+  "Estado": "RN",
+  "Cidade": "Mossoro",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Neurocirurgia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "CENTRO DE ACUPUNTURA E DOR DE NATAL",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Acupuntura",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "EVOLVE CLINICA DE SAUDE",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Neuropsicologia, Nutricao, Pediatria, Psicoterapia, Psiquiatria",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "INSTITUTO DE RADIOLOGIA DE NATAL",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doppler Mmii e Mmss, Mamografia, Pet Scan, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 600, Rede Executivo, Rede 600 RN PF"
+ },
+ {
+  "Nome": "INSTITUTO DO SONO E TRANSTORNOS MENTAIS",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Polissonografia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "LABOCLINICA BIREM",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Nefrologia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "MEDFAMILIA",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Dermatologia, Geriatria, Neurologia, Pediatria",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "NATALCOR SS LTDA",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ecocardiografia, Eletrocardiograma, Holter 24 Horas, Mapa, Teste Ergometrico",
+  "Planos": "Rede 600 RN PF"
+ },
+ {
+  "Nome": "NEURO VASCULAR",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Neurocirurgia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "OTORRINOS",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Otorrinolaringologia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "PRONEFRO",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hemodialise, Nefrologia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "RESTAURE CLINICA MULTIDISCIPLINAR LTDA",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Nutricao, Psicologia, Terapia Ocupacional",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "CARVALHO BARRETO SERVICOS MEDICOS",
+  "Estado": "RJ",
+  "Cidade": "Niteroi",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ginecologia e Obstetricia",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "CENTRO DE DIAGNOSTICOS LABNEW",
+  "Estado": "CE",
+  "Cidade": "Pacajus",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Densitometria Ossea, Doppler Mmii e Mmss, Ecodopplercardiograma, Mamografia, Radiologia e Diagnostico Por Imagem, Ultrassonografia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "FISIOMAIS PACAJUS",
+  "Estado": "CE",
+  "Cidade": "Pacajus",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Nutricao, Psicologia",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "VALE CLIN",
+  "Estado": "CE",
+  "Cidade": "Pacajus",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Nutricao, Pneumologia, Psicologia, Psicopedagogo",
+  "Planos": "Rede 200, Rede 500, Rede 600, Rede Executivo"
+ },
+ {
+  "Nome": "INSTITUTO DE RADIOLOGIA DE NATAL",
+  "Estado": "RN",
+  "Cidade": "Parnamirim",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doppler Mmii e Mmss, Mamografia, Pet Scan, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 600, Rede Executivo, Rede 600 RN PF"
+ },
+ {
+  "Nome": "RADIOVIDA",
+  "Estado": "RJ",
+  "Cidade": "Porto Real",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Densitometria Ossea, Doppler Mmii e Mmss, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "REDE LIV PORTO REAL",
+  "Estado": "RJ",
+  "Cidade": "Porto Real",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "ANGIOPED",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiologia, Pediatria",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ATENDIMENTO EMERGENCIAL POLICLINICA SC LTDA",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Geriatria",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "AUTONOMIA",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Fonoaudiologia, Nutricao, Psicologia, Psicomotricidade, Psicopedagogo, Terapia Ocupacional",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede Eventual, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CEDIMAGEM",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 500 RJ Funcionários, Rede 400 RJ"
+ },
+ {
+  "Nome": "CEDOR",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA NEFROLOGICA DE RESENDE LTDA",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hemodialise, Nefrologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ECOCENTER",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ecocardiografia, Ecodopplercardiograma, Eletrocardiograma, Holter 24 Horas, Mapa, Teste Ergometrico",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ELIANE DE O. GIGOLOTTI FISIOTERAPIA - ME",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "GAP",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Anestesiologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "INSPIRE PSIQUIATRIA INTEGRACAO E REABILITACAO",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psiquiatria",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "QUALIVIDA E VACCINI CLINICA DE VACINACAO",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Doppler Mmii e Mmss, Eletroencefalografia, Neurologia, Polissonografia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "RADIOVIDA",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Densitometria Ossea, Doppler Mmii e Mmss, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "RS FISIOCLIN",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "SENSORIARH",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Fonoaudiologia / Método Aba, Psicologia / Método Aba, Psicomotricidade, Psicomotricidade / Método Aba, Psicopedagogo, Psicopedagogo / Método Aba, Terapia Ocupacional, Terapia Ocupacional / Método Aba",
+  "Planos": "Rede 500, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 400 RJ"
+ },
+ {
+  "Nome": "FUNDACAO DE APOIO AO ENS PESQ E ASSIST DO HOSPITAL DAS CLINI",
+  "Estado": "SP",
+  "Cidade": "Ribeirao Preto",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Acupuntura, Analises Clinicas, Audiometria, Cardiologia, Cardiologia Pediatrica, Cirurgia Cardiovascular Pediatrica, Cirurgia do Aparelho Digestivo, Cirurgia Pediatrica, Citopatologia, Densitometria Ossea, Ecocardiografia, Eda, Eletroencefalografia, Eletroneuromiografia/Eletromiografia, Endocrinologia e Metabologia Pediatrica, Espirometria, Gastroenterologia, Geriatria, Hematologia e Hemoterapia, Hematologia Pediatrica, Hemodinamica, Holter 24 Horas, Infectologia Pediatrica, Medicina Fisica e Reabilitacao, Medicina Nuclear, Nutrologia, Oftalmologia, Oncologia Clinica, Otorrinolaringologia, Patologia Clinica, Pneumologia, Quimioterapia, Radiologia e Diagnostico Por Imagem, Radioterapia, Ressonancia Magnetica, Reumatologia, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "H3MED CENTRO DE ESPECIALIDADES E ATENDIMENTO GLOBAL S/A",
+  "Estado": "RJ",
+  "Cidade": "Rio de Janeiro",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Angiologia, Cardiologia, Cirurgia Geral, Clinica Medica, Coloproctologia, Dermatologia, Endocrinologia e Metabologia, Gastroenterologia, Gastroenterologia Pediatrica, Geriatria, Ginecologia, Mastologia, Neurologia, Neurologia Pediatrica, Obstetricia, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pneumologia, Psiquiatria, Reumatologia, Urologia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "IBOL INST BRAS DE OFTALMOLOGIA",
+  "Estado": "RJ",
+  "Cidade": "Rio de Janeiro",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia, Ultrassonografia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "SALUTAIRE MEDICINA E FISIOTERAPIA LTDA - ME",
+  "Estado": "RJ",
+  "Cidade": "Rio de Janeiro",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Nefrologia, Radiologia e Diagnostico Por Imagem, Urodinamica",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "EXAME MEDICINA DIAGNOSTICA",
+  "Estado": "RN",
+  "Cidade": "Sao Goncalo do Amarante",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doppler Mmii e Mmss, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "CMI CLINICA MEDICA IBIRAPUERA S/S LTDA",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Pediatria",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "CONEXA SAUDE SERVICOS MEDICOS LTDA",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Gastroenterologia Pediatrica, Neurologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CRYA CLIN RAD YEOCHUA AVRITCHIR S/C LTDA",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Densitometria Ossea, Ecocardiografia, Eletrocardiograma, Eletroencefalografia, Espirometria, Laringoscopia, Patologia Clinica, Radiologia e Diagnostico Por Imagem, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "ESHO EMPRESA DE SERVICOS HOSPITALARES S.A",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Audiometria, Cardiologia, Cirurgia Plastica Reparadora, Colposcopia, Densitometria Ossea, Eda, Eletrocardiograma, Eletroencefalografia, Eletroneuromiografia/Eletromiografia, Hemodialise, Hemodinamica, Medicina Nuclear, Obstetricia, Oncologia Clinica, Ortopedia e Traumatologia, Patologia Clinica, Pediatria, Quimioterapia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia, Urodinamica, Urologia - Serviços",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "SOCIEDADE BENEFICENTE SAO CAMILO",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Endocrinologia e Metabologia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "CLINICA SAO CARLOS IMAGEM SOBRAL LTDA",
+  "Estado": "CE",
+  "Cidade": "Sobral",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "CLINSF",
+  "Estado": "CE",
+  "Cidade": "Sobral",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia, Nutricao, Psicologia",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "A. LUCIA CORREA FISIOTERAPIA E ESTETICA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 500, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ABREU E MIRANDA SERVICOS MEDICOS LIMITADA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Pediatria",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "AMBULATORIO UPV",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "ATEMD ATENDIMENTO MEDICO DOMICILIAR EIRELI",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Geriatria",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CARDIOCENTRO",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ecocardiografia, Eletrocardiograma, Holter 24 Horas, Mapa, Nutricao, Teste Ergometrico",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CARDIOLOGISTAS INTEGRADOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Neurologia, Pneumologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CE SANTA CECILIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Cardiologia, Cirurgia Geral, Cirurgia Vascular, Coloproctologia, Dermatologia, Doutor Liv (Clinico Geral), Ecocardiografia, Eletrocardiograma, Eletroencefalografia, Endocrinologia e Metabologia, Endocrinologia e Metabologia Pediatrica, Espirometria, Fonoaudiologia, Gastroenterologia, Geriatria, Ginecologia e Obstetricia, Hematologia Pediatrica, Holter 24 Horas, Lc Sm, Linha de Cuidado Obesidade, Linha de Cuidado Saude do Idoso Enfer., Linha de Cuidado Saude Mental, Linha de Cuidados Continuados, Mapa, Mastologia, Neurologia, Nutricao, Oftalmologia, Onco-Hematologia Pediatrica, Oncologia Pediatrica, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pneumologia, Psicologia, Psiquiatria, Psiquiatria Pediatrica, Reumatologia, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede 550 Standard Especial, Rede 350, Rede Própria RJ"
+ },
+ {
+  "Nome": "CENTRO MEDICO",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Anestesiologia, Angiologia, Cardiologia, Cardiologia Pediatrica, Cirurgia Buco Maxilo Facial, Cirurgia Cardiovascular, Cirurgia da Cabeca e Pescoco, Cirurgia do Aparelho Digestivo, Cirurgia Geral, Cirurgia Pediatrica, Cirurgia Plastica Reparadora, Cirurgia Toracica, Cirurgia Vascular, Coloproctologia, Dermatologia, Eletroneuromiografia/Eletromiografia, Endocrinologia e Metabologia, Fonoaudiologia, Gastroenterologia, Geriatria, Ginecologia e Obstetricia, Hematologia e Hemoterapia, Hepatologia, Infectologia, Linha de Cuidados Continuados, Mastologia, Medicina de Familia e de Comunidade, Nefrologia, Neurocirurgia, Neurologia, Nutricao, Nutrologia, Oftalmologia, Oncologia Cirurgica, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pneumologia, Psicologia, Psiquiatria, Quimioterapia, Radiologia e Diagnostico Por Imagem, Reumatologia, Urologia",
+  "Planos": "Rede 500, Rede 600, Rede Própria, Rede Executivo, Rede 600 RJ, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CENTRO MEDICO BENINCASA E GODOY LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Anestesiologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CENTRO MEDICO SANTA CECILIA DE VOLTA REDONDA LTDA EPP",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Anestesiologia, Angiologia, Cardiologia, Cirurgia Buco Maxilo Facial, Cirurgia da Cabeca e Pescoco, Cirurgia Geral, Cirurgia Pediatrica, Cirurgia Plastica Reparadora, Cirurgia Toracica, Cirurgia Vascular, Clinica Medica, Coloproctologia, Dermatologia, Doppler de Carotidas e Vertebrais, Endocrinologia e Metabologia, Endocrinologia e Metabologia Pediatrica, Fisioterapia, Gastroenterologia, Ginecologia, Hematologia e Hemoterapia, Mastologia, Nefrologia, Neurocirurgia, Neurologia, Nutrologia, Obstetricia, Oftalmologia, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Pediatria, Pneumologia, Psicologia, Psiquiatria, Reumatologia, Urologia",
+  "Planos": "Rede Executivo, Rede 600 RJ, Rede 500 RJ Funcionários, Rede 400 RJ"
+ },
+ {
+  "Nome": "CENTRO OFTALMOLOGICO VOLTA REDONDA LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CINTIMED",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia, Densitometria Ossea, Medicina Nuclear",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CITA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia / Método Aba, Psicomotricidade, Psicopedagogo, Terapia Ocupacional, Terapia Ocupacional / Método Aba",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 500 RJ Funcionários, Rede Eventual, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA DE OLHOS DR ADRIANO MARTINS",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA DE OLHOS DR ROSUEL ZAIDAN SOCIEDADE SIMPLES",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA HAYASHI - CIRURGIA PLASTICA E MEDICINA ESTETICA LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Plastica Reparadora",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA MORIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Fonoaudiologia / Método Aba, Musicoterapia, Psicologia, Psicologia / Método Aba, Psicomotricidade, Psicomotricidade / Método Aba, Psicopedagogo, Psicopedagogo / Método Aba, Terapia Ocupacional",
+  "Planos": "Rede 500, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA NEUROLOGICA NAMEN E SERVICOS MEDICOS",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CLINICA TORTURELLA LIMITADA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Dermatologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CTL SAUDE LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Gastroenterologia",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "EQUILIBRIUM OTORRINOS ASSOCIADOS",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Audiometria, Laringoscopia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ESSENCIA HISTEROSCOPIA E SERVICOS MEDICOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ginecologia",
+  "Planos": "Rede 500, Rede 600 RJ, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "FAMEC PEDIATRIA CARDIOLOGIA E FISIOTERAPIA LTDA - ME",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia Pediatrica, Ecocardiografia, Ecodopplercardiograma, Eletrocardiograma",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "FISION EDUCACAO POSTURAL E REABILITACAO",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "G&E SERVICOS MEDICOS",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Pediatria",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "GABRIELLE REIS SERVICOS EM SAUDE LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Endocrinologia e Metabologia Pediatrica - Rqe Nº 15450",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "GASTROVALE",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Colonoscopia, Endoscopia, Gastroenterologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "INSTITUTO ALERE",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fonoaudiologia, Fonoaudiologia / Método Aba, Musicoterapia, Psicologia, Psicologia / Método Aba, Psicomotricidade, Psicomotricidade / Método Aba, Psicopedagogo, Psicopedagogo / Método Aba, Terapia Ocupacional, Terapia Ocupacional / Método Aba",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "INSTITUTO DE OXIGENOTERAPIA HIPERBARICA LIMITADA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cardiologia, Medicina Hiperbarica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "INSTITUTO DO CEREBRO DO SUL FLUMINENSE LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Geral, Cirurgia Ginecologica, Neurologia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "IRM RESSONANCIA MAGNETICA LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ressonancia Magnetica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "MGM EDUCACAO E SERVICOS MEDICOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hematologia e Hemoterapia",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "NEST RETIRO",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Alergia e Imunologia, Cardiologia, Cirurgia Geral, Clinico Geral Urgencia, Core / Paaf, Dermatologia, Doppler Mmii e Mmss, Doutor Liv (Clinico Geral), Eletrocardiograma, Endocrinologia e Metabologia, Fisioterapia, Fonoaudiologia, Geriatria, Ginecologia e Obstetricia, Holter 24 Horas, Lc Sm, Linha de Cuidado Pac. Criticos Enfer., Mapa, Metodo Aba, Neurologia, Nutricao, Ortopedia e Traumatologia, Ortopedia Pediatrica, Pediatria, Pequenas Cirurgias, Psicologia, Psiquiatria, Radiologia e Diagnostico Por Imagem, Reumatologia, Terapia Ocupacional, Ultrassonografia, Urologia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Própria, Rede Executivo, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários"
+ },
+ {
+  "Nome": "PRISCILA MARIA NUNES CLARINDO LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Linha de Cuidado Pediatria",
+  "Planos": "Rede Própria"
+ },
+ {
+  "Nome": "QUALIVIDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Eletroencefalografia, Endocrinologia e Metabologia, Polissonografia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "RADIOVIDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Densitometria Ossea, Doppler Mmii e Mmss, Mamografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "RC OFTALMOCENTER LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede Própria RJ, Rede Eventual"
+ },
+ {
+  "Nome": "REDE LIV PORTO REAL",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Doutor Liv (Clinico Geral)",
+  "Planos": "Rede Própria RJ"
+ },
+ {
+  "Nome": "REDE LIV SANTA CECILIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hematologia e Hemoterapia, Hematologia Pediatrica",
+  "Planos": "Rede Própria, Rede Própria RJ"
+ },
+ {
+  "Nome": "Rede: REDE 500 INSTITUTO DE UROLOGIA E NEFROLOGIA DE V R LTDA IUN ( CNPJ: 03.987.875/0001-17)",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Hemodialise, Nefrologia, Urologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "RHEEQUILIBRA FISIOTERAPIA E TERAPIA CORPORAL LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Fisioterapia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "SALGUEIRO SERVICOS MEDICOS EIRELI",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Oftalmologia",
+  "Planos": "Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "SELF INSTITUTO DE PSICOLOGIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Alergia e Imunologia, Psicologia, Psicologia / Método Aba, Psicomotricidade, Psicomotricidade / Método Aba",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "SONOKIDS SERVICOS MEDICOS E DIAGNOSTICOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ultrassonografia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "T M R G SERVICOS MEDICOS LIMITADA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Pediatrica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "UROSUL SERVICOS MEDICOS LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "clinica",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urologia",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "HOSPITAL DO CORACAO DO CARIRI",
+  "Estado": "CE",
+  "Cidade": "Barbalha",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Cardiologia, Cirurgia Cardiovascular, Clinica Medica, Ecocardiografia, Eletrocardiograma, Hemodialise, Mapa, Teste Ergometrico",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "HOSPITAL MATERNIDADE SANTO ANTONIO",
+  "Estado": "CE",
+  "Cidade": "Barbalha",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cirurgia Cardiovascular, Cirurgia Geral, Cirurgia Toracica, Clinica Medica, Coloproctologia, Ginecologia e Obstetricia, Hemodialise, Hemoterapia, Neurocirurgia, Neurologia, Otorrinolaringologia, Patologia Clinica, Radiologia e Diagnostico Por Imagem, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "HOSPITAL SAO VICENTE DE PAULO DE BARBALHA",
+  "Estado": "CE",
+  "Cidade": "Barbalha",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Clinica Medica, Ginecologia e Obstetricia, Pediatria",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "CASA DE CARIDADE SANTA RITA",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Citopatologia, Patologia Clinica, Radiologia e Diagnostico Por Imagem",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "CASA CLINICA DE ATENCAO A SAUDE AMPLIADA SOCIEDADE EMPRESARI",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Psiquiatria",
+  "Planos": "Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "HCF HOSPITAL CENTRAL DE FORTALEZA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Clinica Medica, Ortopedia e Traumatologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "HOSPITAL CURA DARS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Ginecologia e Obstetricia",
+  "Planos": "Rede 500, Rede 600, Rede Própria, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "HOSPITAL GENESIS",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Clinica Medica, Ortopedia e Traumatologia",
+  "Planos": "Rede 500, Rede 600, Rede 550 Premium, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "HOSPITAL HAROLDO JUACABA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Analises Clinicas, Angiologia, Cintilografia, Cirurgia da Cabeca e Pescoco, Cirurgia do Aparelho Digestivo, Cirurgia Geral, Cirurgia Vascular, Clinica Medica, Colonoscopia, Coloproctologia, Dermatologia, Doppler Mmii e Mmss, Endocrinologia e Metabologia, Endoscopia, Fisioterapia, Gastroenterologia, Genetica Medica, Hematologia e Hemoterapia, Infectologia, Mamografia, Mastologia, Medicina Nuclear, Nefrologia, Neurocirurgia, Oncologia Cirurgica, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Quimioterapia, Radiodiagnostico, Radiologia e Diagnostico Por Imagem, Radiologia Intervencionista, Radioterapia, Tomografia Computadorizada, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "HOSPITAL SAO RAIMUNDO",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Analises Clinicas, Anatomia Patologica, Angiologia, Cardiologia, Cirurgia Buco Maxilo Facial, Cirurgia Cardiovascular, Cirurgia da Cabeca e Pescoco, Cirurgia da Mao / Ortopedia e Traumatologia, Cirurgia do Aparelho Digestivo, Cirurgia Geral, Cirurgia Pediatrica, Cirurgia Plastica Reparadora, Cirurgia Toracica, Cirurgia Vascular, Clinica Medica, Coloproctologia, Dermatologia, Doutor Liv (Clinico Geral), Ecocardiografia, Eletrocardiograma, Endocrinologia e Metabologia, Fisioterapia, Fonoaudiologia, Gastroenterologia, Hematologia e Hemoterapia, Hemodinamica, Holter 24 Horas, Mapa, Mastologia, Medicina Intensiva, Nefrologia, Neurocirurgia, Neurologia, Nutricao, Obstetricia, Oncologia Cirurgica, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Patologia Clinica, Pediatria, Pneumologia, Quimioterapia, Radiologia e Diagnostico Por Imagem, Reumatologia, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia, Urologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "HOSPITAL SOPAI",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Pediatria",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "IOF",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Otorrinolaringologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350, Rede 600 RJ"
+ },
+ {
+  "Nome": "OFTALMOCLINICA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Oftalmologia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial"
+ },
+ {
+  "Nome": "THERA SAUDE MENTAL - INSTITUTO DO CANCER DO CEARA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Psiquiatria",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "HOSPITAL SAO CAMILO DE IGUATU",
+  "Estado": "CE",
+  "Cidade": "Iguatu",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Clinica Medica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "HOSPITAL SAO VICENTE DE IGUATU",
+  "Estado": "CE",
+  "Cidade": "Iguatu",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Cirurgia Geral, Clinica Medica, Ginecologia e Obstetricia, Pediatria",
+  "Planos": "Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "APMIR",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Anestesiologia, Ginecologia e Obstetricia, Obstetricia, Oftalmologia, Patologia Clinica, Radiologia e Diagnostico Por Imagem",
+  "Planos": "Rede Executivo, Rede 600 RJ, Rede 500 RJ Funcionários, Rede 400 RJ"
+ },
+ {
+  "Nome": "SANTA CASA DE MISERICORDIA DE RESENDE",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Cirurgia Geral, Cirurgia Plastica Reparadora, Clinico Geral, Dermatologia, Geriatria, Ginecologia e Obstetricia, Homeopatia, Oftalmologia, Patologia Clinica, Pequenas Cirurgias, Radiologia e Diagnostico Por Imagem, Ultrassonografia, Urologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "ESHO EMPRESA DE SERVICOS HOSPITALARES S A",
+  "Estado": "RJ",
+  "Cidade": "Rio de Janeiro",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Cintilografia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "H.FOA - HOSPITAL DA FOA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Angiologia, Cardiologia, Cirurgia Geral, Endocrinologia e Metabologia, Gastroenterologia, Infectologia, Mastologia, Neurologia, Oftalmologia, Pneumologia, Proctologia, Radioterapia, Reumatologia",
+  "Planos": "Rede 500, Rede Própria, Rede Executivo, Rede 600 RJ, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "HOSPITAL SANTA CECILIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "hospital",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Acupuntura, Alergia e Imunologia, Analises Clinicas, Anestesiologia, Angiologia, Cardiologia, Cirurgia Buco Maxilo Facial, Cirurgia Cardiovascular, Cirurgia da Cabeca e Pescoco, Cirurgia do Aparelho Digestivo, Cirurgia Geral, Cirurgia Pediatrica, Cirurgia Plastica Reparadora, Cirurgia Toracica, Cirurgia Vascular, Clinica Medica, Colonoscopia, Dermatologia, Endocrinologia e Metabologia, Endoscopia, Fisioterapia, Fonoaudiologia, Gastroenterologia, Gastroenterologia Pediatrica, Geriatria, Ginecologia, Ginecologia e Obstetricia, Hematologia e Hemoterapia, Hemodinamica, Hepatologia, Infectologia, Mastologia, Medicina de Familia e de Comunidade, Medicina Intensiva, Nefrologia, Nefrologia Pediatrica, Neurocirurgia, Neurologia, Neurologia Pediatrica, Nutricao, Nutrologia, Oftalmologia, Oncologia Cirurgica, Oncologia Clinica, Ortopedia e Traumatologia, Otorrinolaringologia, Patologia Clinica, Pediatria, Pneumologia, Psicologia, Psiquiatria, Quimioterapia, Radiologia e Diagnostico Por Imagem, Teste Ergometrico, Tomografia Computadorizada, Ultrassonografia",
+  "Planos": "Rede 500, Rede 600, Rede Própria, Rede Executivo, Rede 600 RJ, Rede Própria RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "LABORATORIO TERTULIANO SOARES",
+  "Estado": "RN",
+  "Cidade": "Acu",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Aracati",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO BIO VIDA",
+  "Estado": "CE",
+  "Cidade": "Barbalha",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 300, Rede 400, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LABCLIN",
+  "Estado": "RJ",
+  "Cidade": "Barra do Pirai",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Citopatologia",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "DIAGNOSTICOS FALCAO",
+  "Estado": "RJ",
+  "Cidade": "Barra Mansa",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "LABORATORIO EXATO DE ANALISES CLINICAS",
+  "Estado": "RN",
+  "Cidade": "Caico",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Caucaia",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Eusebio",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "BIOPSE HARMONY",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Anatomia Patologica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO SAMUEL PESSOA",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO REDE ICC",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Analises Clinicas, Patologia Clinica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABPASTEUR",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Analises Clinicas, Citopatologia, Patologia Clinica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "OMNILAB",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Urgência e Emergência, Analises Clinicas, Patologia Clinica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "PRONTOIMAGEM",
+  "Estado": "CE",
+  "Cidade": "Fortaleza",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ultrassonografia",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Horizonte",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO URSULINA COURAS",
+  "Estado": "CE",
+  "Cidade": "Iguatu",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "ANALISES PATOLOGICAS E CITOPATOLOGICAS CARIRIENSE S/C LTDA",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Anatomia Patologica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO DRA TELMA MENEZES ANALISES CLINICAS LTDA ME",
+  "Estado": "CE",
+  "Cidade": "Juazeiro do Norte",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABLAM LABORATORIO DE ANALISES CLINICAS",
+  "Estado": "RN",
+  "Cidade": "Macau",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO SAMUEL PESSOA",
+  "Estado": "CE",
+  "Cidade": "Maracanau",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO DE ANATOMIA PATOLOGICA E CITOPATOLOGIA LTDA",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Anatomia Patologica",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "LABORATORIO TERCIO ROSADO",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "LAES LABORATORIO",
+  "Estado": "RN",
+  "Cidade": "Natal",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 300, Rede 600, Rede Executivo, Rede 350, Rede 600 RN PF"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO SAMUEL PESSOA",
+  "Estado": "CE",
+  "Cidade": "Pecem Sao Goncalo do Amarante",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Quixada",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "DIAGNOLAB",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "FALCAO MEDICINA LABORATORIAL",
+  "Estado": "RJ",
+  "Cidade": "Resende",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Citopatologia, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "OCTAVIO BARACCHINI & CIA SC LTDA",
+  "Estado": "SP",
+  "Cidade": "Ribeirao Preto",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "LAB.RICHET PESQ.DE PHYSIOP.HUMANA S/C LTDA",
+  "Estado": "RJ",
+  "Cidade": "Rio de Janeiro",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Ressonancia Magnetica",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "LABORATORIO CLEMENTINO FRAGA",
+  "Estado": "CE",
+  "Cidade": "Russas",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede Própria, Rede 150 Standard, Rede 550 Premium, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO SAMUEL PESSOA",
+  "Estado": "CE",
+  "Cidade": "Sao Goncalo do Amarante",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "CURA CENTRO ULTRASSON E RAD S/C LTDA",
+  "Estado": "SP",
+  "Cidade": "Sao Paulo",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Ecocardiografia, Radiologia e Diagnostico Por Imagem, Ressonancia Magnetica, Ultrassonografia",
+  "Planos": "Rede Eventual"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO DE SOBRAL",
+  "Estado": "CE",
+  "Cidade": "Sobral",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 300, Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LARBOS LABORATORIO DE ANALISES CLINICAS",
+  "Estado": "CE",
+  "Cidade": "Sobral",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 350"
+ },
+ {
+  "Nome": "LABORATORIO CLINICO SAMUEL PESSOA",
+  "Estado": "CE",
+  "Cidade": "Trairi",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Patologia Clinica, Patologia Clinica / Medicina Laboratorial",
+  "Planos": "Rede 200, Rede 300, Rede 400, Rede 500, Rede 600, Rede 150 Standard, Rede 550 Premium, Rede Ambulatorial, Rede Executivo, Rede 550 Standard Especial, Rede 350"
+ },
+ {
+  "Nome": "DIAGNOLAB",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas",
+  "Planos": "Rede 500, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "LABORATORIO MEDICO DR FALCAO LTDA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Anatomia Patologica, Citopatologia, Patologia Clinica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ },
+ {
+  "Nome": "LABORATORIO SANTA CECILIA",
+  "Estado": "RJ",
+  "Cidade": "Volta Redonda",
+  "Tipo": "laboratorio",
+  "Operadoras": "liv-saude",
+  "Modalidades": "Analises Clinicas, Citopatologia, Patologia Clinica",
+  "Planos": "Rede 500, Rede 600, Rede Executivo, Rede 600 RJ, Rede 800 RJ, Rede 500 RJ Funcionários, Rede 300 RJ, Rede 400 RJ"
+ }
+]
