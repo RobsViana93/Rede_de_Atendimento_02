@@ -55,6 +55,16 @@
         </header>
 
         <main class="main-content" id="conteudo">
+            <div class="modo-abas" role="tablist" aria-label="Modo de consulta">
+                <button type="button" role="tab" id="abaBusca" class="modo-aba ativa" aria-selected="true" aria-controls="painelBusca">
+                    <i class="fas fa-search"></i> Buscar
+                </button>
+                <button type="button" role="tab" id="abaComparar" class="modo-aba" aria-selected="false" aria-controls="comparador">
+                    <i class="fas fa-table-columns"></i> Comparar planos
+                </button>
+            </div>
+
+            <div id="painelBusca" role="tabpanel" aria-labelledby="abaBusca">
             <section class="search-section" aria-label="Busca de estabelecimentos">
                 <div class="search-box">
                     <div class="search-input-wrapper">
@@ -169,6 +179,43 @@
                 </div>
 
                 <div id="resultsContainer" class="results-container"></div>
+            </section>
+            </div>
+
+            <section id="comparador" class="comparador hidden" role="tabpanel" aria-labelledby="abaComparar">
+                <div class="comparador-intro">
+                    <h2>Comparar planos</h2>
+                    <p>Escolha o local e até 4 planos para ver, lado a lado, quais estabelecimentos cada um cobre.</p>
+                </div>
+                <div class="comparador-filtros">
+                    <div class="adv-group">
+                        <label for="cmpEstado">Estado (UF)</label>
+                        <select id="cmpEstado"><option value="">Escolha o estado</option></select>
+                    </div>
+                    <div class="adv-group">
+                        <label for="cmpCidade">Cidade</label>
+                        <select id="cmpCidade" disabled><option value="">Todas as cidades</option></select>
+                    </div>
+                    <div class="adv-group">
+                        <label for="cmpTipo">Tipo</label>
+                        <select id="cmpTipo">
+                            <option value="">Todos os tipos</option>
+                            <option value="hospital">Hospital</option>
+                            <option value="clinica">Clínica</option>
+                            <option value="laboratorio">Laboratório</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="cmpColunas" class="cmp-colunas"></div>
+                <div class="cmp-acoes">
+                    <button type="button" id="cmpAdicionar" class="quick-action-btn"><i class="fas fa-plus"></i> Adicionar plano</button>
+                    <label class="cmp-somente"><input type="checkbox" id="cmpSomenteTodas"> Só os cobertos por todos os planos</label>
+                    <span class="cmp-exportar">
+                        <button type="button" id="cmpExcel" class="quick-action-btn" disabled><i class="fas fa-file-excel"></i> Baixar Excel</button>
+                        <button type="button" id="cmpImprimir" class="quick-action-btn" disabled><i class="fas fa-print"></i> Imprimir / PDF</button>
+                    </span>
+                </div>
+                <div id="cmpResultado" class="cmp-resultado" aria-live="polite"></div>
             </section>
         </main>
 

@@ -92,6 +92,21 @@ os últimos resultados bem-sucedidos são preservados e a falha é informada.
 As mudanças do banco não são mais recebidas automaticamente por todos os visitantes
 durante uma importação.
 
+**Baixar Excel** (no resumo da busca) exporta todos os resultados filtrados, não só os 50
+exibidos. O SheetJS é carregado do cdnjs apenas no primeiro clique.
+
+A aba **Comparar planos** mostra, para um estado (e opcionalmente cidade e tipo), até 4 planos
+lado a lado, com ✓ onde o estabelecimento é coberto. A lógica fica em `RedeData.comparar`:
+- O mesmo estabelecimento em operadoras diferentes vira uma linha só, pela chave
+  `chaveEstabelecimento` (nome sem pontuação, artigos e sufixos como LTDA/S.A., mais cidade e UF).
+- "Ouro (apenas acomodação QP)" conta como Ouro e mostra a observação.
+- "Todos os planos da Sul América" e "A partir do Exato até o Prestige" cobrem qualquer plano
+  da operadora.
+- As opções de plano saem dos próprios dados (`catalogoPlanos`). Na Bradesco, os hospitais
+  usam as linhas da ANS ("Efetivo") e as clínicas, os nomes do buscador ("Efetivo IV").
+
+A comparação pode ser baixada em Excel ou impressa/salva em PDF (a impressão mostra só a tabela).
+
 ## Planilha e dados
 
 Cabeçalhos obrigatórios: `Nome`, `Estado`, `Cidade`, `Tipo`, `Operadoras`.

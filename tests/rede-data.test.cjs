@@ -243,3 +243,26 @@ test('admin lê a cópia publicada, relê só quando muda e cai para o banco se 
     docs.set('parte-0', { ...docs.get('parte-0'), versao: 'outra' });
     await D.criarRepositorioAdmin(completa, colecao).carregar(); assert.equal(completas, 3);
 });
+
+test('comparação de planos: junta o mesmo estabelecimento entre operadoras e trata observações e "todos os planos"', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op, planos, extra = {}) => ({ nome, estado: 'RJ', cidade: 'Rio de Janeiro', tipo: 'hospital', operadoras: [op], planos, ...extra });
+    const dados = [
+        reg('Hospital da Visão', 'amil', 'Ouro (apenas acomodação QP), Prata'),
+        reg('HOSPITAL DE VISAO LTDA', 'sulamerica', 'Todos os planos da Sul América'),
+        reg('Hospital Só Bradesco', 'bradesco', 'Efetivo'),
+        reg('Clínica X', 'amil', 'Ouro', { tipo: 'clinica' }),
+        reg('Hospital Niterói', 'amil', 'Ouro', { cidade: 'Niterói' })
+    ];
+    const catalogo = R.catalogoPlanos(dados);
+    assert.deepEqual(catalogo.amil.map(p => p.plano), ['Ouro', 'Prata']);
+    assert.equal(catalogo.sulamerica, undefined); // "Todos os planos" não vira opção
+    const colunas = [{ operadora: 'amil', plano: 'Ouro' }, { operadora: 'sulamerica', plano: 'Exato Apt' }, { operadora: 'bradesco', plano: 'Efetivo' }];
+    const r = R.comparar(dados, colunas, { estado: 'RJ', cidade: 'rio de janeiro', tipo: 'hospital' });
+    assert.deepEqual(r.linhas.map(l => [l.registro.nome, l.registros.length, l.cobertas]), [
+        ['Hospital da Visão', 2, 2], ['Hospital Só Bradesco', 1, 1]]);
+    assert.deepEqual(r.linhas[0].celulas, [{ obs: 'apenas acomodação QP' }, { obs: 'todos os planos' }, null]);
+    assert.deepEqual(r.totais, [1, 1, 1]);
+    assert.equal(R.comparar(dados, colunas, { estado: 'RJ', somenteTodas: true }).linhas.length, 0);
+    assert.equal(R.comparar(dados, colunas.slice(0, 2), { estado: 'RJ', somenteTodas: true }).linhas.length, 1);
+});

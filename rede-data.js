@@ -302,7 +302,78 @@
             onProgresso(importacao.confirmados, importacao.itens.length);
         }
     }
+    // --- COMPARAÇÃO DE PLANOS ---
+    // "Ouro (apenas acomodação QP)" conta como Ouro, com a observação; "Todos os planos..." e
+    // "A partir do X até o Y" (SulAmérica) cobrem todos os planos da operadora.
+    const QUALIFICADOR = /\s*\((apenas acomoda[çc][ãa]o [^)]*)\)\s*$/i;
+    const GENERICO = /^(todos os planos\b|a partir d[oa]\s)/i;
+    function planosDe(registro) {
+        return String(registro.planos || '').split(',').map(p => p.trim()).filter(Boolean).map(p => {
+            const m = p.match(QUALIFICADOR);
+            return { nome: m ? p.slice(0, m.index).trim() : p, obs: m ? m[1] : '', generico: GENERICO.test(p) };
+        });
+    }
+    // { operadora: [{ plano, total }] }, mais usados primeiro; os genéricos não viram opção.
+    function catalogoPlanos(registros) {
+        const contagem = {};
+        for (const r of registros) {
+            const ops = r.operadoras || [];
+            for (const p of planosDe(r)) {
+                if (p.generico) continue;
+                for (const op of ops) {
+                    const mapa = contagem[op] || (contagem[op] = new Map());
+                    mapa.set(p.nome, (mapa.get(p.nome) || 0) + 1);
+                }
+            }
+        }
+        return Object.fromEntries(Object.entries(contagem).map(([op, mapa]) => [op,
+            [...mapa].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([plano, total]) => ({ plano, total }))]));
+    }
+    // Célula da comparação: null (não cobre) ou { obs } (cobre; obs = observação de acomodação ou "todos os planos").
+    function cobertura(registro, coluna) {
+        if (!(registro.operadoras || []).includes(coluna.operadora)) return null;
+        const alvo = normalizar(coluna.plano);
+        let generico = null;
+        for (const p of planosDe(registro)) {
+            if (p.generico) generico = { obs: 'todos os planos' };
+            else if (normalizar(p.nome) === alvo) return { obs: p.obs };
+        }
+        return generico;
+    }
+    // Mesmo estabelecimento em operadoras diferentes: nome sem pontuação, artigos e sufixos societários
+    // ("Hospital da Visão do Paraná" = "HOSPITAL DE VISAO DO PARANA"; "... LTDA" = "...").
+    const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'sa', 's', 'a', 'me', 'eireli', 'epp', 'cia']);
+    function chaveEstabelecimento(registro) {
+        const nome = normalizar(registro.nome).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
+            .filter(p => p && !PALAVRAS_IGNORADAS.has(p)).join(' ');
+        return JSON.stringify([nome, normalizar(registro.cidade), registro.estado]);
+    }
+    // Estabelecimentos do local cobertos por ao menos uma coluna; com somenteTodas, só os cobertos por todas.
+    // Cada linha junta os registros do mesmo estabelecimento (um por operadora, em geral).
+    function comparar(registros, colunas, filtro = {}) {
+        const cidade = normalizar(filtro.cidade || '');
+        const grupos = new Map();
+        for (const r of registros) {
+            if (filtro.estado && r.estado !== filtro.estado) continue;
+            if (cidade && normalizar(r.cidade) !== cidade) continue;
+            if (filtro.tipo && r.tipo !== filtro.tipo) continue;
+            const k = chaveEstabelecimento(r);
+            (grupos.get(k) || grupos.set(k, []).get(k)).push(r);
+        }
+        const linhas = [];
+        for (const grupo of grupos.values()) {
+            const celulas = colunas.map(c => grupo.reduce((achou, r) => achou || cobertura(r, c), null));
+            const cobertas = celulas.filter(Boolean).length;
+            if (!cobertas || (filtro.somenteTodas && cobertas < colunas.length)) continue;
+            linhas.push({ registro: grupo[0], registros: grupo, celulas, cobertas });
+        }
+        linhas.sort((a, b) => b.cobertas - a.cobertas || normalizar(a.registro.nome).localeCompare(normalizar(b.registro.nome)));
+        const totais = colunas.map((_, i) => linhas.filter(l => l.celulas[i]).length);
+        return { linhas, totais };
+    }
+
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
-        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin };
+        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
+        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, comparar };
 });
