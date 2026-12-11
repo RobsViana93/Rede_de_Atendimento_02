@@ -285,3 +285,16 @@ test('comparação: núcleo do nome junta as grafias de cada operadora, sem mist
     const sr = linhas.find(l => l.registro.nome === 'HOSPITAL SAO RAIMUNDO');
     assert.deepEqual(sr.outrosNomes, [{ nome: 'HOSPITAL SÃO RAIMUNDO (ICC)', operadoras: ['amil'] }]);
 });
+
+test('comparação: nomes diferentes da mesma operadora no mesmo núcleo são unidades distintas', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op) => ({ nome, estado: 'CE', cidade: 'Fortaleza', tipo: 'hospital', operadoras: [op], planos: 'P' });
+    const dados = [reg('HOSPITAL OTOCLINICA', 'amil'), reg('HOSPITAL OTOCLINICA (SUL)', 'amil'),
+        reg('HOSPITAL OTOCLINICA', 'bradesco'), reg('OTOCLINICA SC LTDA', 'sulamerica'),
+        reg('HOSPITAL SÃO RAIMUNDO (ICC)', 'amil'), reg('HOSPITAL SAO RAIMUNDO', 'bradesco')];
+    const grupos = R.agruparEstabelecimentos(dados).map(g => g.map(r => r.nome + '/' + r.operadoras[0]).sort());
+    assert.deepEqual(grupos.sort(), [
+        ['HOSPITAL OTOCLINICA (SUL)/amil'],
+        ['HOSPITAL OTOCLINICA/amil', 'HOSPITAL OTOCLINICA/bradesco', 'OTOCLINICA SC LTDA/sulamerica'],
+        ['HOSPITAL SAO RAIMUNDO/bradesco', 'HOSPITAL SÃO RAIMUNDO (ICC)/amil']]);
+});

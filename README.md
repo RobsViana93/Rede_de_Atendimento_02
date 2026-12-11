@@ -102,8 +102,10 @@ lado a lado, com ✓ onde o estabelecimento é coberto. A lógica fica em `RedeD
   LTDA/S.A./S.C. e as palavras Hospital/Hosp/Maternidade/Mat), a cidade, a UF e se é hospital.
   Hospital só se junta com hospital. Ex.: "HOSPITAL SÃO RAIMUNDO (ICC)" = "HOSPITAL SAO RAIMUNDO";
   "GASTROCLINICA" = "HOSPITAL E MATERNIDADE GASTROCLINICA". Cada linha mostra os outros nomes em
-  "Também listado como" (também no Excel), para o corretor conferir. Nenhuma regra automática é
-  perfeita: unidades distintas com o mesmo núcleo (ex.: "OTOCLINICA" e "OTOCLINICA (SUL)") ficam juntas.
+  "Também listado como" (também no Excel), para o corretor conferir. Quando a mesma operadora lista
+  dois nomes diferentes no mesmo núcleo, são unidades distintas (`agruparEstabelecimentos`):
+  "HOSPITAL OTOCLINICA" e "HOSPITAL OTOCLINICA (SUL)" na Amil, e os três Mater Dei de BH, ficam separados,
+  e as outras operadoras vão para a unidade de mesmo nome, contando o que está entre parênteses.
 - "Ouro (apenas acomodação QP)" conta como Ouro e mostra a observação.
 - "Todos os planos da Sul América" e "A partir do Exato até o Prestige" cobrem qualquer plano
   da operadora.

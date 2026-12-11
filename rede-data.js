@@ -346,26 +346,43 @@
     // Hospital só se junta com hospital; clínica e laboratório, entre si.
     const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'sa', 'sc', 's', 'a', 'c', 'me', 'eireli', 'epp', 'cia',
         'hospital', 'hosp', 'maternidade', 'mat']);
+    const palavrasDoNome = s => normalizar(s).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const nucleoDoNome = (nome, comParenteses) => palavrasDoNome(comParenteses ? nome : String(nome || '').replace(/\([^)]*\)/g, ' '))
+        .filter(p => !PALAVRAS_IGNORADAS.has(p)).join(' ') || palavrasDoNome(nome).join(' ');
     function chaveEstabelecimento(registro) {
-        const palavras = s => normalizar(s).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
-        const nucleo = palavras(String(registro.nome || '').replace(/\([^)]*\)/g, ' '))
-            .filter(p => !PALAVRAS_IGNORADAS.has(p)).join(' ') || palavras(registro.nome).join(' ');
-        return JSON.stringify([nucleo, normalizar(registro.cidade), registro.estado, registro.tipo === 'hospital']);
+        return JSON.stringify([nucleoDoNome(registro.nome), normalizar(registro.cidade), registro.estado, registro.tipo === 'hospital']);
+    }
+    // Agrupa pelo núcleo e desfaz o grupo quando a mesma operadora lista dois nomes diferentes nele: são
+    // unidades distintas ("HOSPITAL OTOCLINICA" e "HOSPITAL OTOCLINICA (SUL)" na Amil). Nesse caso cada
+    // unidade é separada pelo núcleo com o que está entre parênteses, e as outras operadoras vão para a
+    // unidade de mesmo núcleo ("OTOCLINICA SC LTDA" fica com "HOSPITAL OTOCLINICA").
+    function agruparEstabelecimentos(registros) {
+        const grupos = new Map();
+        for (const r of registros) {
+            const k = chaveEstabelecimento(r);
+            (grupos.get(k) || grupos.set(k, []).get(k)).push(r);
+        }
+        const resultado = [];
+        for (const grupo of grupos.values()) {
+            const completo = new Map(grupo.map(r => [r, nucleoDoNome(r.nome, true)]));
+            const porOperadora = new Map();
+            for (const r of grupo) for (const op of r.operadoras || [])
+                (porOperadora.get(op) || porOperadora.set(op, new Set()).get(op)).add(completo.get(r));
+            if (![...porOperadora.values()].some(nomes => nomes.size > 1)) { resultado.push(grupo); continue; }
+            const unidades = new Map();
+            for (const r of grupo) (unidades.get(completo.get(r)) || unidades.set(completo.get(r), []).get(completo.get(r))).push(r);
+            resultado.push(...unidades.values());
+        }
+        return resultado;
     }
     // Estabelecimentos do local cobertos por ao menos uma coluna; com somenteTodas, só os cobertos por todas.
     // Cada linha junta os registros do mesmo estabelecimento (um por operadora, em geral).
     function comparar(registros, colunas, filtro = {}) {
         const cidade = normalizar(filtro.cidade || '');
-        const grupos = new Map();
-        for (const r of registros) {
-            if (filtro.estado && r.estado !== filtro.estado) continue;
-            if (cidade && normalizar(r.cidade) !== cidade) continue;
-            if (filtro.tipo && r.tipo !== filtro.tipo) continue;
-            const k = chaveEstabelecimento(r);
-            (grupos.get(k) || grupos.set(k, []).get(k)).push(r);
-        }
+        const doLocal = registros.filter(r => (!filtro.estado || r.estado === filtro.estado) &&
+            (!cidade || normalizar(r.cidade) === cidade) && (!filtro.tipo || r.tipo === filtro.tipo));
         const linhas = [];
-        for (const grupo of grupos.values()) {
+        for (const grupo of agruparEstabelecimentos(doLocal)) {
             const celulas = colunas.map(c => grupo.reduce((achou, r) => achou || cobertura(r, c), null));
             const cobertas = celulas.filter(Boolean).length;
             if (!cobertas || (filtro.somenteTodas && cobertas < colunas.length)) continue;
@@ -388,5 +405,5 @@
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
-        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, comparar };
+        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar };
 });
