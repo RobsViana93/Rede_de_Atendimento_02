@@ -1642,3 +1642,4 @@ body {
     .cmp-tabela thead th { position: static; }
     .cmp-tabela tr { break-inside: avoid; }
 }
+.cmp-outros { display: block; font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }

@@ -532,6 +532,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         cmpExcel.disabled = cmpImprimir.disabled = false;
         const titulo = c => `${escaparHTML(getOperadoraNome(c.operadora))}<br><strong>${escaparHTML(c.plano)}</strong>`;
+        const outroNome = o => `${escaparHTML(o.nome)} (${escaparHTML(o.operadoras.map(getOperadoraNome).join(', '))})`;
         const celula = c => c ? `<td class="cmp-sim"${c.obs ? ` title="${escaparHTML(c.obs)}"` : ''}><i class="fas fa-check" aria-label="cobre"></i>${c.obs ? `<small>${escaparHTML(c.obs)}</small>` : ''}</td>`
             : '<td class="cmp-nao" aria-label="não cobre">—</td>';
         const visiveis = linhas.slice(0, MAX_LINHAS_TELA);
@@ -542,7 +543,8 @@ document.addEventListener('DOMContentLoaded', () => {
             colunas.map((c, i) => `<th>${titulo(c)}<span class="cmp-total">${totais[i]}</span></th>`).join('') +
             '</tr></thead><tbody>' +
             visiveis.map(l => `<tr><td><span class="cmp-nome">${escaparHTML(l.registro.nome)}</span>` +
-                `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span></td>` +
+                `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span>` +
+                (l.outrosNomes.length ? `<span class="cmp-outros">Também listado como: ${l.outrosNomes.map(outroNome).join('; ')}</span>` : '') + '</td>' +
                 l.celulas.map(celula).join('') + '</tr>').join('') +
             '</tbody></table></div>' +
             (linhas.length > visiveis.length ? `<p class="cmp-resumo">Mostrando ${visiveis.length} de ${linhas.length}. O Excel traz todos.</p>` : '') +
@@ -580,8 +582,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const nomes = colunas.map(c => getOperadoraNome(c.operadora) + ' — ' + c.plano);
             const dados = linhas.map(l => Object.assign({ 'Estabelecimento': l.registro.nome, 'Tipo': getTipoNome(l.registro.tipo),
                 'Cidade': l.registro.cidade, 'UF': l.registro.estado },
-                ...nomes.map((n, i) => ({ [n]: l.celulas[i] ? 'Sim' + (l.celulas[i].obs ? ' (' + l.celulas[i].obs + ')' : '') : 'Não' }))));
-            baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes], 'Comparação',
+                ...nomes.map((n, i) => ({ [n]: l.celulas[i] ? 'Sim' + (l.celulas[i].obs ? ' (' + l.celulas[i].obs + ')' : '') : 'Não' })),
+                { 'Também listado como': l.outrosNomes.map(o => o.nome + ' (' + o.operadoras.map(getOperadoraNome).join(', ') + ')').join('; ') }));
+            baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes, 'Também listado como'], 'Comparação',
                 nomeArquivo(['comparacao', filtro.cidade, filtro.estado]), cmpExcel);
         });
         cmpImprimir.addEventListener('click', () => window.print());

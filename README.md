@@ -98,7 +98,12 @@ exibidos. O SheetJS é carregado do cdnjs apenas no primeiro clique.
 A aba **Comparar planos** mostra, para um estado (e opcionalmente cidade e tipo), até 4 planos
 lado a lado, com ✓ onde o estabelecimento é coberto. A lógica fica em `RedeData.comparar`:
 - O mesmo estabelecimento em operadoras diferentes vira uma linha só, pela chave
-  `chaveEstabelecimento` (nome sem pontuação, artigos e sufixos como LTDA/S.A., mais cidade e UF).
+  `chaveEstabelecimento`: o "núcleo" do nome (sem o que está entre parênteses, pontuação, artigos,
+  LTDA/S.A./S.C. e as palavras Hospital/Hosp/Maternidade/Mat), a cidade, a UF e se é hospital.
+  Hospital só se junta com hospital. Ex.: "HOSPITAL SÃO RAIMUNDO (ICC)" = "HOSPITAL SAO RAIMUNDO";
+  "GASTROCLINICA" = "HOSPITAL E MATERNIDADE GASTROCLINICA". Cada linha mostra os outros nomes em
+  "Também listado como" (também no Excel), para o corretor conferir. Nenhuma regra automática é
+  perfeita: unidades distintas com o mesmo núcleo (ex.: "OTOCLINICA" e "OTOCLINICA (SUL)") ficam juntas.
 - "Ouro (apenas acomodação QP)" conta como Ouro e mostra a observação.
 - "Todos os planos da Sul América" e "A partir do Exato até o Prestige" cobrem qualquer plano
   da operadora.

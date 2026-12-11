@@ -340,13 +340,17 @@
         }
         return generico;
     }
-    // Mesmo estabelecimento em operadoras diferentes: nome sem pontuação, artigos e sufixos societários
-    // ("Hospital da Visão do Paraná" = "HOSPITAL DE VISAO DO PARANA"; "... LTDA" = "...").
-    const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'sa', 's', 'a', 'me', 'eireli', 'epp', 'cia']);
+    // Mesmo estabelecimento em operadoras diferentes: compara o "núcleo" do nome na mesma cidade, sem o que
+    // está entre parênteses, pontuação, artigos, sufixos societários e as palavras Hospital/Maternidade
+    // ("HOSPITAL SÃO RAIMUNDO (ICC)" = "HOSPITAL SAO RAIMUNDO"; "GASTROCLINICA" = "HOSPITAL E MATERNIDADE GASTROCLINICA").
+    // Hospital só se junta com hospital; clínica e laboratório, entre si.
+    const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'sa', 'sc', 's', 'a', 'c', 'me', 'eireli', 'epp', 'cia',
+        'hospital', 'hosp', 'maternidade', 'mat']);
     function chaveEstabelecimento(registro) {
-        const nome = normalizar(registro.nome).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/)
-            .filter(p => p && !PALAVRAS_IGNORADAS.has(p)).join(' ');
-        return JSON.stringify([nome, normalizar(registro.cidade), registro.estado]);
+        const palavras = s => normalizar(s).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+        const nucleo = palavras(String(registro.nome || '').replace(/\([^)]*\)/g, ' '))
+            .filter(p => !PALAVRAS_IGNORADAS.has(p)).join(' ') || palavras(registro.nome).join(' ');
+        return JSON.stringify([nucleo, normalizar(registro.cidade), registro.estado, registro.tipo === 'hospital']);
     }
     // Estabelecimentos do local cobertos por ao menos uma coluna; com somenteTodas, só os cobertos por todas.
     // Cada linha junta os registros do mesmo estabelecimento (um por operadora, em geral).
@@ -365,7 +369,16 @@
             const celulas = colunas.map(c => grupo.reduce((achou, r) => achou || cobertura(r, c), null));
             const cobertas = celulas.filter(Boolean).length;
             if (!cobertas || (filtro.somenteTodas && cobertas < colunas.length)) continue;
-            linhas.push({ registro: grupo[0], registros: grupo, celulas, cobertas });
+            // Nome exibido: o mais usado entre as operadoras; os demais vão em "também listado como".
+            const porNome = new Map();
+            for (const r of grupo) {
+                const atual = porNome.get(r.nome) || porNome.set(r.nome, { nome: r.nome, operadoras: new Set(), registro: r }).get(r.nome);
+                (r.operadoras || []).forEach(op => atual.operadoras.add(op));
+            }
+            const nomes = [...porNome.values()].sort((a, b) => b.operadoras.size - a.operadoras.size)
+                .map(n => ({ nome: n.nome, operadoras: [...n.operadoras], registro: n.registro }));
+            linhas.push({ registro: nomes[0].registro, registros: grupo, celulas, cobertas,
+                outrosNomes: nomes.slice(1).map(({ nome, operadoras }) => ({ nome, operadoras })) });
         }
         linhas.sort((a, b) => b.cobertas - a.cobertas || normalizar(a.registro.nome).localeCompare(normalizar(b.registro.nome)));
         const totais = colunas.map((_, i) => linhas.filter(l => l.celulas[i]).length);

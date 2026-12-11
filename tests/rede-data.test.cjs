@@ -266,3 +266,22 @@ test('comparação de planos: junta o mesmo estabelecimento entre operadoras e t
     assert.equal(R.comparar(dados, colunas, { estado: 'RJ', somenteTodas: true }).linhas.length, 0);
     assert.equal(R.comparar(dados, colunas.slice(0, 2), { estado: 'RJ', somenteTodas: true }).linhas.length, 1);
 });
+
+test('comparação: núcleo do nome junta as grafias de cada operadora, sem misturar hospital e clínica', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op, tipo = 'hospital') => ({ nome, estado: 'CE', cidade: 'Fortaleza', tipo, operadoras: [op], planos: 'P' });
+    const dados = [
+        reg('HOSPITAL SÃO RAIMUNDO (ICC)', 'amil'), reg('HOSPITAL SAO RAIMUNDO', 'bradesco'), reg('HOSPITAL SAO RAIMUNDO', 'hapvida'),
+        reg('CASA DE SAUDE E MAT SAO RAIMUNDO', 'bradesco'),
+        reg('HOSPITAL GASTROCLINICA', 'amil'), reg('HOSPITAL E MATERNIDADE GASTROCLINICA', 'bradesco'), reg('GASTROCLINICA', 'sulamerica'),
+        reg('GASTROCLINICA', 'liv-saude', 'clinica')
+    ];
+    const colunas = ['amil', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'].map(operadora => ({ operadora, plano: 'P' }));
+    const { linhas } = R.comparar(dados, colunas, { estado: 'CE' });
+    const resumo = Object.fromEntries(linhas.map(l => [l.registro.nome + '|' + l.registro.tipo, l.cobertas]));
+    assert.deepEqual(resumo, {
+        'HOSPITAL SAO RAIMUNDO|hospital': 3, 'HOSPITAL GASTROCLINICA|hospital': 3,
+        'CASA DE SAUDE E MAT SAO RAIMUNDO|hospital': 1, 'GASTROCLINICA|clinica': 1 });
+    const sr = linhas.find(l => l.registro.nome === 'HOSPITAL SAO RAIMUNDO');
+    assert.deepEqual(sr.outrosNomes, [{ nome: 'HOSPITAL SÃO RAIMUNDO (ICC)', operadoras: ['amil'] }]);
+});
