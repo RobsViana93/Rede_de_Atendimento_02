@@ -114,6 +114,11 @@ lado a lado, com ✓ onde o estabelecimento é coberto. A lógica fica em `RedeD
 
 A comparação pode ser baixada em Excel ou impressa/salva em PDF (a impressão mostra só a tabela).
 
+**Ver no mapa** (em cada card, no comparador e na coluna Mapa dos Excel) abre a busca do Google
+Maps por nome + cidade + UF. Substitui endereço e telefone na base, que não chegariam a toda a rede:
+a medição de 11/12/2026 deu 55% de endereço e 48% de telefone (Amil e o buscador da Bradesco não
+trazem endereço; o CNES só casa por nome em parte dos casos).
+
 ## Planilha e dados
 
 Cabeçalhos obrigatórios: `Nome`, `Estado`, `Cidade`, `Tipo`, `Operadoras`.

@@ -1488,7 +1488,7 @@ body {
 
 /* Reportar erro */
 .reportar-btn {
-    margin-top: 10px;
+    margin-top: 0;
     background: none;
     border: none;
     padding: 4px 0;
@@ -1643,3 +1643,24 @@ body {
     .cmp-tabela tr { break-inside: avoid; }
 }
 .cmp-outros { display: block; font-size: 0.74rem; color: var(--text-secondary); margin-top: 2px; }
+
+/* Ver no mapa (cards e comparador) */
+.result-acoes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+.mapa-link {
+    color: var(--cta);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.mapa-link:hover,
+.mapa-link:focus-visible { text-decoration: underline; color: var(--cta-hover); }
+.mapa-icone { font-size: 0.85rem; margin-left: 4px; }
+@media print { .mapa-icone { display: none; } }
