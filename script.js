@@ -172,7 +172,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const total = resultadosFiltrados.length;
         let resumo = `<i class="fas fa-circle-check"></i> <strong>${total}</strong> resultado${total === 1 ? '' : 's'} encontrado${total === 1 ? '' : 's'}`;
         if (termo) resumo += ` para "<strong>${escaparHTML(termo)}</strong>"`;
-        resultSummary.innerHTML = resumo;
+        resultSummary.innerHTML = '<span>' + resumo + '</span>' +
+            '<button type="button" id="exportarBusca" class="quick-action-btn"><i class="fas fa-file-excel"></i> Baixar Excel</button>';
         resultSummary.classList.remove('hidden');
 
         const resultadosHTML = visiveis.map(h => {
@@ -250,6 +251,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ? 'Dados atualizados em ' + new Date(dadosHospitais.publicadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
             : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
         mostrarOperadorasAtualizadas(dadosHospitais.operadorasAtualizadas || {});
+        if (comparador && !comparador.classList.contains('hidden')) prepararComparador();
 
         if (dadosHospitais.length > 0) {
             realizarBusca();
@@ -398,6 +400,194 @@ document.addEventListener('DOMContentLoaded', () => {
             toggleAdvanced.classList.toggle('active', aberto);
             toggleAdvanced.setAttribute('aria-expanded', String(aberto));
         });
+    }
+
+    // --- EXPORTAÇÃO PARA EXCEL (SheetJS carregado só no primeiro uso) ---
+    let xlsxCarregando = null;
+    function carregarXlsx() {
+        if (window.XLSX) return Promise.resolve(window.XLSX);
+        return xlsxCarregando || (xlsxCarregando = new Promise((ok, falha) => {
+            const s = document.createElement('script');
+            s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+            s.onload = () => ok(window.XLSX);
+            s.onerror = () => { xlsxCarregando = null; falha(new Error('Não foi possível carregar o gerador de Excel.')); };
+            document.head.appendChild(s);
+        }));
+    }
+    const nomeArquivo = partes => partes.filter(Boolean).join('_').normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .replace(/[^\w-]+/g, '-').replace(/-+/g, '-').toLowerCase() + '_' + new Date().toISOString().slice(0, 10) + '.xlsx';
+    async function baixarExcel(linhas, colunas, aba, arquivo, botao) {
+        if (botao) botao.disabled = true;
+        try {
+            const XLSX = await carregarXlsx();
+            const ws = XLSX.utils.json_to_sheet(linhas, { header: colunas });
+            ws['!cols'] = colunas.map(c => ({ wch: Math.min(60, Math.max(10, c.length + 2)) }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, aba);
+            XLSX.writeFile(wb, arquivo);
+        } catch (e) {
+            alert(e.message);
+        } finally { if (botao) botao.disabled = false; }
+    }
+    resultSummary.addEventListener('click', evento => {
+        const botao = evento.target?.closest?.('#exportarBusca');
+        if (!botao || !resultadosFiltrados.length) return;
+        const linhas = resultadosFiltrados.map(h => ({
+            'Nome': h.nome, 'Razão Social': h.razaoSocial || '', 'Tipo': getTipoNome(h.tipo), 'Cidade': h.cidade, 'UF': h.estado,
+            'Operadoras': (h.operadoras || []).map(getOperadoraNome).join(', '), 'Modalidades': h.modalidades || '', 'Planos': h.planos || ''
+        }));
+        baixarExcel(linhas, ['Nome', 'Razão Social', 'Tipo', 'Cidade', 'UF', 'Operadoras', 'Modalidades', 'Planos'],
+            'Rede', nomeArquivo(['rede', searchInput.value.trim(), estadoFilter && estadoFilter.value]), botao);
+    });
+
+    // --- COMPARAR PLANOS ---
+    const abaBusca = document.getElementById('abaBusca');
+    const abaComparar = document.getElementById('abaComparar');
+    const painelBusca = document.getElementById('painelBusca');
+    const comparador = document.getElementById('comparador');
+    const cmpEstado = document.getElementById('cmpEstado');
+    const cmpCidade = document.getElementById('cmpCidade');
+    const cmpTipo = document.getElementById('cmpTipo');
+    const cmpColunas = document.getElementById('cmpColunas');
+    const cmpResultado = document.getElementById('cmpResultado');
+    const cmpSomenteTodas = document.getElementById('cmpSomenteTodas');
+    const cmpExcel = document.getElementById('cmpExcel');
+    const cmpImprimir = document.getElementById('cmpImprimir');
+    const MAX_COLUNAS = 4, MAX_LINHAS_TELA = 300;
+    let catalogo = {}, colunasCmp = [], ultimaComparacao = null;
+
+    function mostrarModo(comparar) {
+        if (!comparador || !painelBusca) return;
+        painelBusca.classList.toggle('hidden', comparar);
+        comparador.classList.toggle('hidden', !comparar);
+        abaBusca.classList.toggle('ativa', !comparar); abaBusca.setAttribute('aria-selected', String(!comparar));
+        abaComparar.classList.toggle('ativa', comparar); abaComparar.setAttribute('aria-selected', String(comparar));
+        if (comparar) prepararComparador();
+    }
+    if (abaBusca && abaComparar) {
+        abaBusca.addEventListener('click', () => mostrarModo(false));
+        abaComparar.addEventListener('click', () => mostrarModo(true));
+    }
+
+    // Opções derivadas dos dados carregados (refeitas a cada Atualizar dados).
+    let dadosDoCatalogo = null;
+    function prepararComparador() {
+        if (!comparador || dadosDoCatalogo === dadosHospitais) return;
+        dadosDoCatalogo = dadosHospitais;
+        catalogo = RedeData.catalogoPlanos(dadosHospitais);
+        const ufAtual = cmpEstado.value;
+        const ufs = [...new Set(dadosHospitais.map(h => h.estado).filter(Boolean))].sort();
+        cmpEstado.innerHTML = '<option value="">Escolha o estado</option>' +
+            ufs.map(uf => `<option value="${escaparHTML(uf)}">${escaparHTML(uf)}</option>`).join('');
+        cmpEstado.value = ufs.includes(ufAtual) ? ufAtual : '';
+        preencherCidades();
+        if (!colunasCmp.length) colunasCmp = [{ operadora: '', plano: '' }, { operadora: '', plano: '' }];
+        desenharColunas();
+        compararAgora();
+    }
+    function preencherCidades() {
+        const uf = cmpEstado.value, atual = cmpCidade.value;
+        const cidades = [...new Set(dadosHospitais.filter(h => h.estado === uf).map(h => h.cidade).filter(Boolean))]
+            .sort((a, b) => normalizar(a).localeCompare(normalizar(b)));
+        cmpCidade.innerHTML = '<option value="">Todas as cidades</option>' +
+            cidades.map(c => `<option value="${escaparHTML(c)}">${escaparHTML(c)}</option>`).join('');
+        cmpCidade.disabled = !uf;
+        if (cidades.includes(atual)) cmpCidade.value = atual;
+    }
+    function desenharColunas() {
+        const ops = RedeData.OPERADORAS.filter(op => catalogo[op]);
+        cmpColunas.innerHTML = colunasCmp.map((c, i) => `
+            <div class="cmp-coluna" data-indice="${i}">
+                <span class="cmp-numero">Plano ${i + 1}</span>
+                <label class="sr-only" for="cmpOp${i}">Operadora do plano ${i + 1}</label>
+                <select id="cmpOp${i}" data-campo="operadora">
+                    <option value="">Operadora</option>
+                    ${ops.map(op => `<option value="${escaparHTML(op)}"${op === c.operadora ? ' selected' : ''}>${escaparHTML(getOperadoraNome(op))}</option>`).join('')}
+                </select>
+                <label class="sr-only" for="cmpPlano${i}">Plano ${i + 1}</label>
+                <select id="cmpPlano${i}" data-campo="plano"${c.operadora ? '' : ' disabled'}>
+                    <option value="">Plano</option>
+                    ${(catalogo[c.operadora] || []).map(p => `<option value="${escaparHTML(p.plano)}"${p.plano === c.plano ? ' selected' : ''}>${escaparHTML(p.plano)}</option>`).join('')}
+                </select>
+                ${colunasCmp.length > 1 ? `<button type="button" class="cmp-remover" data-remover="${i}" aria-label="Remover plano ${i + 1}"><i class="fas fa-times"></i></button>` : ''}
+            </div>`).join('');
+        document.getElementById('cmpAdicionar').disabled = colunasCmp.length >= MAX_COLUNAS;
+    }
+    function compararAgora() {
+        const colunas = colunasCmp.filter(c => c.operadora && c.plano);
+        ultimaComparacao = null;
+        cmpExcel.disabled = cmpImprimir.disabled = true;
+        if (!cmpEstado.value || !colunas.length) {
+            cmpResultado.innerHTML = '<div class="initial-message"><i class="fas fa-table-columns"></i><h3>Monte a comparação</h3>' +
+                '<p>Escolha o estado e pelo menos um plano. A cidade e o tipo são opcionais.</p></div>';
+            return;
+        }
+        const filtro = { estado: cmpEstado.value, cidade: cmpCidade.value, tipo: cmpTipo.value, somenteTodas: cmpSomenteTodas.checked };
+        const { linhas, totais } = RedeData.comparar(dadosHospitais, colunas, filtro);
+        ultimaComparacao = { colunas, filtro, linhas };
+        const local = (filtro.cidade ? filtro.cidade + '/' : '') + filtro.estado + (filtro.tipo ? ' — ' + getTipoNome(filtro.tipo) : '');
+        if (!linhas.length) {
+            cmpResultado.innerHTML = `<p class="cmp-resumo">Nenhum estabelecimento em ${escaparHTML(local)} para esses planos.</p>`;
+            return;
+        }
+        cmpExcel.disabled = cmpImprimir.disabled = false;
+        const titulo = c => `${escaparHTML(getOperadoraNome(c.operadora))}<br><strong>${escaparHTML(c.plano)}</strong>`;
+        const outroNome = o => `${escaparHTML(o.nome)} (${escaparHTML(o.operadoras.map(getOperadoraNome).join(', '))})`;
+        const celula = c => c ? `<td class="cmp-sim"${c.obs ? ` title="${escaparHTML(c.obs)}"` : ''}><i class="fas fa-check" aria-label="cobre"></i>${c.obs ? `<small>${escaparHTML(c.obs)}</small>` : ''}</td>`
+            : '<td class="cmp-nao" aria-label="não cobre">—</td>';
+        const visiveis = linhas.slice(0, MAX_LINHAS_TELA);
+        cmpResultado.innerHTML =
+            `<p class="cmp-resumo"><strong>${linhas.length}</strong> estabelecimento${linhas.length === 1 ? '' : 's'} em ${escaparHTML(local)}` +
+            (filtro.somenteTodas ? ', cobertos por todos os planos' : '') + '.</p>' +
+            '<div class="cmp-tabela-wrap"><table class="cmp-tabela"><thead><tr><th>Estabelecimento</th>' +
+            colunas.map((c, i) => `<th>${titulo(c)}<span class="cmp-total">${totais[i]}</span></th>`).join('') +
+            '</tr></thead><tbody>' +
+            visiveis.map(l => `<tr><td><span class="cmp-nome">${escaparHTML(l.registro.nome)}</span>` +
+                `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span>` +
+                (l.outrosNomes.length ? `<span class="cmp-outros">Também listado como: ${l.outrosNomes.map(outroNome).join('; ')}</span>` : '') + '</td>' +
+                l.celulas.map(celula).join('') + '</tr>').join('') +
+            '</tbody></table></div>' +
+            (linhas.length > visiveis.length ? `<p class="cmp-resumo">Mostrando ${visiveis.length} de ${linhas.length}. O Excel traz todos.</p>` : '') +
+            '<p class="cmp-nota">Os planos seguem o que cada operadora informa. Na Bradesco, os hospitais usam as linhas da ANS ' +
+            '(ex.: "Efetivo") e as clínicas e laboratórios, os nomes do buscador (ex.: "Efetivo IV"). Confirme com a operadora antes de fechar a proposta.</p>';
+    }
+    if (comparador) {
+        cmpEstado.addEventListener('change', () => { preencherCidades(); cmpCidade.value = ''; compararAgora(); });
+        cmpCidade.addEventListener('change', compararAgora);
+        cmpTipo.addEventListener('change', compararAgora);
+        cmpSomenteTodas.addEventListener('change', compararAgora);
+        cmpColunas.addEventListener('change', evento => {
+            const campo = evento.target?.getAttribute?.('data-campo');
+            const i = Number(evento.target?.closest?.('[data-indice]')?.getAttribute('data-indice'));
+            if (!campo || !colunasCmp[i]) return;
+            colunasCmp[i][campo] = evento.target.value;
+            if (campo === 'operadora') { colunasCmp[i].plano = ''; desenharColunas(); document.getElementById('cmpPlano' + i)?.focus(); }
+            compararAgora();
+        });
+        cmpColunas.addEventListener('click', evento => {
+            const remover = evento.target?.closest?.('[data-remover]');
+            if (!remover) return;
+            colunasCmp.splice(Number(remover.getAttribute('data-remover')), 1);
+            desenharColunas(); compararAgora();
+        });
+        document.getElementById('cmpAdicionar').addEventListener('click', () => {
+            if (colunasCmp.length >= MAX_COLUNAS) return;
+            colunasCmp.push({ operadora: '', plano: '' });
+            desenharColunas();
+            document.getElementById('cmpOp' + (colunasCmp.length - 1))?.focus();
+        });
+        cmpExcel.addEventListener('click', () => {
+            if (!ultimaComparacao) return;
+            const { colunas, filtro, linhas } = ultimaComparacao;
+            const nomes = colunas.map(c => getOperadoraNome(c.operadora) + ' — ' + c.plano);
+            const dados = linhas.map(l => Object.assign({ 'Estabelecimento': l.registro.nome, 'Tipo': getTipoNome(l.registro.tipo),
+                'Cidade': l.registro.cidade, 'UF': l.registro.estado },
+                ...nomes.map((n, i) => ({ [n]: l.celulas[i] ? 'Sim' + (l.celulas[i].obs ? ' (' + l.celulas[i].obs + ')' : '') : 'Não' })),
+                { 'Também listado como': l.outrosNomes.map(o => o.nome + ' (' + o.operadoras.map(getOperadoraNome).join(', ') + ')').join('; ') }));
+            baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes, 'Também listado como'], 'Comparação',
+                nomeArquivo(['comparacao', filtro.cidade, filtro.estado]), cmpExcel);
+        });
+        cmpImprimir.addEventListener('click', () => window.print());
     }
 
     // --- INICIALIZAÇÃO ---

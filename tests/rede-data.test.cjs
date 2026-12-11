@@ -243,3 +243,58 @@ test('admin lê a cópia publicada, relê só quando muda e cai para o banco se 
     docs.set('parte-0', { ...docs.get('parte-0'), versao: 'outra' });
     await D.criarRepositorioAdmin(completa, colecao).carregar(); assert.equal(completas, 3);
 });
+
+test('comparação de planos: junta o mesmo estabelecimento entre operadoras e trata observações e "todos os planos"', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op, planos, extra = {}) => ({ nome, estado: 'RJ', cidade: 'Rio de Janeiro', tipo: 'hospital', operadoras: [op], planos, ...extra });
+    const dados = [
+        reg('Hospital da Visão', 'amil', 'Ouro (apenas acomodação QP), Prata'),
+        reg('HOSPITAL DE VISAO LTDA', 'sulamerica', 'Todos os planos da Sul América'),
+        reg('Hospital Só Bradesco', 'bradesco', 'Efetivo'),
+        reg('Clínica X', 'amil', 'Ouro', { tipo: 'clinica' }),
+        reg('Hospital Niterói', 'amil', 'Ouro', { cidade: 'Niterói' })
+    ];
+    const catalogo = R.catalogoPlanos(dados);
+    assert.deepEqual(catalogo.amil.map(p => p.plano), ['Ouro', 'Prata']);
+    assert.equal(catalogo.sulamerica, undefined); // "Todos os planos" não vira opção
+    const colunas = [{ operadora: 'amil', plano: 'Ouro' }, { operadora: 'sulamerica', plano: 'Exato Apt' }, { operadora: 'bradesco', plano: 'Efetivo' }];
+    const r = R.comparar(dados, colunas, { estado: 'RJ', cidade: 'rio de janeiro', tipo: 'hospital' });
+    assert.deepEqual(r.linhas.map(l => [l.registro.nome, l.registros.length, l.cobertas]), [
+        ['Hospital da Visão', 2, 2], ['Hospital Só Bradesco', 1, 1]]);
+    assert.deepEqual(r.linhas[0].celulas, [{ obs: 'apenas acomodação QP' }, { obs: 'todos os planos' }, null]);
+    assert.deepEqual(r.totais, [1, 1, 1]);
+    assert.equal(R.comparar(dados, colunas, { estado: 'RJ', somenteTodas: true }).linhas.length, 0);
+    assert.equal(R.comparar(dados, colunas.slice(0, 2), { estado: 'RJ', somenteTodas: true }).linhas.length, 1);
+});
+
+test('comparação: núcleo do nome junta as grafias de cada operadora, sem misturar hospital e clínica', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op, tipo = 'hospital') => ({ nome, estado: 'CE', cidade: 'Fortaleza', tipo, operadoras: [op], planos: 'P' });
+    const dados = [
+        reg('HOSPITAL SÃO RAIMUNDO (ICC)', 'amil'), reg('HOSPITAL SAO RAIMUNDO', 'bradesco'), reg('HOSPITAL SAO RAIMUNDO', 'hapvida'),
+        reg('CASA DE SAUDE E MAT SAO RAIMUNDO', 'bradesco'),
+        reg('HOSPITAL GASTROCLINICA', 'amil'), reg('HOSPITAL E MATERNIDADE GASTROCLINICA', 'bradesco'), reg('GASTROCLINICA', 'sulamerica'),
+        reg('GASTROCLINICA', 'liv-saude', 'clinica')
+    ];
+    const colunas = ['amil', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'].map(operadora => ({ operadora, plano: 'P' }));
+    const { linhas } = R.comparar(dados, colunas, { estado: 'CE' });
+    const resumo = Object.fromEntries(linhas.map(l => [l.registro.nome + '|' + l.registro.tipo, l.cobertas]));
+    assert.deepEqual(resumo, {
+        'HOSPITAL SAO RAIMUNDO|hospital': 3, 'HOSPITAL GASTROCLINICA|hospital': 3,
+        'CASA DE SAUDE E MAT SAO RAIMUNDO|hospital': 1, 'GASTROCLINICA|clinica': 1 });
+    const sr = linhas.find(l => l.registro.nome === 'HOSPITAL SAO RAIMUNDO');
+    assert.deepEqual(sr.outrosNomes, [{ nome: 'HOSPITAL SÃO RAIMUNDO (ICC)', operadoras: ['amil'] }]);
+});
+
+test('comparação: nomes diferentes da mesma operadora no mesmo núcleo são unidades distintas', () => {
+    const R = require('../rede-data.js');
+    const reg = (nome, op) => ({ nome, estado: 'CE', cidade: 'Fortaleza', tipo: 'hospital', operadoras: [op], planos: 'P' });
+    const dados = [reg('HOSPITAL OTOCLINICA', 'amil'), reg('HOSPITAL OTOCLINICA (SUL)', 'amil'),
+        reg('HOSPITAL OTOCLINICA', 'bradesco'), reg('OTOCLINICA SC LTDA', 'sulamerica'),
+        reg('HOSPITAL SÃO RAIMUNDO (ICC)', 'amil'), reg('HOSPITAL SAO RAIMUNDO', 'bradesco')];
+    const grupos = R.agruparEstabelecimentos(dados).map(g => g.map(r => r.nome + '/' + r.operadoras[0]).sort());
+    assert.deepEqual(grupos.sort(), [
+        ['HOSPITAL OTOCLINICA (SUL)/amil'],
+        ['HOSPITAL OTOCLINICA/amil', 'HOSPITAL OTOCLINICA/bradesco', 'OTOCLINICA SC LTDA/sulamerica'],
+        ['HOSPITAL SAO RAIMUNDO/bradesco', 'HOSPITAL SÃO RAIMUNDO (ICC)/amil']]);
+});

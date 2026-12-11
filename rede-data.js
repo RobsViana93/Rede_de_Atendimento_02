@@ -302,7 +302,108 @@
             onProgresso(importacao.confirmados, importacao.itens.length);
         }
     }
+    // --- COMPARAÇÃO DE PLANOS ---
+    // "Ouro (apenas acomodação QP)" conta como Ouro, com a observação; "Todos os planos..." e
+    // "A partir do X até o Y" (SulAmérica) cobrem todos os planos da operadora.
+    const QUALIFICADOR = /\s*\((apenas acomoda[çc][ãa]o [^)]*)\)\s*$/i;
+    const GENERICO = /^(todos os planos\b|a partir d[oa]\s)/i;
+    function planosDe(registro) {
+        return String(registro.planos || '').split(',').map(p => p.trim()).filter(Boolean).map(p => {
+            const m = p.match(QUALIFICADOR);
+            return { nome: m ? p.slice(0, m.index).trim() : p, obs: m ? m[1] : '', generico: GENERICO.test(p) };
+        });
+    }
+    // { operadora: [{ plano, total }] }, mais usados primeiro; os genéricos não viram opção.
+    function catalogoPlanos(registros) {
+        const contagem = {};
+        for (const r of registros) {
+            const ops = r.operadoras || [];
+            for (const p of planosDe(r)) {
+                if (p.generico) continue;
+                for (const op of ops) {
+                    const mapa = contagem[op] || (contagem[op] = new Map());
+                    mapa.set(p.nome, (mapa.get(p.nome) || 0) + 1);
+                }
+            }
+        }
+        return Object.fromEntries(Object.entries(contagem).map(([op, mapa]) => [op,
+            [...mapa].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([plano, total]) => ({ plano, total }))]));
+    }
+    // Célula da comparação: null (não cobre) ou { obs } (cobre; obs = observação de acomodação ou "todos os planos").
+    function cobertura(registro, coluna) {
+        if (!(registro.operadoras || []).includes(coluna.operadora)) return null;
+        const alvo = normalizar(coluna.plano);
+        let generico = null;
+        for (const p of planosDe(registro)) {
+            if (p.generico) generico = { obs: 'todos os planos' };
+            else if (normalizar(p.nome) === alvo) return { obs: p.obs };
+        }
+        return generico;
+    }
+    // Mesmo estabelecimento em operadoras diferentes: compara o "núcleo" do nome na mesma cidade, sem o que
+    // está entre parênteses, pontuação, artigos, sufixos societários e as palavras Hospital/Maternidade
+    // ("HOSPITAL SÃO RAIMUNDO (ICC)" = "HOSPITAL SAO RAIMUNDO"; "GASTROCLINICA" = "HOSPITAL E MATERNIDADE GASTROCLINICA").
+    // Hospital só se junta com hospital; clínica e laboratório, entre si.
+    const PALAVRAS_IGNORADAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'ltda', 'sa', 'sc', 's', 'a', 'c', 'me', 'eireli', 'epp', 'cia',
+        'hospital', 'hosp', 'maternidade', 'mat']);
+    const palavrasDoNome = s => normalizar(s).replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(Boolean);
+    const nucleoDoNome = (nome, comParenteses) => palavrasDoNome(comParenteses ? nome : String(nome || '').replace(/\([^)]*\)/g, ' '))
+        .filter(p => !PALAVRAS_IGNORADAS.has(p)).join(' ') || palavrasDoNome(nome).join(' ');
+    function chaveEstabelecimento(registro) {
+        return JSON.stringify([nucleoDoNome(registro.nome), normalizar(registro.cidade), registro.estado, registro.tipo === 'hospital']);
+    }
+    // Agrupa pelo núcleo e desfaz o grupo quando a mesma operadora lista dois nomes diferentes nele: são
+    // unidades distintas ("HOSPITAL OTOCLINICA" e "HOSPITAL OTOCLINICA (SUL)" na Amil). Nesse caso cada
+    // unidade é separada pelo núcleo com o que está entre parênteses, e as outras operadoras vão para a
+    // unidade de mesmo núcleo ("OTOCLINICA SC LTDA" fica com "HOSPITAL OTOCLINICA").
+    function agruparEstabelecimentos(registros) {
+        const grupos = new Map();
+        for (const r of registros) {
+            const k = chaveEstabelecimento(r);
+            (grupos.get(k) || grupos.set(k, []).get(k)).push(r);
+        }
+        const resultado = [];
+        for (const grupo of grupos.values()) {
+            const completo = new Map(grupo.map(r => [r, nucleoDoNome(r.nome, true)]));
+            const porOperadora = new Map();
+            for (const r of grupo) for (const op of r.operadoras || [])
+                (porOperadora.get(op) || porOperadora.set(op, new Set()).get(op)).add(completo.get(r));
+            if (![...porOperadora.values()].some(nomes => nomes.size > 1)) { resultado.push(grupo); continue; }
+            const unidades = new Map();
+            for (const r of grupo) (unidades.get(completo.get(r)) || unidades.set(completo.get(r), []).get(completo.get(r))).push(r);
+            resultado.push(...unidades.values());
+        }
+        return resultado;
+    }
+    // Estabelecimentos do local cobertos por ao menos uma coluna; com somenteTodas, só os cobertos por todas.
+    // Cada linha junta os registros do mesmo estabelecimento (um por operadora, em geral).
+    function comparar(registros, colunas, filtro = {}) {
+        const cidade = normalizar(filtro.cidade || '');
+        const doLocal = registros.filter(r => (!filtro.estado || r.estado === filtro.estado) &&
+            (!cidade || normalizar(r.cidade) === cidade) && (!filtro.tipo || r.tipo === filtro.tipo));
+        const linhas = [];
+        for (const grupo of agruparEstabelecimentos(doLocal)) {
+            const celulas = colunas.map(c => grupo.reduce((achou, r) => achou || cobertura(r, c), null));
+            const cobertas = celulas.filter(Boolean).length;
+            if (!cobertas || (filtro.somenteTodas && cobertas < colunas.length)) continue;
+            // Nome exibido: o mais usado entre as operadoras; os demais vão em "também listado como".
+            const porNome = new Map();
+            for (const r of grupo) {
+                const atual = porNome.get(r.nome) || porNome.set(r.nome, { nome: r.nome, operadoras: new Set(), registro: r }).get(r.nome);
+                (r.operadoras || []).forEach(op => atual.operadoras.add(op));
+            }
+            const nomes = [...porNome.values()].sort((a, b) => b.operadoras.size - a.operadoras.size)
+                .map(n => ({ nome: n.nome, operadoras: [...n.operadoras], registro: n.registro }));
+            linhas.push({ registro: nomes[0].registro, registros: grupo, celulas, cobertas,
+                outrosNomes: nomes.slice(1).map(({ nome, operadoras }) => ({ nome, operadoras })) });
+        }
+        linhas.sort((a, b) => b.cobertas - a.cobertas || normalizar(a.registro.nome).localeCompare(normalizar(b.registro.nome)));
+        const totais = colunas.map((_, i) => linhas.filter(l => l.celulas[i]).length);
+        return { linhas, totais };
+    }
+
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
-        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin };
+        montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
+        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar };
 });
