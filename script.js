@@ -55,6 +55,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const getOperadoraNome = (op) => NOMES_OPERADORAS[op] || op;
     const getTipoNome = (tipo) => NOMES_TIPOS[tipo] || (tipo || '').toString();
 
+    // Busca do estabelecimento no Google Maps (nome + cidade + UF): endereço e telefone sem depender da base.
+    function urlMapa(h) {
+        const local = [h.nome, [h.cidade, h.estado].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(local);
+    }
+
     // Normaliza texto para comparação: minúsculas, sem acentos
     function normalizar(str) {
         if (!str) return '';
@@ -201,9 +207,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="result-operadoras">${operadorasBadges}</div>
                     ${modalidadesHTML}
                     ${planosHTML}
-                    <button type="button" class="reportar-btn" data-reportar="${escaparHTML(h.id)}">
-                        <i class="fas fa-flag"></i> Reportar erro
-                    </button>
+                    <div class="result-acoes">
+                        <a class="mapa-link" href="${escaparHTML(urlMapa(h))}" target="_blank" rel="noopener noreferrer">
+                            <i class="fas fa-map-location-dot"></i> Ver no mapa
+                        </a>
+                        <button type="button" class="reportar-btn" data-reportar="${escaparHTML(h.id)}">
+                            <i class="fas fa-flag"></i> Reportar erro
+                        </button>
+                    </div>
                 </div>
             `;
         }).join('');
@@ -434,9 +445,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!botao || !resultadosFiltrados.length) return;
         const linhas = resultadosFiltrados.map(h => ({
             'Nome': h.nome, 'Razão Social': h.razaoSocial || '', 'Tipo': getTipoNome(h.tipo), 'Cidade': h.cidade, 'UF': h.estado,
-            'Operadoras': (h.operadoras || []).map(getOperadoraNome).join(', '), 'Modalidades': h.modalidades || '', 'Planos': h.planos || ''
+            'Operadoras': (h.operadoras || []).map(getOperadoraNome).join(', '), 'Modalidades': h.modalidades || '', 'Planos': h.planos || '',
+            'Mapa': urlMapa(h)
         }));
-        baixarExcel(linhas, ['Nome', 'Razão Social', 'Tipo', 'Cidade', 'UF', 'Operadoras', 'Modalidades', 'Planos'],
+        baixarExcel(linhas, ['Nome', 'Razão Social', 'Tipo', 'Cidade', 'UF', 'Operadoras', 'Modalidades', 'Planos', 'Mapa'],
             'Rede', nomeArquivo(['rede', searchInput.value.trim(), estadoFilter && estadoFilter.value]), botao);
     });
 
@@ -542,7 +554,9 @@ document.addEventListener('DOMContentLoaded', () => {
             '<div class="cmp-tabela-wrap"><table class="cmp-tabela"><thead><tr><th>Estabelecimento</th>' +
             colunas.map((c, i) => `<th>${titulo(c)}<span class="cmp-total">${totais[i]}</span></th>`).join('') +
             '</tr></thead><tbody>' +
-            visiveis.map(l => `<tr><td><span class="cmp-nome">${escaparHTML(l.registro.nome)}</span>` +
+            visiveis.map(l => `<tr><td><span class="cmp-nome">${escaparHTML(l.registro.nome)}` +
+                ` <a class="mapa-link mapa-icone" href="${escaparHTML(urlMapa(l.registro))}" target="_blank" rel="noopener noreferrer"` +
+                ` title="Ver no mapa" aria-label="Ver ${escaparHTML(l.registro.nome)} no mapa"><i class="fas fa-map-location-dot"></i></a></span>` +
                 `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span>` +
                 (l.outrosNomes.length ? `<span class="cmp-outros">Também listado como: ${l.outrosNomes.map(outroNome).join('; ')}</span>` : '') + '</td>' +
                 l.celulas.map(celula).join('') + '</tr>').join('') +
@@ -583,8 +597,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const dados = linhas.map(l => Object.assign({ 'Estabelecimento': l.registro.nome, 'Tipo': getTipoNome(l.registro.tipo),
                 'Cidade': l.registro.cidade, 'UF': l.registro.estado },
                 ...nomes.map((n, i) => ({ [n]: l.celulas[i] ? 'Sim' + (l.celulas[i].obs ? ' (' + l.celulas[i].obs + ')' : '') : 'Não' })),
-                { 'Também listado como': l.outrosNomes.map(o => o.nome + ' (' + o.operadoras.map(getOperadoraNome).join(', ') + ')').join('; ') }));
-            baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes, 'Também listado como'], 'Comparação',
+                { 'Também listado como': l.outrosNomes.map(o => o.nome + ' (' + o.operadoras.map(getOperadoraNome).join(', ') + ')').join('; '),
+                    'Mapa': urlMapa(l.registro) }));
+            baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes, 'Também listado como', 'Mapa'], 'Comparação',
                 nomeArquivo(['comparacao', filtro.cidade, filtro.estado]), cmpExcel);
         });
         cmpImprimir.addEventListener('click', () => window.print());
