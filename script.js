@@ -810,20 +810,35 @@ document.addEventListener('DOMContentLoaded', () => {
         const celula = c => c ? `<td class="cmp-sim"${c.obs ? ` title="${escaparHTML(c.obs)}"` : ''}><i class="fas fa-check" aria-label="cobre"></i>${c.obs ? `<small>${escaparHTML(c.obs)}</small>` : ''}</td>`
             : '<td class="cmp-nao" aria-label="não cobre">—</td>';
         const visiveis = linhas.slice(0, MAX_LINHAS_TELA);
+        const aproximados = linhas.some(l => l.outrosNomes.length);
+        const atualizadas = dadosHospitais.operadorasAtualizadas || {};
+        const datas = [...new Set(colunas.map(c => c.operadora))].filter(op => atualizadas[op])
+            .map(op => `${escaparHTML(getOperadoraNome(op))} em ${escaparHTML(new Date(atualizadas[op]).toLocaleDateString('pt-BR'))}`);
+        const nomeLinha = l => `<span class="cmp-nome">${escaparHTML(l.registro.nome)}` +
+            ` <a class="mapa-link mapa-icone" href="${escaparHTML(urlMapa(l.registro))}" target="_blank" rel="noopener noreferrer"` +
+            ` title="Ver no mapa" aria-label="Ver ${escaparHTML(l.registro.nome)} no mapa"><i class="fas fa-map-location-dot"></i></a></span>` +
+            `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span>` +
+            (l.outrosNomes.length ? `<span class="cmp-outros"><i class="fas fa-link" aria-hidden="true"></i> Também listado como: ${l.outrosNomes.map(outroNome).join('; ')}</span>` : '');
+        // No celular, cada estabelecimento vira um cartão com os planos em lista (a tabela fica para o computador e a impressão).
+        const cartoesCmp = '<ul class="cmp-cartoes">' + visiveis.map(l => `<li class="cmp-cartao">${nomeLinha(l)}<ul class="cmp-cartao-planos">` +
+            l.celulas.map((c, i) => `<li class="${c ? 'cmp-sim' : 'cmp-nao'}"><i class="fas ${c ? 'fa-circle-check' : 'fa-circle-xmark'}" aria-hidden="true"></i> ` +
+                `<span>${escaparHTML(getOperadoraNome(colunas[i].operadora))} — <strong>${escaparHTML(colunas[i].plano)}</strong>` +
+                `${c ? (c.obs ? ` <small>(${escaparHTML(c.obs)})</small>` : '') : ' <small>não cobre</small>'}</span></li>`).join('') +
+            '</ul></li>').join('') + '</ul>';
         cmpResultado.innerHTML =
             `<p class="cmp-resumo"><strong>${linhas.length}</strong> estabelecimento${linhas.length === 1 ? '' : 's'} em ${escaparHTML(local)}` +
-            (filtro.somenteTodas ? ', cobertos por todos os planos' : '') + '.</p>' +
+            (filtro.somenteTodas ? ', cobertos por todos os planos' : '') + '.' +
+            (datas.length ? ` <span class="cmp-datas">Redes atualizadas: ${datas.join('; ')}.</span>` : '') + '</p>' +
+            cartoesCmp +
             '<div class="cmp-tabela-wrap"><table class="cmp-tabela"><thead><tr><th>Estabelecimento</th>' +
             colunas.map((c, i) => `<th>${titulo(c)}<span class="cmp-total">${totais[i]}</span></th>`).join('') +
             '</tr></thead><tbody>' +
-            visiveis.map(l => `<tr><td><span class="cmp-nome">${escaparHTML(l.registro.nome)}` +
-                ` <a class="mapa-link mapa-icone" href="${escaparHTML(urlMapa(l.registro))}" target="_blank" rel="noopener noreferrer"` +
-                ` title="Ver no mapa" aria-label="Ver ${escaparHTML(l.registro.nome)} no mapa"><i class="fas fa-map-location-dot"></i></a></span>` +
-                `<span class="cmp-local">${escaparHTML(getTipoNome(l.registro.tipo))}${filtro.cidade ? '' : ' · ' + escaparHTML(l.registro.cidade)}</span>` +
-                (l.outrosNomes.length ? `<span class="cmp-outros">Também listado como: ${l.outrosNomes.map(outroNome).join('; ')}</span>` : '') + '</td>' +
-                l.celulas.map(celula).join('') + '</tr>').join('') +
+            visiveis.map(l => `<tr><td>${nomeLinha(l)}</td>` + l.celulas.map(celula).join('') + '</tr>').join('') +
             '</tbody></table></div>' +
             (linhas.length > visiveis.length ? `<p class="cmp-resumo">Mostrando ${visiveis.length} de ${linhas.length}. O Excel traz todos.</p>` : '') +
+            (aproximados ? '<p class="cmp-nota cmp-nota-aproximado"><i class="fas fa-link" aria-hidden="true"></i> Cada operadora escreve o nome do ' +
+                'estabelecimento do seu jeito. Juntamos na mesma linha os nomes parecidos na mesma cidade ("Também listado como"): ' +
+                'confira se é mesmo o mesmo local antes de apresentar ao cliente.</p>' : '') +
             '<p class="cmp-nota">Os planos seguem o que cada operadora informa. Na Bradesco, os hospitais usam as linhas da ANS ' +
             '(ex.: "Efetivo") e as clínicas e laboratórios, os nomes do buscador (ex.: "Efetivo IV"). Confirme com a operadora antes de fechar a proposta.</p>';
     }

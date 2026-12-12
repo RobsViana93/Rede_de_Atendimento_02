@@ -47,10 +47,10 @@
         <main class="main-content" id="conteudo">
             <div class="modo-abas" role="tablist" aria-label="Modo de consulta">
                 <button type="button" role="tab" id="abaBusca" class="modo-aba ativa" aria-selected="true" aria-controls="painelBusca">
-                    <i class="fas fa-search"></i> Buscar
+                    <i class="fas fa-search" aria-hidden="true"></i> Encontrar atendimento
                 </button>
                 <button type="button" role="tab" id="abaComparar" class="modo-aba" aria-selected="false" aria-controls="comparador">
-                    <i class="fas fa-table-columns"></i> Comparar planos
+                    <i class="fas fa-table-columns" aria-hidden="true"></i> Comparar para um cliente
                 </button>
             </div>
 
@@ -186,8 +186,12 @@
 
             <section id="comparador" class="comparador hidden" role="tabpanel" aria-labelledby="abaComparar">
                 <div class="comparador-intro">
-                    <h2>Comparar planos</h2>
-                    <p>Escolha o local e até 4 planos para ver, lado a lado, quais estabelecimentos cada um cobre.</p>
+                    <h2>Comparar para um cliente</h2>
+                    <ol class="comparador-passos">
+                        <li><strong>Escolha o estado</strong> e, se quiser, a cidade e o tipo.</li>
+                        <li><strong>Selecione até 4 planos</strong> (operadora e plano).</li>
+                        <li><strong>Compare</strong> quais estabelecimentos cada plano cobre e baixe em Excel ou PDF.</li>
+                    </ol>
                 </div>
                 <div class="comparador-filtros">
                     <div class="adv-group">

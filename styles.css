@@ -2181,3 +2181,92 @@ body {
         padding-left: 18px;
     }
 }
+
+/* =====================================================
+   Página pública — comparador (Etapa 4)
+   ===================================================== */
+.comparador-passos {
+    margin: 4px 0 16px;
+    padding-left: 20px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.comparador-passos strong {
+    color: var(--text-primary);
+}
+
+.cmp-datas {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8rem;
+}
+
+.cmp-outros i,
+.cmp-nota-aproximado i {
+    margin-right: 4px;
+}
+
+.cmp-nota-aproximado {
+    color: var(--text-secondary);
+}
+
+.cmp-cartoes {
+    display: none;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.cmp-cartao {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    background: var(--surface);
+}
+
+.cmp-cartao + .cmp-cartao {
+    margin-top: 10px;
+}
+
+.cmp-cartao .cmp-local {
+    color: var(--text-secondary);
+}
+
+.cmp-cartao-planos {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+}
+
+.cmp-cartao-planos li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    color: var(--text-primary);
+}
+
+.cmp-cartao-planos i {
+    margin-top: 3px;
+}
+
+.cmp-cartao-planos .cmp-sim i { color: var(--success); }
+.cmp-cartao-planos .cmp-nao { color: var(--text-secondary); }
+.cmp-cartao-planos .cmp-nao i { color: var(--text-muted); }
+.cmp-cartao-planos small { color: var(--text-secondary); }
+
+@media (max-width: 700px) {
+    .cmp-cartoes { display: block; }
+    .cmp-tabela-wrap { display: none; }
+}
+
+@media print {
+    .cmp-cartoes { display: none !important; }
+    .cmp-tabela-wrap { display: block !important; }
+}
