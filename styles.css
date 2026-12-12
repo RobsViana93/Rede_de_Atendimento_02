@@ -16,7 +16,7 @@
     --border-hover: #CBD5E1;
     --text-primary: #0F172A;
     --text-secondary: #64748B;
-    --text-muted: #94A3B8;
+    --text-muted: #64748B;
 
     --cta: #1D4ED8;
     --cta-hover: #1E40AF;
@@ -174,31 +174,6 @@ body {
     background: #FFFFFF;
 }
 
-.hero-badges {
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 24px;
-}
-
-.hero-badge {
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    text-transform: uppercase;
-    color: var(--cta);
-    background: var(--cta-light);
-    border: 1px solid var(--cta-border);
-    padding: 6px 14px;
-    border-radius: var(--radius-full);
-}
-
-.hero-badge i {
-    margin-right: 6px;
-    color: var(--cta);
-}
-
 .logo {
     display: flex;
     align-items: center;
@@ -242,39 +217,6 @@ body {
 .subtitle strong {
     color: var(--text-primary);
     font-weight: 600;
-}
-
-.operadora-strip {
-    margin-top: 24px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 8px 12px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    background: var(--canvas);
-    padding: 10px 18px;
-    border-radius: var(--radius-full);
-    display: inline-flex;
-    border: 1px solid var(--border);
-}
-
-.strip-item {
-    color: var(--cta);
-    transition: var(--transition);
-}
-
-.strip-item.amil { color: #0284C7; }
-.strip-item.amil-selecionada { color: #0EA5E9; }
-.strip-item.bradesco { color: #DC2626; }
-.strip-item.sulamerica { color: #EA580C; }
-.strip-item.hapvida { color: #1D4ED8; }
-.strip-item.liv-saude { color: #0F172A; }
-
-.strip-sep {
-    color: var(--border-hover);
 }
 
 /* Navegação da Área Administrativa */
@@ -630,68 +572,6 @@ body {
 .operadora-checkbox:has(input[value="liv-saude"]:checked) .operadora-label,
 .operadora-checkbox:has(input#liv-saude:checked) .operadora-label {
     color: #0F172A;
-}
-
-/* Filtros Avançados (Drawer) */
-.advanced-filters {
-    margin-top: 16px;
-}
-
-.toggle-advanced-btn {
-    background: var(--surface);
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 12px 20px;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: var(--text-primary);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    justify-content: space-between;
-    transition: var(--transition);
-}
-
-.toggle-advanced-btn:hover {
-    border-color: var(--border-hover);
-    background: var(--canvas);
-}
-
-.toggle-advanced-btn.active {
-    border-color: var(--cta);
-    color: var(--cta);
-    background: var(--cta-light);
-}
-
-.toggle-advanced-btn > span i {
-    color: var(--cta);
-    margin-right: 8px;
-}
-
-.toggle-advanced-btn .fa-chevron-down {
-    transition: transform 0.3s ease;
-    color: var(--text-secondary);
-}
-
-.toggle-advanced-btn.active .fa-chevron-down {
-    transform: rotate(180deg);
-    color: var(--cta);
-}
-
-.advanced-filters-content {
-    margin-top: 12px;
-    padding: 20px;
-    background: var(--surface);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
-}
-
-.form-row-adv {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
 }
 
 .adv-group label {
@@ -1416,35 +1296,6 @@ body {
     line-height: 1.5;
 }
 
-.footer-admin {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid var(--border);
-}
-
-.footer-admin-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-    text-decoration: none;
-    padding: 6px 12px;
-    border-radius: var(--radius-full);
-    transition: var(--transition);
-    border: 1px solid transparent;
-}
-
-.footer-admin-link:hover {
-    color: var(--cta);
-    background: var(--cta-light);
-    border-color: var(--cta-border);
-}
-
-.footer-admin-link i {
-    font-size: 0.8rem;
-}
-
 /* =====================================================
    Classes Utilitárias e Responsividade
    ===================================================== */
@@ -1469,8 +1320,7 @@ body {
         padding: 20px 16px;
     }
 
-    .form-row,
-    .form-row-adv {
+    .form-row {
         grid-template-columns: 1fr;
     }
 
@@ -1684,3 +1534,219 @@ body {
 .uso-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; margin-bottom: 24px; }
 .uso-grade h3, #uso h3 { font-size: 1rem; margin: 0 0 8px; }
 .uso-mes { padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; }
+
+/* =====================================================
+   Página pública — topo, aviso e busca (Etapa 1)
+   ===================================================== */
+.topbar-acesso {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    font-weight: 500;
+}
+
+.aviso-topo {
+    background: #FFFBEB;
+    border-bottom: 1px solid #FDE68A;
+    color: #78350F;
+}
+
+.aviso-topo-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.aviso-topo-inner i {
+    color: #B45309;
+    margin-top: 3px;
+}
+
+.header-public {
+    padding: 22px 24px;
+    margin-bottom: 20px;
+}
+
+.header-public .logo {
+    gap: 12px;
+    margin-bottom: 6px;
+}
+
+.header-public .logo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+}
+
+.header-public .logo-icon i {
+    font-size: 1.3rem !important;
+}
+
+.header-public .logo h1 {
+    font-size: 1.9rem;
+}
+
+.header-public .subtitle {
+    font-size: 1rem;
+}
+
+.pagina-publica .search-section {
+    margin-bottom: 24px;
+}
+
+.pagina-publica .search-box {
+    max-width: 640px;
+    margin: 0 auto 20px;
+}
+
+.search-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    margin: 0 0 8px 4px;
+}
+
+.pagina-publica #searchInput {
+    padding-right: 60px;
+}
+
+.pagina-publica .search-input-wrapper:has(.limpar-texto:not(.hidden)) #searchInput {
+    padding-right: 104px;
+}
+
+.limpar-texto {
+    position: absolute;
+    right: 56px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.limpar-texto:hover,
+.limpar-texto:focus-visible {
+    background: var(--canvas);
+    color: var(--text-primary);
+}
+
+.filtros-principais {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.filtros-principais .adv-group {
+    flex: 1 1 220px;
+}
+
+.filtros-principais .adv-group label {
+    font-size: 0.9rem;
+}
+
+.filtros-principais select {
+    min-height: 44px;
+}
+
+.clear-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    white-space: nowrap;
+}
+
+.clear-btn:hover,
+.clear-btn:focus-visible {
+    color: var(--danger-hover);
+    border-color: var(--danger-border);
+    background: var(--danger-light);
+}
+
+.clear-count {
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: var(--radius-full);
+    background: var(--cta);
+    color: #FFFFFF;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+.pagina-publica .quick-action-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .topbar-brand {
+        font-size: 0.82rem;
+    }
+
+    .topbar-acesso span {
+        display: none;
+    }
+
+    .topbar-acesso {
+        padding: 6px 12px;
+    }
+
+    .aviso-topo-inner {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+    }
+
+    .header-public {
+        padding: 14px 16px;
+        margin-bottom: 12px;
+    }
+
+    .header-public .logo h1 {
+        font-size: 1.45rem;
+    }
+
+    .header-public .logo-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .header-public .subtitle {
+        font-size: 0.9rem;
+    }
+
+    .clear-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}

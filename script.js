@@ -30,8 +30,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkboxes = document.querySelectorAll('.operadora-checkbox input');
     const clearBtn = document.getElementById('clearBtn');
     const searchBtn = document.getElementById('searchBtn');
-    const toggleAdvanced = document.getElementById('toggleAdvanced');
-    const advancedContent = document.getElementById('advancedContent');
+    const limparTexto = document.getElementById('limparTexto');
+    const clearCount = document.getElementById('clearCount');
     const tipoFilter = document.getElementById('tipoFilter');
     const estadoFilter = document.getElementById('estadoFilter');
     const allOperatorsBtn = document.getElementById('allOperators');
@@ -109,7 +109,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- LÓGICA DE BUSCA E RENDERIZAÇÃO ---
+    // "×" no campo só com texto; "Limpar filtros" só com algum filtro ativo, com a quantidade.
+    function atualizarLimpar() {
+        const texto = !!searchInput.value.trim();
+        if (limparTexto) limparTexto.classList.toggle('hidden', !texto);
+        if (!clearBtn) return;
+        const ativos = [texto, tipoFilter && tipoFilter.value, estadoFilter && estadoFilter.value,
+            Array.from(checkboxes).some(cb => !cb.checked)].filter(Boolean).length;
+        clearBtn.classList.toggle('hidden', !ativos);
+        if (clearCount) clearCount.textContent = ativos ? String(ativos) : '';
+        clearBtn.setAttribute('aria-label', 'Limpar filtros (' + ativos + (ativos === 1 ? ' ativo)' : ' ativos)'));
+    }
+
     function realizarBusca() {
+        atualizarLimpar();
         const termo = normalizar(searchInput.value.trim());
         const filtros = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
         const tipoSelecionado = tipoFilter ? tipoFilter.value : '';
@@ -421,7 +434,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const buscarDebounced = debounce(realizarBusca, 250);
 
     if (searchInput) {
-        searchInput.addEventListener('input', buscarDebounced);
+        searchInput.addEventListener('input', () => { atualizarLimpar(); buscarDebounced(); });
+    }
+
+    if (limparTexto) {
+        limparTexto.addEventListener('click', () => {
+            searchInput.value = '';
+            realizarBusca();
+            searchInput.focus();
+        });
     }
 
     if (searchBtn) {
@@ -467,15 +488,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (tipoFilter) tipoFilter.addEventListener('change', realizarBusca);
     if (estadoFilter) estadoFilter.addEventListener('change', realizarBusca);
-
-    // Filtros avançados (gaveta)
-    if (toggleAdvanced && advancedContent) {
-        toggleAdvanced.addEventListener('click', () => {
-            const aberto = advancedContent.classList.toggle('hidden') === false;
-            toggleAdvanced.classList.toggle('active', aberto);
-            toggleAdvanced.setAttribute('aria-expanded', String(aberto));
-        });
-    }
 
     // --- EXPORTAÇÃO PARA EXCEL (SheetJS carregado só no primeiro uso) ---
     let xlsxCarregando = null;
