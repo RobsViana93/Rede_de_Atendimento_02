@@ -155,32 +155,76 @@
         return meta;
     }
     // Repositório da página pública: lê a publicação (meta + partes); sem publicação válida, lê a coleção completa.
-    function criarRepositorioPublicado(colecaoPublicacao, colecaoCompleta) {
+    // opcoes.cache ({ ler, gravar }) guarda a última publicação válida no aparelho: se a versão não mudou, só o
+    // "meta" é lido do banco; se o banco falhar, a página mostra a cópia guardada (lista.doCache = true).
+    // opcoes.tempoLimite (ms) desiste da leitura da publicação que não responde.
+    function criarRepositorioPublicado(colecaoPublicacao, colecaoCompleta, opcoes = {}) {
+        const { cache = null, tempoLimite = 0 } = opcoes;
         const completo = criarRepositorio(colecaoCompleta);
         let dados = null, pendente = null;
-        const ler = async () => {
+        const montar = (texto, meta) => {
+            const lista = lerPublicacao([texto]);
+            lista.publicadoEm = meta.atualizadoEm || meta.publicadoEm;
+            lista.operadorasAtualizadas = meta.operadoras || {};
+            return lista;
+        };
+        const ler = async guardada => {
             for (let tentativa = 0; tentativa < 2; tentativa++) {
                 const meta = await colecaoPublicacao.doc('meta').get();
                 if (!meta.exists) break;
                 const { versao, partes } = meta.data();
+                if (guardada && guardada.versao === versao) return montar(guardada.texto, meta.data());
                 const docs = await Promise.all(Array.from({ length: partes }, (_, i) => colecaoPublicacao.doc('parte-' + i).get()));
                 if (docs.every(doc => doc.exists && doc.data().versao === versao)) {
-                    const lista = lerPublicacao(docs.map(doc => doc.data().dados));
-                    lista.publicadoEm = meta.data().atualizadoEm;
-                    lista.operadorasAtualizadas = meta.data().operadoras || {};
+                    const texto = docs.map(doc => doc.data().dados).join('');
+                    const lista = montar(texto, meta.data());
+                    if (cache) Promise.resolve().then(() => cache.gravar({ versao, texto,
+                        publicadoEm: meta.data().atualizadoEm, operadoras: meta.data().operadoras || {} })).catch(() => {});
                     return lista;
                 }
             }
             return completo.carregar(true);
         };
+        const buscar = async () => {
+            const guardada = cache ? await Promise.resolve().then(() => cache.ler()).catch(() => null) : null;
+            try {
+                return await comTempo(ler(guardada), tempoLimite).catch(erro => {
+                    if (erro && erro.code === 'tempo') throw erro;
+                    return completo.carregar(true).catch(() => { throw erro; });
+                });
+            } catch (erro) {
+                if (!guardada) throw erro;
+                const lista = montar(guardada.texto, guardada);
+                lista.doCache = true;
+                lista.falha = erro;
+                return lista;
+            }
+        };
         return {
             async carregar(forcar = false) {
                 if (pendente) return pendente;
                 if (dados && !forcar) return dados;
-                pendente = ler().catch(() => completo.carregar(true));
+                pendente = buscar();
                 try { dados = await pendente; return dados; } finally { pendente = null; }
             }
         };
+    }
+    function comTempo(promessa, ms) {
+        if (!ms) return promessa;
+        let timer;
+        const limite = new Promise((_, falhar) => {
+            timer = setTimeout(() => falhar(Object.assign(new Error('Tempo esgotado'), { code: 'tempo' })), ms);
+        });
+        return Promise.race([promessa, limite]).finally(() => clearTimeout(timer));
+    }
+    // Tipo de falha ao carregar a base, para a mensagem da página pública.
+    function tipoFalhaCarga(erro, online = true) {
+        if (!online) return 'offline';
+        const codigo = String((erro && erro.code) || '').replace(/^firestore\//, '');
+        if (codigo === 'permission-denied' || codigo === 'unauthenticated') return 'acesso';
+        if (codigo === 'tempo' || codigo === 'deadline-exceeded') return 'tempo';
+        if (codigo === 'resource-exhausted') return 'limite';
+        return 'indisponivel';
     }
     // Repositório do admin: lê a cópia compacta (meta + partes) em vez de um documento por registro.
     // Antes de gravar no banco, o admin marca "publicacao/pendente"; publicar() apaga a marca no mesmo lote.
@@ -326,7 +370,7 @@
     // --- MÉTRICAS DE USO (anônimas, sem cookies) ---
     // metricas/AAAA-MM-DD: contadores do dia, só com estas chaves (as regras do Firestore usam a mesma lista).
     // metricas_termos/AAAA-MM__termo: termo buscado no mês (total e sem resultado).
-    const EVENTOS_METRICAS = ['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes'];
+    const EVENTOS_METRICAS = ['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes', 'falhasCarga'];
     const CHAVES_METRICAS = [...EVENTOS_METRICAS, ...OPERADORAS.map(op => 'op_' + op), ...UFS.map(uf => 'uf_' + uf)];
     // MAX_CHAVES: as regras conferem cada chave alterada e têm limite de 1000 expressões por pedido.
     const LIMITE_POR_GRAVACAO = 50, LIMITE_TERMO = 5, MAX_TERMOS = 10, MAX_CHAVES = 12;
@@ -481,5 +525,5 @@
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
         planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin,
-        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, MODALIDADE_SADT, origemRegistro };
+        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, tipoFalhaCarga, MODALIDADE_SADT, origemRegistro };
 });
