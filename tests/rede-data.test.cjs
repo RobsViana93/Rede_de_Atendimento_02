@@ -337,3 +337,35 @@ test('métricas: no máximo 12 chaves por gravação; o resto fica para a próxi
     assert.equal(Object.keys(m.resto).length, 27 - 12);
     assert.equal(Object.keys(R.montarMetricas(m.resto, new Map()).contadores).length, 12);
 });
+
+test('atualizar a rede com planilha só da ANS preserva clínicas e laboratórios de outras fontes', () => {
+    const R = require('../rede-data.js');
+    const reg = (id, nome, tipo, modalidades) => ({ id, nome, estado: 'CE', cidade: 'Fortaleza', tipo, operadoras: ['bradesco'], modalidades, planos: 'Efetivo' });
+    const existentes = [
+        reg('h1', 'Hospital A', 'hospital', 'Assistência Hospitalar, Urgência e Emergência'),
+        reg('h2', 'Hospital Fechado', 'hospital', 'Assistência Hospitalar'),
+        reg('c1', 'Clínica do Buscador', 'clinica', 'Cardiologia, Dermatologia'),
+        reg('l1', 'Laboratório do Buscador', 'laboratorio', 'Análises Clínicas')
+    ];
+    const planilhaAns = [{ nome: 'Hospital A', estado: 'CE', cidade: 'Fortaleza', tipo: 'hospital', operadoras: ['bradesco'],
+        modalidades: 'Assistência Hospitalar, Urgência e Emergência', planos: 'Efetivo' }];
+    const p = R.calcularAtualizacao(existentes, planilhaAns, 'bradesco');
+    assert.deepEqual(p.removidos.map(e => e.id), ['h2']);
+    assert.equal(p.preservados, 2);
+    assert.equal(p.totalAtual, 2);
+    // Planilha que mistura origens (ex.: hapvida_completa) continua substituindo a rede inteira.
+    const mista = [...planilhaAns, { ...planilhaAns[0], nome: 'Clínica Nova', tipo: 'clinica', modalidades: 'Pediatria' }];
+    const q = R.calcularAtualizacao(existentes, mista, 'bradesco');
+    assert.equal(q.preservados, 0);
+    assert.deepEqual(q.removidos.map(e => e.id).sort(), ['c1', 'h2', 'l1']);
+    // Planilha só de clínicas (buscador) preserva os hospitais da ANS.
+    const clinicas = [{ nome: 'Clínica do Buscador', estado: 'CE', cidade: 'Fortaleza', tipo: 'clinica', operadoras: ['bradesco'],
+        modalidades: 'Cardiologia', planos: 'Efetivo' }];
+    const r = R.calcularAtualizacao(existentes, clinicas, 'bradesco');
+    assert.equal(r.preservados, 2);
+    assert.deepEqual(r.removidos.map(e => e.id), ['l1']);
+    // Clínica com o mesmo nome de um hospital da ANS já cadastrado não é duplicada.
+    const s = R.calcularAtualizacao(existentes, [...clinicas, { ...clinicas[0], nome: 'Hospital A' }], 'bradesco');
+    assert.equal(s.novos.length, 0);
+    assert.equal(s.jaNaOutraOrigem, 1);
+});

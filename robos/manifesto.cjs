@@ -9,7 +9,7 @@ const path = require('path');
 // Como cada coleta entra no portal. "atualizar" = Atualizar a rede da operadora; "base" = insumo de outro robô.
 const MODOS = {
     'hapvida_ans': { modo: 'base', aviso: 'Já incluída em hapvida_completa; não importe separadamente.' },
-    'bradesco_ans': { modo: 'atualizar', aviso: 'Atualizar a rede da Bradesco também remove as clínicas e laboratórios importados pelo buscador (.xlsb) nas UFs da planilha.' }
+    'bradesco_ans': { modo: 'atualizar', aviso: 'Atualiza só os hospitais da ANS; as clínicas e laboratórios do buscador ficam preservados.' }
 };
 const ARQUIVO = /^(.+)_(\d{4}-\d{2}-\d{2})\.json$/;
 

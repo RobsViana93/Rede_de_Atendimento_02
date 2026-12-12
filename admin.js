@@ -1301,6 +1301,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                             'Removidos: ' + plano.removidos.length + '\n' + exemplos(plano.removidos, nome) + '\n' +
                             'Sem mudança: ' + plano.iguais +
                             (plano.foraDoEscopo ? '\nCom mais de uma operadora (não alterados): ' + plano.foraDoEscopo : '') +
+                            (plano.preservados ? '\nDe outra origem, não alterados (ex.: hospitais da ANS × clínicas do buscador): ' + plano.preservados : '') +
+                            (plano.jaNaOutraOrigem ? '\nJá cadastrados pela outra origem (não duplicados): ' + plano.jaNaOutraOrigem : '') +
                             (queda ? '\n\nATENÇÃO: mais de 20% dos registros atuais serão removidos. Confira se a planilha está completa.' : '') +
                             '\n\nConfirmar?';
                         if (!plano.novos.length && !plano.alterados.length && !plano.removidos.length) {

@@ -227,8 +227,8 @@ colunas de plano marcadas em Planos. Ficam de fora profissionais individuais (c�
 dígitos), consultórios com nome de pessoa (prenome comum entre os profissionais, sem palavra como
 Clínica, Centro, Instituto ou Ltda) e hospitais (vêm da ANS); todos vão listados no relatório. Cidades
 seguem a grafia do IBGE e, no DF, as regiões administrativas viram Brasília. A rede de setembro/2026
-gerou 13.690 registros (268 laboratórios). Importe pelo upload comum, não por "Atualizar a rede", que
-substituiria os hospitais da Bradesco; cerca de 400 nomes já existem no portal e aparecem como duplicatas.
+gerou 13.690 registros (268 laboratórios). Pode ser importada com "Atualizar a rede": os hospitais da ANS
+ficam preservados (ver abaixo), e os nomes que já existem como hospital da ANS não são duplicados.
 
 A SulAmérica foi cadastrada manualmente (nomes do site da operadora, que só coincidem com os
 da ANS em ~20% dos casos), então `robos/sulamerica.cjs` não gera a rede pela ANS: aplica sobre
@@ -278,6 +278,15 @@ dos registros atuais forem removidos. Em registros já existentes, nome e cidade
 cadastrados (com acentos) e o tipo clínica/laboratório são mantidos; a ordem dos
 itens em Modalidades e Planos não conta como alteração. Cópias duplicadas da mesma
 operadora são removidas.
+
+**Origem dos registros.** Um registro é "da ANS" quando as Modalidades são só as que o robô da ANS
+gera (Assistência Hospitalar, Serviços Hospitalares, Serviços de Alta Complexidade, Urgência e
+Emergência; `deFonteAns` em `rede-data.js`). Planilha toda da ANS (ex.: `bradesco_ans`) só atualiza,
+inclui e remove registros da ANS; planilha toda de outra fonte (ex.: clínicas do buscador da Bradesco)
+só mexe nos de outra fonte. Os da outra origem aparecem no resumo como preservados, e um nome que já
+existe na outra origem não é duplicado. Planilha mista (ex.: `hapvida_completa`) substitui a rede
+inteira da operadora nas UFs. Medição de 12/12/2026: na Bradesco, os 1.909 registros da ANS são
+exatamente os marcados; nenhum dos 13.690 do buscador é.
 
 ## Segurança
 
