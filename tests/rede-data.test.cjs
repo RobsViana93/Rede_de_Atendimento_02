@@ -298,3 +298,17 @@ test('comparação: nomes diferentes da mesma operadora no mesmo núcleo são un
         ['HOSPITAL OTOCLINICA/amil', 'HOSPITAL OTOCLINICA/bradesco', 'OTOCLINICA SC LTDA/sulamerica'],
         ['HOSPITAL SAO RAIMUNDO/bradesco', 'HOSPITAL SÃO RAIMUNDO (ICC)/amil']]);
 });
+
+test('login do admin: "e-mail ou senha incorretos" só para credencial; demais erros dizem o motivo', () => {
+    const R = require('../rede-data.js');
+    assert.match(R.mensagemErroLogin({ code: 'auth/wrong-password' }), /^E-mail ou senha incorretos/);
+    assert.match(R.mensagemErroLogin({ code: 'auth/internal-error', message: '{"error":{"message":"INVALID_LOGIN_CREDENTIALS"}}' }), /^E-mail ou senha incorretos/);
+    const bloqueio = R.mensagemErroLogin({ code: 'auth/internal-error',
+        message: '{"error":{"code":403,"message":"Permission denied on the service.","status":"PERMISSION_DENIED"}}' }, 'teste.web.app');
+    assert.match(bloqueio, /^Login bloqueado para este endereço \(teste\.web\.app\)/);
+    assert.match(bloqueio, /código: auth\/internal-error/);
+    assert.match(R.mensagemErroLogin({ code: 'auth/unauthorized-domain' }), /^Login bloqueado/);
+    assert.match(R.mensagemErroLogin({ code: 'auth/operation-not-allowed' }), /desativado/);
+    assert.match(R.mensagemErroLogin({ code: 'auth/algo-novo' }), /^Não foi possível entrar.*código: auth\/algo-novo/);
+    assert.match(R.mensagemErroLogin(null), /código: desconhecido/);
+});
