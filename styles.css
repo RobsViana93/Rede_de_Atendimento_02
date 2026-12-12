@@ -1750,3 +1750,275 @@ body {
         justify-content: center;
     }
 }
+
+/* =====================================================
+   Página pública — operadoras com logo, plano e filtros aplicados (Etapa 2)
+   ===================================================== */
+.filter-titulo {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.filter-titulo small {
+    font-weight: 400;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-left: 6px;
+}
+
+.link-acao {
+    background: none;
+    border: none;
+    color: var(--cta);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+}
+
+.link-acao:hover,
+.link-acao:focus-visible {
+    background: var(--cta-light);
+}
+
+.op-cartoes {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.op-cartao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 26px 8px 10px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    user-select: none;
+    transition: var(--transition);
+}
+
+.op-cartao:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-sm);
+}
+
+.op-cartao input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.op-cartao:has(input:focus-visible) {
+    outline: 3px solid var(--cta);
+    outline-offset: 2px;
+}
+
+.op-cartao-logo {
+    height: 36px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.op-cartao-logo img {
+    max-height: 36px;
+    max-width: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    transition: var(--transition);
+}
+
+.op-cartao-nome {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: center;
+    line-height: 1.2;
+}
+
+.op-cartao-check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-full);
+    border: 1.5px solid var(--border-hover);
+    background: var(--surface);
+    color: transparent;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+}
+
+.op-cartao:has(input:checked) {
+    border-color: var(--cta);
+    background: var(--cta-light);
+}
+
+.op-cartao:has(input:checked) .op-cartao-check {
+    background: var(--cta);
+    border-color: var(--cta);
+    color: #FFFFFF;
+}
+
+.op-cartao:has(input:checked) .op-cartao-nome {
+    color: var(--text-primary);
+}
+
+.op-cartao:not(:has(input:checked)) .op-cartao-logo img {
+    filter: grayscale(1);
+    opacity: 0.45;
+}
+
+.plano-filtro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6px 16px;
+    margin-top: 16px;
+}
+
+.plano-filtro .adv-group {
+    flex: 0 1 320px;
+}
+
+.plano-filtro .adv-group label {
+    font-size: 0.9rem;
+}
+
+.plano-filtro select {
+    min-height: 44px;
+}
+
+.plano-filtro select:disabled {
+    background: var(--canvas);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+.opcional {
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.plano-ajuda {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    flex: 1 1 220px;
+}
+
+.aviso-cobertura {
+    margin: 14px 0 0;
+    font-size: 0.85rem;
+    color: #78350F;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.aviso-cobertura i {
+    color: #B45309;
+    margin-top: 3px;
+}
+
+.filtros-aplicados {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.filtros-aplicados-titulo {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.filtro-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-hover);
+    border-radius: var(--radius-full);
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.filtro-chip i {
+    color: var(--text-secondary);
+}
+
+.filtro-chip:hover,
+.filtro-chip:focus-visible {
+    border-color: var(--danger-border);
+    background: var(--danger-light);
+    color: var(--danger-hover);
+}
+
+.filtro-chip:hover i,
+.filtro-chip:focus-visible i {
+    color: var(--danger-hover);
+}
+
+@media (max-width: 900px) {
+    .op-cartoes {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .pagina-publica .filter-group {
+        padding: 16px;
+    }
+
+    .filter-titulo small {
+        display: block;
+        margin: 2px 0 0;
+    }
+
+    .op-cartoes {
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 4px 2px 8px;
+        margin: 0 -2px;
+    }
+
+    .op-cartao {
+        flex: 0 0 112px;
+        scroll-snap-align: start;
+    }
+
+    .plano-filtro .adv-group {
+        flex-basis: 100%;
+    }
+}
+
+.op-cartao .op-cartao-check i {
+    color: inherit;
+}
