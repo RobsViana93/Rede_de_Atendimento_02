@@ -31,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const planoFilter = document.getElementById('planoFilter');
     const planoAjuda = document.getElementById('planoAjuda');
     const filtrosAplicados = document.getElementById('filtrosAplicados');
+    const anuncioResultados = document.getElementById('anuncioResultados');
     const clearBtn = document.getElementById('clearBtn');
     const searchBtn = document.getElementById('searchBtn');
     const limparTexto = document.getElementById('limparTexto');
@@ -55,6 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
         'laboratorio': 'Laboratório',
         'clinica': 'Clínica'
     };
+
+    const LOGOS = { 'amil': 'amil', 'amil-selecionada': 'amil', 'bradesco': 'bradesco', 'sulamerica': 'sulamerica',
+        'hapvida': 'hapvida', 'liv-saude': 'liv-saude' };
+    const TIPOS_VISUAIS = { hospital: 'fa-hospital', clinica: 'fa-stethoscope', laboratorio: 'fa-flask', outro: 'fa-house-medical' };
 
     const getOperadoraNome = (op) => NOMES_OPERADORAS[op] || op;
     const getTipoNome = (tipo) => NOMES_TIPOS[tipo] || (tipo || '').toString();
@@ -117,7 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function atualizarPlanos() {
         if (!planoFilter) return;
         const marcadas = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
-        const anterior = planoFilter.value;
+        const anterior = planoPendente || planoFilter.value;
+        if (dadosHospitais.length) planoPendente = ''; // o plano do link só é conferido com a base carregada
         if (catalogoDe !== dadosHospitais) { catalogoBusca = RedeData.catalogoPlanos(dadosHospitais); catalogoDe = dadosHospitais; }
         const planos = marcadas.length === 1 ? (catalogoBusca[marcadas[0]] || []) : [];
         planoFilter.innerHTML = '<option value="">Todos os planos</option>' +
@@ -129,6 +135,97 @@ document.addEventListener('DOMContentLoaded', () => {
             : planos.length ? 'Mostra só os locais que atendem o plano escolhido.'
             : 'Esta operadora não informa os planos na base.';
     }
+
+    function colunaPlano() {
+        const marcadas = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
+        return planoFilter && planoFilter.value && marcadas.length === 1 ? { operadora: marcadas[0], plano: planoFilter.value } : null;
+    }
+
+    // --- LINK DA BUSCA: os filtros ficam no endereço (?q=&tipo=&uf=&op=&plano=) para copiar e compartilhar ---
+    const temURL = typeof URLSearchParams !== 'undefined' && typeof location !== 'undefined' && typeof history !== 'undefined';
+    let planoPendente = '';
+    function filtrosParaURL() {
+        const p = new URLSearchParams();
+        const texto = searchInput.value.trim();
+        if (texto) p.set('q', texto);
+        if (tipoFilter && tipoFilter.value) p.set('tipo', tipoFilter.value);
+        if (estadoFilter && estadoFilter.value) p.set('uf', estadoFilter.value);
+        const marcadas = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
+        if (marcadas.length < checkboxes.length) p.set('op', marcadas.join(',') || 'nenhuma');
+        if (planoFilter && planoFilter.value) p.set('plano', planoFilter.value);
+        return p.toString();
+    }
+    function atualizarURL() {
+        if (!temURL) return;
+        const busca = filtrosParaURL();
+        const url = location.pathname + (busca ? '?' + busca : '') + location.hash;
+        if (url !== location.pathname + location.search + location.hash) history.replaceState(null, '', url);
+    }
+    function aplicarURL() {
+        if (!temURL || !location.search) return;
+        const p = new URLSearchParams(location.search);
+        if (p.has('q')) searchInput.value = p.get('q').slice(0, 100);
+        const opcao = (select, valor) => select && valor && Array.from(select.options).some(o => o.value === valor);
+        if (opcao(tipoFilter, p.get('tipo'))) tipoFilter.value = p.get('tipo');
+        if (opcao(estadoFilter, p.get('uf'))) estadoFilter.value = p.get('uf');
+        if (p.has('op')) {
+            const ops = p.get('op').split(',');
+            checkboxes.forEach(cb => { cb.checked = ops.includes(cb.id); });
+        }
+        planoPendente = (p.get('plano') || '').slice(0, 100);
+    }
+
+    // --- COPIAR (informações de um estabelecimento ou o link da busca) ---
+    async function copiarTexto(texto) {
+        try {
+            await navigator.clipboard.writeText(texto);
+            return true;
+        } catch (e) {
+            const campo = document.createElement('textarea');
+            campo.value = texto;
+            campo.setAttribute('readonly', '');
+            campo.style.position = 'fixed';
+            campo.style.opacity = '0';
+            document.body.appendChild(campo);
+            campo.select();
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (erro) { ok = false; }
+            campo.remove();
+            return ok;
+        }
+    }
+    function textoEstabelecimento(h) {
+        const coluna = colunaPlano();
+        const cobre = coluna && RedeData.cobertura(h, coluna);
+        return [
+            h.nome,
+            [getTipoNome(h.tipo), [h.cidade, h.estado].filter(Boolean).join('/')].filter(Boolean).join(' · '),
+            'Atende: ' + (h.operadoras || []).map(getOperadoraNome).join(', '),
+            cobre ? 'Plano ' + coluna.plano + (cobre.obs ? ' (' + cobre.obs + ')' : '') : '',
+            h.modalidades ? 'Modalidades: ' + h.modalidades : '',
+            h.planos ? 'Planos: ' + h.planos : '',
+            'Mapa: ' + urlMapa(h),
+            'Informação fornecida pelas operadoras; confirme com a operadora antes do agendamento.'
+        ].filter(Boolean).join('\n');
+    }
+    function avisarCopia(botao, ok, textoOriginal) {
+        const rotulo = botao.querySelector('span') || botao;
+        rotulo.textContent = ok ? 'Copiado!' : 'Não foi possível copiar';
+        if (anuncioResultados) anuncioResultados.textContent = ok ? 'Copiado para a área de transferência.' : 'Não foi possível copiar.';
+        setTimeout(() => { rotulo.textContent = textoOriginal; }, 2000);
+    }
+    resultsContainer.addEventListener('click', async evento => {
+        const botao = evento.target.closest && evento.target.closest('[data-copiar]');
+        if (!botao) return;
+        const h = resultadosFiltrados.find(r => String(r.id) === botao.getAttribute('data-copiar'));
+        if (h) avisarCopia(botao, await copiarTexto(textoEstabelecimento(h)), 'Copiar');
+    });
+    resultSummary.addEventListener('click', async evento => {
+        const botao = evento.target.closest && evento.target.closest('#copiarLinkBusca');
+        if (!botao) return;
+        atualizarURL();
+        avisarCopia(botao, await copiarTexto(location.href), 'Copiar link da busca');
+    });
 
     // --- ETIQUETAS DOS FILTROS APLICADOS (cada uma remove o seu filtro) ---
     function filtrosAtivos() {
@@ -187,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const filtros = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
         const tipoSelecionado = tipoFilter ? tipoFilter.value : '';
         const estadoSelecionado = estadoFilter ? estadoFilter.value.toUpperCase() : '';
-        const coluna = planoFilter && planoFilter.value && filtros.length === 1 ? { operadora: filtros[0], plano: planoFilter.value } : null;
+        const coluna = colunaPlano();
 
         if (filtros.length === 0) {
             resultadosFiltrados = [];
@@ -235,6 +332,10 @@ document.addEventListener('DOMContentLoaded', () => {
         limiteExibicao = LOTE;
         mostrarResultados();
         registrarBusca();
+        atualizarURL();
+        if (anuncioResultados) anuncioResultados.textContent = resultadosFiltrados.length
+            ? resultadosFiltrados.length + (resultadosFiltrados.length === 1 ? ' resultado encontrado.' : ' resultados encontrados.')
+            : 'Nenhum resultado encontrado.';
     }
 
     function mostrarResultados() {
@@ -257,43 +358,58 @@ document.addEventListener('DOMContentLoaded', () => {
         let resumo = `<i class="fas fa-circle-check"></i> <strong>${total}</strong> resultado${total === 1 ? '' : 's'} encontrado${total === 1 ? '' : 's'}`;
         if (termo) resumo += ` para "<strong>${escaparHTML(termo)}</strong>"`;
         resultSummary.innerHTML = '<span>' + resumo + '</span>' +
-            '<button type="button" id="exportarBusca" class="quick-action-btn"><i class="fas fa-file-excel"></i> Baixar Excel</button>';
+            '<span class="resumo-acoes"><button type="button" id="copiarLinkBusca" class="quick-action-btn"><i class="fas fa-link" aria-hidden="true"></i> <span>Copiar link da busca</span></button>' +
+            '<button type="button" id="exportarBusca" class="quick-action-btn"><i class="fas fa-file-excel"></i> Baixar Excel</button></span>';
         resultSummary.classList.remove('hidden');
 
-        const resultadosHTML = visiveis.map(h => {
-            const operadorasBadges = (h.operadoras || []).map(op =>
-                `<span class="operadora-badge ${escaparHTML(op)}">${escaparHTML(getOperadoraNome(op))}</span>`
-            ).join('');
-
-            const modalidadesHTML = h.modalidades ?
-                `<div class="result-modalidades"><i class="fas fa-stethoscope"></i> <strong>Modalidades:</strong> ${escaparHTML(h.modalidades)}</div>` : '';
-
-            const planosHTML = h.planos ?
-                `<div class="result-planos"><i class="fas fa-id-card"></i> <strong>Planos:</strong> ${escaparHTML(h.planos)}</div>` : '';
-
+        const coluna = colunaPlano();
+        const resultadosHTML = visiveis.map((h, i) => {
+            const tipo = TIPOS_VISUAIS[normalizar(h.tipo)] ? normalizar(h.tipo) : 'outro';
+            const local = (escaparHTML(h.cidade) || 'Cidade não informada') + (h.estado ? '/' + escaparHTML(h.estado) : '');
+            const cobre = coluna && RedeData.cobertura(h, coluna);
+            const planoHTML = cobre ? `<p class="cartao-res-plano"><i class="fas fa-circle-check" aria-hidden="true"></i>
+                Atende o plano <strong>${escaparHTML(coluna.plano)}</strong>${cobre.obs ? ` <span>(${escaparHTML(cobre.obs)})</span>` : ''}</p>` : '';
+            const operadoras = (h.operadoras || []).map(op => `<li class="op-mini">${LOGOS[op]
+                ? `<img src="img/operadoras/${LOGOS[op]}.svg" alt="" width="40" height="14">` : ''}<span>${escaparHTML(getOperadoraNome(op))}</span></li>`).join('');
+            const detalhes = h.modalidades || h.planos ? `
+                    <details class="cartao-res-detalhes">
+                        <summary><i class="fas fa-chevron-right" aria-hidden="true"></i> Modalidades e planos</summary>
+                        ${h.modalidades ? `<p><strong>Modalidades:</strong> ${escaparHTML(h.modalidades)}</p>` : ''}
+                        ${h.planos ? `<p><strong>Planos:</strong> ${escaparHTML(h.planos)}</p>` : ''}
+                    </details>` : '';
             return `
-                <div class="result-card">
-                    <div class="result-header">
-                        <h3 class="result-title">${escaparHTML(h.nome)}</h3>
-                        <span class="result-type">${escaparHTML(getTipoNome(h.tipo))}</span>
+                <article class="cartao-res" aria-labelledby="res-${i}">
+                    <div class="cartao-res-topo">
+                        <span class="tipo-icone tipo-${tipo}" aria-hidden="true"><i class="fas ${TIPOS_VISUAIS[tipo]}"></i></span>
+                        <div class="cartao-res-cab">
+                            <h3 class="cartao-res-nome" id="res-${i}">${escaparHTML(h.nome)}</h3>
+                            ${h.razaoSocial ? `<p class="cartao-res-razao">${escaparHTML(h.razaoSocial)}</p>` : ''}
+                            <p class="cartao-res-meta">
+                                <span class="tag-tipo tipo-${tipo}">${escaparHTML(getTipoNome(h.tipo)) || 'Estabelecimento'}</span>
+                                <span><i class="fas fa-location-dot" aria-hidden="true"></i> ${local}</span>
+                            </p>
+                        </div>
                     </div>
-                    ${h.razaoSocial ? `<p class="result-razao">${escaparHTML(h.razaoSocial)}</p>` : ''}
-                    <p class="result-location">
-                        <i class="fas fa-map-marker-alt"></i>
-                        ${escaparHTML(h.cidade) || 'Cidade não informada'}${h.estado ? ', ' + escaparHTML(h.estado) : ''}
-                    </p>
-                    <div class="result-operadoras">${operadorasBadges}</div>
-                    ${modalidadesHTML}
-                    ${planosHTML}
-                    <div class="result-acoes">
+                    <div class="cartao-res-corpo">
+                        ${planoHTML}
+                        <div>
+                            <p class="cartao-res-rotulo">Atende</p>
+                            <ul class="op-minis">${operadoras}</ul>
+                        </div>
+                        ${detalhes}
+                    </div>
+                    <div class="cartao-res-acoes">
                         <a class="mapa-link" href="${escaparHTML(urlMapa(h))}" target="_blank" rel="noopener noreferrer">
-                            <i class="fas fa-map-location-dot"></i> Ver no mapa
+                            <i class="fas fa-map-location-dot" aria-hidden="true"></i> Ver no mapa
                         </a>
+                        <button type="button" class="copiar-btn" data-copiar="${escaparHTML(h.id)}">
+                            <i class="fas fa-copy" aria-hidden="true"></i> <span>Copiar</span>
+                        </button>
                         <button type="button" class="reportar-btn" data-reportar="${escaparHTML(h.id)}">
-                            <i class="fas fa-flag"></i> Reportar erro
+                            <i class="fas fa-flag" aria-hidden="true"></i> Reportar erro
                         </button>
                     </div>
-                </div>
+                </article>
             `;
         }).join('');
 
@@ -806,6 +922,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- INICIALIZAÇÃO ---
+    aplicarURL();
     atualizarCheckboxVisuals();
     inicializar();
     carregarDados();
