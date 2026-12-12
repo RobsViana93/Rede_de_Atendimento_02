@@ -50,7 +50,11 @@ logo; o nome escrito embaixo é o que diferencia. As cores antigas por operadora
 | Componente | Classe | Notas |
 |---|---|---|
 | Faixa de aviso | `.aviso-topo` | Abaixo da barra superior, sempre visível. |
+| Marca | `.topbar-brand`, `.marca-icone`, `.marca-texto` | Escudo branco num quadrado azul + nome; no celular some "Planos de Saúde". |
 | Acesso Restrito | `.topbar-link.topbar-acesso` | Canto superior direito; no celular só o cadeado (tem `aria-label`). |
+| Faixa azul (topo) | `.hero-faixa` | Gradiente `--cta` → `--cta-hover`, título branco, indicadores em pílulas translúcidas. O total de estabelecimentos vem da base (`agruparEstabelecimentos`). |
+| Painel sobreposto | `.hero-faixa + .container` | O painel de busca sobe 88px (56px no celular) sobre a faixa. |
+| Abas em pílula | `.modo-abas`, `.modo-aba` | Seletor segmentado; no celular, nomes curtos (`.so-largo` / `.so-estreito`) e `aria-label` com o nome completo. |
 | Busca | `.search-label`, `#searchInput`, `.limpar-texto` | Rótulo visível; o "×" só aparece com texto. |
 | Limpar filtros | `.clear-btn` + `.clear-count` | Só aparece com filtro ativo; mostra a quantidade. |
 | Cartão de operadora | `.op-cartao` | É um checkbox (teclado e leitor de tela). Desmarcado = logo cinza; marcado = borda azul + ✓. No celular vira faixa com rolagem lateral. |

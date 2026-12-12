@@ -505,6 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         mostrarOperadorasAtualizadas(dadosHospitais.operadorasAtualizadas || {});
         atualizarPlanos();
+        atualizarHero();
         if (comparador && !comparador.classList.contains('hidden')) prepararComparador();
 
         if (dadosHospitais.length > 0) {
@@ -555,6 +556,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     refreshDataBtn.addEventListener('click', () => carregarDados(true));
+
+    // --- FAIXA DO TOPO: quantos estabelecimentos há na base (a mesma regra de agrupamento do comparador) ---
+    const heroTotal = document.getElementById('heroTotal');
+    let heroDe = null;
+    function atualizarHero() {
+        if (!heroTotal || heroDe === dadosHospitais) return;
+        heroDe = dadosHospitais;
+        const total = dadosHospitais.length ? RedeData.agruparEstabelecimentos(dadosHospitais).length : 0;
+        heroTotal.classList.toggle('hidden', !total);
+        heroTotal.querySelector('span').innerHTML = total.toLocaleString('pt-BR') +
+            ' <span class="so-largo">estabelecimentos</span><span class="so-estreito">locais</span>';
+    }
 
     // --- DATA DA ÚLTIMA ATUALIZAÇÃO DE CADA REDE ---
     const operadorasAtualizadas = document.getElementById('operadorasAtualizadas');
