@@ -945,6 +945,16 @@ body {
     margin-bottom: 16px;
 }
 
+.initial-message button {
+    margin-top: 16px;
+}
+
+.initial-message button i {
+    font-size: inherit;
+    color: inherit;
+    margin: 0;
+}
+
 .no-results h3,
 .initial-message h3 {
     color: var(--text-primary);

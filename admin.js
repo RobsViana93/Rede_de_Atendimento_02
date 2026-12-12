@@ -537,7 +537,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                     const ultimos7 = dias.filter(d => d.dia >= dia(6));
                     const cartoes = [['Visitas', 'visitas'], ['Buscas', 'buscas'], ['Buscas sem resultado', 'buscasSemResultado'],
                         ['Comparações', 'comparacoes'], ['Excel (busca)', 'excelBusca'], ['Excel (comparação)', 'excelComparacao'],
-                        ['Ver no mapa', 'mapa'], ['Reportes de erro', 'reportes']];
+                        ['Ver no mapa', 'mapa'], ['Reportes de erro', 'reportes'], ['Falhas ao carregar a base', 'falhasCarga']];
                     resumo.innerHTML = cartoes.map(([nome, k]) => `<div class="uso-cartao"><span>${escaparHTML(nome)}</span>` +
                         `<strong>${somar(ultimos7, k)}</strong><small>7 dias · ${somar(dias, k)} em 30</small></div>`).join('');
                     document.getElementById('usoDias').innerHTML = tabelaSimples(['Dia', 'Visitas', 'Buscas', 'Sem resultado', 'Comparações', 'Excel', 'Mapa'],

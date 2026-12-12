@@ -176,6 +176,50 @@ test('publicação compacta: ida e volta, várias partes e versão consistente',
     assert.equal(completas, 2);
 });
 
+test('publicação: cópia guardada no aparelho poupa leituras e cobre falhas do banco', async () => {
+    const regs = [{ id: 'a', nome: 'Hospital A', estado: 'SP', cidade: 'Santos', tipo: 'hospital', operadoras: ['amil'], modalidades: '', planos: '' }];
+    const docs = new Map();
+    let leituras = 0, fora = false;
+    const colecao = { doc: id => ({ id, get: async () => {
+        if (fora) throw Object.assign(new Error('offline'), { code: 'unavailable' });
+        leituras++; return { exists: docs.has(id), data: () => docs.get(id) };
+    } }) };
+    const db = { batch: () => { const ops = []; return { set: (ref, v) => ops.push([ref.id, v]), delete: ref => ops.push([ref.id]),
+        commit: async () => ops.forEach(([id, v]) => v === undefined ? docs.delete(id) : docs.set(id, v)) }; } };
+    await D.publicar(db, colecao, regs, 'amil');
+    const completa = { get: async () => { throw Object.assign(new Error('offline'), { code: 'unavailable' }); } };
+    let guardado = null;
+    const cache = { ler: async () => guardado, gravar: async v => { guardado = v; } };
+
+    const primeira = await D.criarRepositorioPublicado(colecao, completa, { cache }).carregar();
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(primeira.length, 1); assert.ok(guardado && guardado.texto);
+    leituras = 0;
+    const segunda = await D.criarRepositorioPublicado(colecao, completa, { cache }).carregar();
+    assert.equal(leituras, 1); // só o meta: a versão guardada é a atual
+    assert.equal(segunda.doCache, undefined); assert.ok(segunda.operadorasAtualizadas.amil);
+
+    fora = true;
+    const offline = await D.criarRepositorioPublicado(colecao, completa, { cache }).carregar();
+    assert.equal(offline.doCache, true); assert.equal(offline[0].nome, 'Hospital A');
+    assert.equal(offline.publicadoEm, guardado.publicadoEm);
+    assert.equal(D.tipoFalhaCarga(offline.falha), 'indisponivel');
+    await assert.rejects(D.criarRepositorioPublicado(colecao, completa).carregar());
+
+    fora = false;
+    const lento = { doc: () => ({ get: () => new Promise(() => {}) }) };
+    const r = await D.criarRepositorioPublicado(lento, completa, { cache, tempoLimite: 20 }).carregar();
+    assert.equal(r.doCache, true); assert.equal(D.tipoFalhaCarga(r.falha), 'tempo');
+});
+
+test('tipo de falha ao carregar a base', () => {
+    assert.equal(D.tipoFalhaCarga(new Error('x'), false), 'offline');
+    assert.equal(D.tipoFalhaCarga({ code: 'permission-denied' }), 'acesso');
+    assert.equal(D.tipoFalhaCarga({ code: 'resource-exhausted' }), 'limite');
+    assert.equal(D.tipoFalhaCarga({ code: 'deadline-exceeded' }), 'tempo');
+    assert.equal(D.tipoFalhaCarga(null), 'indisponivel');
+});
+
 test('razão social: lida da planilha, publicada, comparada na atualização e opcional', () => {
     const { registros } = D.processarLinhas([
         { Nome: 'HOSPITAL MONTE KLINIKUM', Estado: 'CE', Cidade: 'Fortaleza', Operadoras: 'bradesco',
@@ -320,7 +364,7 @@ test('métricas: termo só com letras, data de Brasília, chaves fixas e tetos p
     assert.equal(R.termoMetrica('dr fulano 9'), null);
     assert.equal(R.termoMetrica('ab'), null);
     assert.equal(R.diaMetrica(new Date('2026-12-12T02:30:00Z')), '2026-12-11');
-    assert.equal(R.CHAVES_METRICAS.length, 8 + 6 + 27);
+    assert.equal(R.CHAVES_METRICAS.length, 9 + 6 + 27);
     const termos = new Map(Array.from({ length: 12 }, (_, i) => ['termo ' + 'abcdefghijkl'[i], { total: 9, semResultado: 9 }]));
     const m = R.montarMetricas({ visitas: 1, buscas: 80, inventado: 3, op_amil: 2, uf_SP: 0 }, termos, new Date('2026-12-11T15:00:00Z'));
     assert.deepEqual(m.contadores, { visitas: 1, buscas: 50, op_amil: 2 });

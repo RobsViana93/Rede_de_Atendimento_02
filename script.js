@@ -12,7 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- VARIÁVEIS GLOBAIS ---
     const hospitaisCollection = db.collection('hospitais');
     // Lê a cópia compacta publicada pelo admin (poucas leituras); sem ela, lê a coleção completa.
-    const repositorio = RedeData.criarRepositorioPublicado(db.collection('publicacao'), hospitaisCollection);
+    const repositorio = RedeData.criarRepositorioPublicado(db.collection('publicacao'), hospitaisCollection,
+        { cache: criarCacheBase(), tempoLimite: 25000 });
     const refreshDataBtn = document.getElementById('refreshDataBtn');
     const dataUpdatedAt = document.getElementById('dataUpdatedAt');
     let carregando = false;
@@ -251,6 +252,42 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- CARREGAMENTO DOS DADOS DO FIREBASE ---
+    // Cópia da última publicação válida no aparelho (IndexedDB): usada quando o banco não responde.
+    function criarCacheBase() {
+        if (typeof indexedDB === 'undefined') return null;
+        const abrir = () => new Promise((ok, falhar) => {
+            const pedido = indexedDB.open('rede-atendimento', 1);
+            pedido.onupgradeneeded = () => pedido.result.createObjectStore('base');
+            pedido.onsuccess = () => ok(pedido.result);
+            pedido.onerror = () => falhar(pedido.error);
+        });
+        const usar = (modo, acao) => abrir().then(banco => new Promise((ok, falhar) => {
+            const tx = banco.transaction('base', modo);
+            const pedido = acao(tx.objectStore('base'));
+            tx.oncomplete = () => { banco.close(); ok(pedido.result || null); };
+            tx.onerror = tx.onabort = () => { banco.close(); falhar(tx.error); };
+        }));
+        return {
+            ler: () => usar('readonly', loja => loja.get('publicacao')),
+            gravar: valor => usar('readwrite', loja => loja.put(valor, 'publicacao'))
+        };
+    }
+    const MENSAGENS_FALHA = {
+        offline: 'Você está sem conexão com a internet.',
+        acesso: 'O acesso à base de dados foi negado.',
+        tempo: 'A base de dados demorou demais para responder.',
+        limite: 'A base de dados atingiu o limite de consultas por hoje.',
+        indisponivel: 'O serviço da base de dados está indisponível no momento.'
+    };
+    const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+    const formatarData = iso => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    let falhasSeguidas = 0, novaTentativa = null;
+    function agendarNovaTentativa() {
+        if (novaTentativa || falhasSeguidas !== 1) return; // uma tentativa automática; depois, só pelo botão
+        novaTentativa = setTimeout(() => { novaTentativa = null; carregarDados(true); }, 8000);
+    }
+    window.addEventListener('online', () => { if (falhasSeguidas || (dadosHospitais && dadosHospitais.doCache)) carregarDados(true); });
+
     async function carregarDados(forcar = false) {
         if (carregando) return;
         carregando = true;
@@ -260,9 +297,20 @@ document.addEventListener('DOMContentLoaded', () => {
         dadosHospitais = await repositorio.carregar(forcar);
         contar('visitas');
         esconderLoading();
-        dataUpdatedAt.textContent = dadosHospitais.publicadoEm
-            ? 'Dados atualizados em ' + new Date(dadosHospitais.publicadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
-            : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
+        if (dadosHospitais.doCache) {
+            const tipo = RedeData.tipoFalhaCarga(dadosHospitais.falha, online());
+            console.error('Base exibida pela cópia guardada:', dadosHospitais.falha);
+            contar('falhasCarga');
+            falhasSeguidas++;
+            dataUpdatedAt.textContent = MENSAGENS_FALHA[tipo] + ' Não foi possível buscar a atualização mais recente. ' +
+                'Exibindo a base de ' + formatarData(dadosHospitais.publicadoEm) + ', guardada neste aparelho.';
+            agendarNovaTentativa();
+        } else {
+            falhasSeguidas = 0;
+            dataUpdatedAt.textContent = dadosHospitais.publicadoEm
+                ? 'Dados atualizados em ' + formatarData(dadosHospitais.publicadoEm)
+                : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
+        }
         mostrarOperadorasAtualizadas(dadosHospitais.operadorasAtualizadas || {});
         if (comparador && !comparador.classList.contains('hidden')) prepararComparador();
 
@@ -283,18 +331,31 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
         console.error('Erro ao conectar com Firebase:', error);
         esconderLoading();
-        dataUpdatedAt.textContent = 'Falha na atualização. Clique em Atualizar dados para tentar novamente.';
+        const tipo = RedeData.tipoFalhaCarga(error, online());
+        contar('falhasCarga');
+        falhasSeguidas++;
         if (dadosHospitais.length) {
             // Preserve the last successful result if a manual refresh fails.
+            dataUpdatedAt.textContent = 'Falha na atualização. ' + MENSAGENS_FALHA[tipo] + ' Os dados exibidos continuam os de antes.';
             realizarBusca();
             return;
         }
+        const automatica = falhasSeguidas === 1;
+        dataUpdatedAt.textContent = automatica ? 'Falha ao carregar. Tentando de novo em alguns segundos...' : 'Falha ao carregar.';
         resultsContainer.innerHTML = `
-            <div class="initial-message error-message-box">
+            <div class="initial-message error-message-box" role="alert">
                 <i class="fas fa-exclamation-triangle"></i>
-                <h3>Erro ao conectar com o banco de dados</h3>
-                <p>Verifique sua conexão com a internet e tente novamente.</p>
+                <h3>Não foi possível carregar a rede credenciada</h3>
+                <p>${escaparHTML(MENSAGENS_FALHA[tipo])} ${tipo === 'offline'
+                    ? 'A página tenta de novo sozinha quando a conexão voltar.'
+                    : automatica ? 'Vamos tentar de novo automaticamente.'
+                    : 'Tente novamente em alguns minutos. Se o problema continuar, o serviço pode estar em manutenção.'}</p>
+                <button type="button" class="quick-action-btn" data-tentar-novamente><i class="fas fa-rotate-right"></i> Tentar novamente</button>
             </div>`;
+        resultsContainer.querySelector('[data-tentar-novamente]').addEventListener('click', () => {
+            clearTimeout(novaTentativa); novaTentativa = null; carregarDados(true);
+        });
+        if (tipo !== 'offline') agendarNovaTentativa();
         } finally {
             carregando = false;
             refreshDataBtn.disabled = false;
