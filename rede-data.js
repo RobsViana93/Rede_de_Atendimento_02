@@ -249,8 +249,9 @@
         // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans) preserva as clínicas
         // do buscador; só de outra fonte (bradesco_clinicas) preserva os hospitais da ANS. Planilha mista
         // (hapvida_completa) substitui a rede inteira da operadora nas UFs.
-        const origem = !registros.length ? null : registros.every(deFonteAns) ? 'ans' : registros.some(deFonteAns) ? null : 'outra';
-        const outraOrigem = e => origem !== null && deFonteAns(e) !== (origem === 'ans');
+        const origens = new Set(registros.map(origemRegistro));
+        const origem = origens.size === 1 ? [...origens][0] : null;
+        const outraOrigem = e => origem !== null && origemRegistro(e) !== origem;
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
             .forEach(e => (e.operadoras.length > 1 ? foraDoEscopo : outraOrigem(e) ? preservados : noEscopo).push(e));
         const atuais = indice(noEscopo), daOutraOrigem = indice(preservados), usados = new Set();
@@ -280,6 +281,13 @@
     function deFonteAns(registro) {
         const itens = String(registro.modalidades || '').split(',').map(m => normalizar(m).trim()).filter(Boolean);
         return itens.length > 0 && itens.every(m => MODALIDADES_ANS.has(m));
+    }
+    // Laboratórios e SADT dos PDFs da Bradesco (robos/bradesco-laboratorios.cjs) levam esta modalidade.
+    const MODALIDADE_SADT = 'Exames laboratoriais e de diagnóstico (SADT)';
+    // Origem de um registro: 'ans' (hospitais da ANS), 'sadt' (PDFs de laboratórios) ou 'outra' (demais fontes).
+    function origemRegistro(registro) {
+        if (deFonteAns(registro)) return 'ans';
+        return normalizar(registro.modalidades).trim() === normalizar(MODALIDADE_SADT) ? 'sadt' : 'outra';
     }
     function criarAtualizacao(collection, plano, tamanho = 400) {
         if (!Number.isInteger(tamanho) || tamanho < 1 || tamanho > 400) throw new Error('Tamanho de lote inválido');
@@ -473,5 +481,5 @@
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
         planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin,
-        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas };
+        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, MODALIDADE_SADT, origemRegistro };
 });
