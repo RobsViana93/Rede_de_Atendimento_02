@@ -236,6 +236,7 @@
                     <button class="tab-btn" data-tab="upload">Upload de Planilha</button>
                     <button class="tab-btn" data-tab="view">Visualizar Dados</button>
                     <button class="tab-btn" data-tab="auditoria">Histórico e Reportes</button>
+                    <button class="tab-btn" data-tab="uso">Uso do portal</button>
                 </div>
 
                 <!-- Tab Cadastro Manual -->
@@ -426,6 +427,33 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Tab Uso do portal: métricas anônimas, lidas só quando a aba é aberta -->
+                <div id="uso" class="tab-content">
+                    <div class="view-section">
+                        <div class="view-header-row">
+                            <h2>Uso do portal</h2>
+                            <div class="view-header-actions">
+                                <label for="usoMes" class="sr-only">Mês dos termos buscados</label>
+                                <select id="usoMes" class="uso-mes"></select>
+                                <button type="button" id="recarregarUsoBtn" class="btn btn-secondary btn-sm">
+                                    <i class="fas fa-sync-alt"></i> Recarregar
+                                </button>
+                            </div>
+                        </div>
+                        <p class="robos-ajuda">Contagem anônima, sem cookies: cada visita conta cada coisa uma vez. Os números
+                            chegam quando o visitante sai da página ou a cada 2 minutos.</p>
+                        <div id="usoResumo" class="uso-resumo"><p>Abra a aba para carregar.</p></div>
+                        <div class="uso-grade">
+                            <div><h3>Termos mais buscados</h3><div id="usoTermos" class="data-table"></div></div>
+                            <div><h3>Buscas sem resultado</h3><div id="usoSemResultado" class="data-table"></div></div>
+                            <div><h3>Operadoras (30 dias)</h3><div id="usoOperadoras" class="data-table"></div></div>
+                            <div><h3>Estados (30 dias)</h3><div id="usoUfs" class="data-table"></div></div>
+                        </div>
+                        <h3>Por dia (30 dias)</h3>
+                        <div id="usoDias" class="data-table"></div>
                     </div>
                 </div>
 

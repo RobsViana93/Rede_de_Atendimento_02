@@ -176,3 +176,38 @@ test('publicação: leitura pública e gravação só pelo admin com formato vá
     await resultado(await pedido('DELETE', 'publicacao/parte-0'), 403);
     await resultado(await pedido('DELETE', 'publicacao/parte-0', undefined, token()), 200);
 });
+
+test('métricas: visitante soma contadores fixos com teto; só admin lê', async () => {
+    await resultado(await pedido('PATCH', 'metricas/2026-12-11', { visitas: 1, buscas: 2, 'op_amil-selecionada': 1, uf_SP: 1 }), 200);
+    await resultado(await pedido('PATCH', 'metricas/2026-12-11', { visitas: 3, buscas: 2, 'op_amil-selecionada': 1, uf_SP: 1 }), 200);
+    for (const [i, dados] of [{ visitas: 100, buscas: 2, 'op_amil-selecionada': 1, uf_SP: 1 }, { visitas: 2, buscas: 2, 'op_amil-selecionada': 1, uf_SP: 1 },
+        { visitas: 3, buscas: 2, 'op_amil-selecionada': 1, uf_SP: 1, inventado: 1 }, { visitas: 3, buscas: 'x', 'op_amil-selecionada': 1, uf_SP: 1 }].entries()) {
+        await resultado(await pedido('PATCH', 'metricas/2026-12-11', dados), 403);
+    }
+    await resultado(await pedido('PATCH', 'metricas/2026-12-12', { visitas: 51 }), 403);
+    await resultado(await pedido('PATCH', 'metricas/2026-12-12', { uf_ZZ: 1 }), 403);
+    await resultado(await pedido('PATCH', 'metricas/qualquer', { visitas: 1 }), 403);
+    await resultado(await pedido('GET', 'metricas/2026-12-11'), 403);
+    await resultado(await pedido('GET', 'metricas/2026-12-11', undefined, token()), 200);
+    await resultado(await pedido('DELETE', 'metricas/2026-12-11'), 403);
+});
+test('termos buscados: só letras, id coerente, soma de até 5; só admin lê', async () => {
+    const t = { mes: '2026-12', termo: 'sao raimundo', total: 2, semResultado: 1 };
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__sao raimundo', t), 200);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__sao raimundo', { ...t, total: 4, semResultado: 1 }), 200);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__sao raimundo', { ...t, total: 20, semResultado: 1 }), 403);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__sao raimundo', { ...t, termo: 'outro termo', total: 5 }), 403);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__cpf 123', { ...t, termo: 'cpf 123' }), 403);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__outro', t), 403);
+    await resultado(await pedido('PATCH', 'metricas_termos/2026-12__novo termo', { ...t, termo: 'novo termo', total: 1, semResultado: 2 }), 403);
+    await resultado(await pedido('GET', 'metricas_termos/2026-12__sao raimundo'), 403);
+    await resultado(await pedido('GET', 'metricas_termos/2026-12__sao raimundo', undefined, token()), 200);
+});
+
+test('métricas: até 12 chaves por gravação cabem no limite de expressões; 13 são recusadas', async () => {
+    const chaves = require('../rede-data.js').CHAVES_METRICAS;
+    const com = (n, v) => Object.fromEntries(chaves.slice(-n).map(k => [k, v]));
+    await resultado(await pedido('PATCH', 'metricas/2026-12-13', com(12, 50)), 200);
+    await resultado(await pedido('PATCH', 'metricas/2026-12-13', com(12, 100)), 200);
+    await resultado(await pedido('PATCH', 'metricas/2026-12-14', com(13, 1)), 403);
+});

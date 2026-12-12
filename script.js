@@ -157,6 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         limiteExibicao = LOTE;
         mostrarResultados();
+        registrarBusca();
     }
 
     function mostrarResultados() {
@@ -257,6 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
         mostrarLoading();
         try {
         dadosHospitais = await repositorio.carregar(forcar);
+        contar('visitas');
         esconderLoading();
         dataUpdatedAt.textContent = dadosHospitais.publicadoEm
             ? 'Dados atualizados em ' + new Date(dadosHospitais.publicadoEm).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -344,6 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 criadoEm: firebase.firestore.FieldValue.serverTimestamp(), status: 'aberto'
             });
             reportados.add(reporteAtual.id);
+            contar('reportes', null);
             reporteStatus.textContent = 'Obrigado! A equipe vai revisar.';
             setTimeout(() => reporteDialog.close(), 1500);
         } catch (e) {
@@ -450,6 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }));
         baixarExcel(linhas, ['Nome', 'Razão Social', 'Tipo', 'Cidade', 'UF', 'Operadoras', 'Modalidades', 'Planos', 'Mapa'],
             'Rede', nomeArquivo(['rede', searchInput.value.trim(), estadoFilter && estadoFilter.value]), botao);
+        contar('excelBusca', null);
     });
 
     // --- COMPARAR PLANOS ---
@@ -537,6 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const filtro = { estado: cmpEstado.value, cidade: cmpCidade.value, tipo: cmpTipo.value, somenteTodas: cmpSomenteTodas.checked };
         const { linhas, totais } = RedeData.comparar(dadosHospitais, colunas, filtro);
         ultimaComparacao = { colunas, filtro, linhas };
+        contar('comparacoes', 'cmp:' + JSON.stringify([filtro, colunas]));
+        colunas.forEach(c => contar('op_' + c.operadora));
+        contar('uf_' + filtro.estado);
         const local = (filtro.cidade ? filtro.cidade + '/' : '') + filtro.estado + (filtro.tipo ? ' — ' + getTipoNome(filtro.tipo) : '');
         if (!linhas.length) {
             cmpResultado.innerHTML = `<p class="cmp-resumo">Nenhum estabelecimento em ${escaparHTML(local)} para esses planos.</p>`;
@@ -601,9 +608,63 @@ document.addEventListener('DOMContentLoaded', () => {
                     'Mapa': urlMapa(l.registro) }));
             baixarExcel(dados, ['Estabelecimento', 'Tipo', 'Cidade', 'UF', ...nomes, 'Também listado como', 'Mapa'], 'Comparação',
                 nomeArquivo(['comparacao', filtro.cidade, filtro.estado]), cmpExcel);
+            contar('excelComparacao', null);
         });
         cmpImprimir.addEventListener('click', () => window.print());
     }
+
+    // --- MÉTRICAS DE USO (anônimas, sem cookies) ---
+    // Junta os eventos da visita e grava de uma vez (ao sair da página ou a cada 2 minutos): 1 gravação
+    // de contadores do dia e até 10 termos. Cada coisa conta uma vez por visita.
+    const metricas = { contadores: {}, termos: new Map(), vistos: new Set() };
+    function contar(chave, unico = chave) {
+        if (unico && metricas.vistos.has(unico)) return;
+        if (unico) metricas.vistos.add(unico);
+        metricas.contadores[chave] = (metricas.contadores[chave] || 0) + 1;
+    }
+    function registrarTermo(texto, total) {
+        const termo = RedeData.termoMetrica(texto);
+        if (!termo || metricas.vistos.has('termo:' + termo)) return;
+        metricas.vistos.add('termo:' + termo);
+        contar('buscas', null);
+        if (!total) contar('buscasSemResultado', null);
+        const atual = metricas.termos.get(termo) || { total: 0, semResultado: 0 };
+        atual.total++; if (!total) atual.semResultado++;
+        metricas.termos.set(termo, atual);
+    }
+    // Termo só conta quando a pessoa para de digitar (não "h", "ho", "hos"...).
+    const registrarBusca = debounce(() => {
+        const texto = searchInput.value.trim();
+        if (texto) registrarTermo(texto, resultadosFiltrados.length);
+        const filtros = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
+        if (filtros.length && filtros.length < checkboxes.length) filtros.forEach(op => contar('op_' + op));
+        if (estadoFilter && estadoFilter.value) contar('uf_' + estadoFilter.value.toUpperCase());
+    }, 1500);
+    async function gravarMetricas() {
+        const { dia, contadores, termos, resto } = RedeData.montarMetricas(metricas.contadores, metricas.termos);
+        const enviados = new Set(termos.map(t => t.termo));
+        metricas.contadores = resto; // o que passou do teto por gravação vai na próxima
+        metricas.termos = new Map([...metricas.termos].filter(([t]) => !enviados.has(t)));
+        if (!Object.keys(contadores).length && !termos.length) return;
+        try {
+            const inc = firebase.firestore.FieldValue.increment;
+            const batch = db.batch();
+            batch.set(db.collection('metricas').doc(dia),
+                Object.fromEntries(Object.entries(contadores).map(([k, v]) => [k, inc(v)])), { merge: true });
+            for (const t of termos) batch.set(db.collection('metricas_termos').doc(t.id),
+                { mes: t.mes, termo: t.termo, total: inc(t.total), semResultado: inc(t.semResultado) }, { merge: true });
+            await batch.commit();
+        } catch (e) { console.warn('Métricas não gravadas:', e && e.message); }
+    }
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gravarMetricas(); });
+    window.addEventListener('pagehide', gravarMetricas);
+    (function gravarPeriodicamente() {
+        const t = setTimeout(() => { gravarMetricas(); gravarPeriodicamente(); }, 120000);
+        if (t && t.unref) t.unref(); // no Node (testes) não segura o processo; no navegador é só um número
+    })();
+    document.addEventListener('click', evento => {
+        if (evento.target?.closest?.('.mapa-link')) contar('mapa', null);
+    });
 
     // --- INICIALIZAÇÃO ---
     atualizarCheckboxVisuals();

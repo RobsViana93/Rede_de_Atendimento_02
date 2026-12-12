@@ -111,6 +111,80 @@ service cloud.firestore {
         && request.resource.data.status in ['aberto', 'resolvido'];
     }
 
+    // Métricas de uso, anônimas e sem cookies. Qualquer visitante soma contadores (até 50 por gravação) nas
+    // chaves fixas de RedeData.CHAVES_METRICAS (gerado por ela; mantenha as duas iguais). Só o admin lê.
+    // Confere só as chaves alteradas (no máximo 12 por gravação, como em montarMetricas), para caber no
+    // limite de 1000 expressões por pedido.
+    function metricasValidas(novo, antigo) {
+      let afetadas = novo.diff(antigo).affectedKeys();
+      return afetadas.size() <= 12 && afetadas.hasOnly(['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes', 'op_amil', 'op_amil-selecionada', 'op_bradesco', 'op_sulamerica', 'op_hapvida', 'op_liv-saude', 'uf_AC', 'uf_AL', 'uf_AP', 'uf_AM', 'uf_BA', 'uf_CE', 'uf_DF', 'uf_ES', 'uf_GO', 'uf_MA', 'uf_MT', 'uf_MS', 'uf_MG', 'uf_PA', 'uf_PB', 'uf_PR', 'uf_PE', 'uf_PI', 'uf_RJ', 'uf_RN', 'uf_RS', 'uf_RO', 'uf_RR', 'uf_SC', 'uf_SP', 'uf_SE', 'uf_TO'])
+        && (!('visitas' in afetadas) || (novo['visitas'] is int && novo['visitas'] >= antigo.get('visitas', 0) && novo['visitas'] <= antigo.get('visitas', 0) + 50))
+        && (!('buscas' in afetadas) || (novo['buscas'] is int && novo['buscas'] >= antigo.get('buscas', 0) && novo['buscas'] <= antigo.get('buscas', 0) + 50))
+        && (!('buscasSemResultado' in afetadas) || (novo['buscasSemResultado'] is int && novo['buscasSemResultado'] >= antigo.get('buscasSemResultado', 0) && novo['buscasSemResultado'] <= antigo.get('buscasSemResultado', 0) + 50))
+        && (!('comparacoes' in afetadas) || (novo['comparacoes'] is int && novo['comparacoes'] >= antigo.get('comparacoes', 0) && novo['comparacoes'] <= antigo.get('comparacoes', 0) + 50))
+        && (!('excelBusca' in afetadas) || (novo['excelBusca'] is int && novo['excelBusca'] >= antigo.get('excelBusca', 0) && novo['excelBusca'] <= antigo.get('excelBusca', 0) + 50))
+        && (!('excelComparacao' in afetadas) || (novo['excelComparacao'] is int && novo['excelComparacao'] >= antigo.get('excelComparacao', 0) && novo['excelComparacao'] <= antigo.get('excelComparacao', 0) + 50))
+        && (!('mapa' in afetadas) || (novo['mapa'] is int && novo['mapa'] >= antigo.get('mapa', 0) && novo['mapa'] <= antigo.get('mapa', 0) + 50))
+        && (!('reportes' in afetadas) || (novo['reportes'] is int && novo['reportes'] >= antigo.get('reportes', 0) && novo['reportes'] <= antigo.get('reportes', 0) + 50))
+        && (!('op_amil' in afetadas) || (novo['op_amil'] is int && novo['op_amil'] >= antigo.get('op_amil', 0) && novo['op_amil'] <= antigo.get('op_amil', 0) + 50))
+        && (!('op_amil-selecionada' in afetadas) || (novo['op_amil-selecionada'] is int && novo['op_amil-selecionada'] >= antigo.get('op_amil-selecionada', 0) && novo['op_amil-selecionada'] <= antigo.get('op_amil-selecionada', 0) + 50))
+        && (!('op_bradesco' in afetadas) || (novo['op_bradesco'] is int && novo['op_bradesco'] >= antigo.get('op_bradesco', 0) && novo['op_bradesco'] <= antigo.get('op_bradesco', 0) + 50))
+        && (!('op_sulamerica' in afetadas) || (novo['op_sulamerica'] is int && novo['op_sulamerica'] >= antigo.get('op_sulamerica', 0) && novo['op_sulamerica'] <= antigo.get('op_sulamerica', 0) + 50))
+        && (!('op_hapvida' in afetadas) || (novo['op_hapvida'] is int && novo['op_hapvida'] >= antigo.get('op_hapvida', 0) && novo['op_hapvida'] <= antigo.get('op_hapvida', 0) + 50))
+        && (!('op_liv-saude' in afetadas) || (novo['op_liv-saude'] is int && novo['op_liv-saude'] >= antigo.get('op_liv-saude', 0) && novo['op_liv-saude'] <= antigo.get('op_liv-saude', 0) + 50))
+        && (!('uf_AC' in afetadas) || (novo['uf_AC'] is int && novo['uf_AC'] >= antigo.get('uf_AC', 0) && novo['uf_AC'] <= antigo.get('uf_AC', 0) + 50))
+        && (!('uf_AL' in afetadas) || (novo['uf_AL'] is int && novo['uf_AL'] >= antigo.get('uf_AL', 0) && novo['uf_AL'] <= antigo.get('uf_AL', 0) + 50))
+        && (!('uf_AP' in afetadas) || (novo['uf_AP'] is int && novo['uf_AP'] >= antigo.get('uf_AP', 0) && novo['uf_AP'] <= antigo.get('uf_AP', 0) + 50))
+        && (!('uf_AM' in afetadas) || (novo['uf_AM'] is int && novo['uf_AM'] >= antigo.get('uf_AM', 0) && novo['uf_AM'] <= antigo.get('uf_AM', 0) + 50))
+        && (!('uf_BA' in afetadas) || (novo['uf_BA'] is int && novo['uf_BA'] >= antigo.get('uf_BA', 0) && novo['uf_BA'] <= antigo.get('uf_BA', 0) + 50))
+        && (!('uf_CE' in afetadas) || (novo['uf_CE'] is int && novo['uf_CE'] >= antigo.get('uf_CE', 0) && novo['uf_CE'] <= antigo.get('uf_CE', 0) + 50))
+        && (!('uf_DF' in afetadas) || (novo['uf_DF'] is int && novo['uf_DF'] >= antigo.get('uf_DF', 0) && novo['uf_DF'] <= antigo.get('uf_DF', 0) + 50))
+        && (!('uf_ES' in afetadas) || (novo['uf_ES'] is int && novo['uf_ES'] >= antigo.get('uf_ES', 0) && novo['uf_ES'] <= antigo.get('uf_ES', 0) + 50))
+        && (!('uf_GO' in afetadas) || (novo['uf_GO'] is int && novo['uf_GO'] >= antigo.get('uf_GO', 0) && novo['uf_GO'] <= antigo.get('uf_GO', 0) + 50))
+        && (!('uf_MA' in afetadas) || (novo['uf_MA'] is int && novo['uf_MA'] >= antigo.get('uf_MA', 0) && novo['uf_MA'] <= antigo.get('uf_MA', 0) + 50))
+        && (!('uf_MT' in afetadas) || (novo['uf_MT'] is int && novo['uf_MT'] >= antigo.get('uf_MT', 0) && novo['uf_MT'] <= antigo.get('uf_MT', 0) + 50))
+        && (!('uf_MS' in afetadas) || (novo['uf_MS'] is int && novo['uf_MS'] >= antigo.get('uf_MS', 0) && novo['uf_MS'] <= antigo.get('uf_MS', 0) + 50))
+        && (!('uf_MG' in afetadas) || (novo['uf_MG'] is int && novo['uf_MG'] >= antigo.get('uf_MG', 0) && novo['uf_MG'] <= antigo.get('uf_MG', 0) + 50))
+        && (!('uf_PA' in afetadas) || (novo['uf_PA'] is int && novo['uf_PA'] >= antigo.get('uf_PA', 0) && novo['uf_PA'] <= antigo.get('uf_PA', 0) + 50))
+        && (!('uf_PB' in afetadas) || (novo['uf_PB'] is int && novo['uf_PB'] >= antigo.get('uf_PB', 0) && novo['uf_PB'] <= antigo.get('uf_PB', 0) + 50))
+        && (!('uf_PR' in afetadas) || (novo['uf_PR'] is int && novo['uf_PR'] >= antigo.get('uf_PR', 0) && novo['uf_PR'] <= antigo.get('uf_PR', 0) + 50))
+        && (!('uf_PE' in afetadas) || (novo['uf_PE'] is int && novo['uf_PE'] >= antigo.get('uf_PE', 0) && novo['uf_PE'] <= antigo.get('uf_PE', 0) + 50))
+        && (!('uf_PI' in afetadas) || (novo['uf_PI'] is int && novo['uf_PI'] >= antigo.get('uf_PI', 0) && novo['uf_PI'] <= antigo.get('uf_PI', 0) + 50))
+        && (!('uf_RJ' in afetadas) || (novo['uf_RJ'] is int && novo['uf_RJ'] >= antigo.get('uf_RJ', 0) && novo['uf_RJ'] <= antigo.get('uf_RJ', 0) + 50))
+        && (!('uf_RN' in afetadas) || (novo['uf_RN'] is int && novo['uf_RN'] >= antigo.get('uf_RN', 0) && novo['uf_RN'] <= antigo.get('uf_RN', 0) + 50))
+        && (!('uf_RS' in afetadas) || (novo['uf_RS'] is int && novo['uf_RS'] >= antigo.get('uf_RS', 0) && novo['uf_RS'] <= antigo.get('uf_RS', 0) + 50))
+        && (!('uf_RO' in afetadas) || (novo['uf_RO'] is int && novo['uf_RO'] >= antigo.get('uf_RO', 0) && novo['uf_RO'] <= antigo.get('uf_RO', 0) + 50))
+        && (!('uf_RR' in afetadas) || (novo['uf_RR'] is int && novo['uf_RR'] >= antigo.get('uf_RR', 0) && novo['uf_RR'] <= antigo.get('uf_RR', 0) + 50))
+        && (!('uf_SC' in afetadas) || (novo['uf_SC'] is int && novo['uf_SC'] >= antigo.get('uf_SC', 0) && novo['uf_SC'] <= antigo.get('uf_SC', 0) + 50))
+        && (!('uf_SP' in afetadas) || (novo['uf_SP'] is int && novo['uf_SP'] >= antigo.get('uf_SP', 0) && novo['uf_SP'] <= antigo.get('uf_SP', 0) + 50))
+        && (!('uf_SE' in afetadas) || (novo['uf_SE'] is int && novo['uf_SE'] >= antigo.get('uf_SE', 0) && novo['uf_SE'] <= antigo.get('uf_SE', 0) + 50))
+        && (!('uf_TO' in afetadas) || (novo['uf_TO'] is int && novo['uf_TO'] >= antigo.get('uf_TO', 0) && novo['uf_TO'] <= antigo.get('uf_TO', 0) + 50));
+    }
+    match /metricas/{dia} {
+      allow read: if administrador();
+      allow create: if dia.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && metricasValidas(request.resource.data, {});
+      allow update: if metricasValidas(request.resource.data, resource.data);
+    }
+
+    // Termos buscados no mês: só letras e espaços (3 a 40), soma de até 5 por gravação.
+    match /metricas_termos/{id} {
+      allow read: if administrador();
+      allow create: if request.resource.data.keys().hasOnly(['mes', 'termo', 'total', 'semResultado'])
+          && request.resource.data.keys().hasAll(['mes', 'termo', 'total', 'semResultado'])
+          && request.resource.data.mes is string && request.resource.data.mes.matches('[0-9]{4}-[0-9]{2}')
+          && request.resource.data.termo is string && request.resource.data.termo.matches('[a-z ]{3,40}')
+          && id == request.resource.data.mes + '__' + request.resource.data.termo
+          && request.resource.data.total is int && request.resource.data.total >= 1 && request.resource.data.total <= 5
+          && request.resource.data.semResultado is int && request.resource.data.semResultado >= 0
+          && request.resource.data.semResultado <= request.resource.data.total;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['total', 'semResultado'])
+          && request.resource.data.total is int && request.resource.data.semResultado is int
+          && request.resource.data.total >= resource.data.total && request.resource.data.total <= resource.data.total + 5
+          && request.resource.data.semResultado >= resource.data.semResultado
+          && request.resource.data.semResultado <= resource.data.semResultado + 5
+          && request.resource.data.semResultado <= request.resource.data.total;
+    }
+
     // Qualquer outra coleção: negado por padrão.
     match /{document=**} {
       allow read, write: if false;
