@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const RedeData = require('../rede-data.js');
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
-function ambiente(publico = false) {
+function ambiente(publico = false, extraContexto = {}) {
     const elementos = new Map(), alertas = [], eventos = {};
     class Elemento {
         constructor(id = '') {
@@ -86,6 +86,7 @@ function ambiente(publico = false) {
         alert: text => alertas.push(text), confirm: () => true, setTimeout, clearTimeout,
         FormData: class { get(key) { return form[key] || ''; } getAll(key) { return form[key] || []; } },
         FileReader: class { readAsArrayBuffer() { this.onload({ target: { result: new ArrayBuffer(0) } }); } },
+        ...extraContexto,
         XLSX: { read: () => ({ SheetNames: ['Sheet'], Sheets: { Sheet: { '!ref': 'A1:G900' } } }),
             utils: { sheet_to_json: () => matriz, decode_range: () => ({ s: { r: 0 } }) } }
     });
@@ -225,4 +226,28 @@ test('coleta do robô: carrega na prévia, marca Atualizar a rede e registra a o
     assert.equal(a.historico[0].operadora, 'amil');
     assert.equal(a.historico[0].detalhe, 'Coleta do robô amil/amil_27UFs_2026-12-14.json');
     assert.equal(a.publicacao.get('meta').operadoras.amil, a.publicacao.get('meta').atualizadoEm);
+});
+
+test('admin: sessão só vale na aba em que houve login, e a senha não fica no campo', async () => {
+    const guardado = new Map();
+    const sessionStorage = { getItem: k => guardado.get(k) ?? null, setItem: (k, v) => guardado.set(k, String(v)), removeItem: k => guardado.delete(k) };
+    const a = ambiente(false, { sessionStorage });
+    // Sessão que o navegador restaurou sozinho (sem login nesta aba): é encerrada e o login aparece.
+    await a.entrar();
+    assert.equal(a.auth.currentUser, null);
+    assert.equal(a.el('loginOverlay').style.display, 'flex');
+    assert.equal(a.el('adminContent').classList.contains('active'), false);
+    // Login com e-mail e senha nesta aba: entra e limpa a senha do campo.
+    a.auth.signInWithEmailAndPassword = async () => { await a.entrar(); };
+    a.el('email').value = 'admin@exemplo.com';
+    a.el('password').value = 'segredo';
+    await a.el('loginForm').emitir('submit');
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(a.el('adminContent').classList.contains('active'), true);
+    assert.equal(a.el('password').value, '');
+    // Sair: a marca da aba some e o campo de senha continua vazio.
+    a.el('password').value = 'digitado-depois';
+    await a.auth.signOut();
+    assert.equal(guardado.size, 0);
+    assert.equal(a.el('password').value, '');
 });
