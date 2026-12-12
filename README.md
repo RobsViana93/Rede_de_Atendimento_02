@@ -119,6 +119,28 @@ Maps por nome + cidade + UF. Substitui endereço e telefone na base, que não ch
 a medição de 11/12/2026 deu 55% de endereço e 48% de telefone (Amil e o buscador da Bradesco não
 trazem endereço; o CNES só casa por nome em parte dos casos).
 
+## Métricas de uso
+
+Contagem anônima, sem cookies e sem dados pessoais. O portal junta os eventos da visita e grava de
+uma vez (ao sair da página ou a cada 2 minutos); cada coisa conta uma vez por visita.
+
+| Coleção | Conteúdo |
+|---|---|
+| `metricas/AAAA-MM-DD` (dia de Brasília) | visitas, buscas, buscas sem resultado, comparações, Excel da busca e da comparação, Ver no mapa, reportes, `op_<operadora>` e `uf_<UF>` |
+| `metricas_termos/AAAA-MM__termo` | termo buscado no mês: `total` e `semResultado` |
+
+- Os termos são normalizados (minúsculas, sem acentos) e só entram com letras e espaços, de 3 a 40
+  caracteres: números (CPF, telefone) nunca são guardados. Conta o termo final, depois de 1,5 s sem digitar.
+- Operadora e UF contam quando entram num filtro da busca ou numa coluna/estado do comparador.
+- As chaves aceitas estão em `RedeData.CHAVES_METRICAS`; o bloco de `firestore.rules` foi gerado a
+  partir dela (mantenha os dois iguais). As regras aceitam só soma de até 50 por chave e até 12 chaves
+  por gravação (o resto vai na seguinte), por causa do limite de 1000 expressões por pedido; termos
+  somam até 5. Só o admin lê.
+- O admin mostra a aba **Uso do portal**: totais de 7 e 30 dias, por dia, operadoras, UFs e os termos
+  mais buscados e sem resultado do mês (cerca de 30 + 40 leituras, só ao abrir a aba). Os termos usam os
+  índices de `firestore.indexes.json`.
+- Custo: uma gravação de contadores por visita, mais no máximo 10 termos.
+
 ## Planilha e dados
 
 Cabeçalhos obrigatórios: `Nome`, `Estado`, `Cidade`, `Tipo`, `Operadoras`.
@@ -336,7 +358,7 @@ A configuração usa somente localhost e o projeto fictício `demo-rede-tests`.
 Os testes recusam execução sem `FIRESTORE_EMULATOR_HOST` em loopback e não acessam
 o banco de produção. A limpeza de dados acontece apenas nessa base emulada.
 
-Os 14 testes de regras foram executados com sucesso (10/12/2026): papel de admin por UID, histórico e reportes,
+Os 17 testes de regras foram executados com sucesso (11/12/2026): papel de admin por UID, histórico, reportes, métricas,
 publicação da página pública, leitura pública de documento
 e coleção, rejeição de escrita sem login/anônima, criação/atualização/exclusão por
 e-mail/senha, rejeição de outros provedores, campos obrigatórios, formatos inválidos,

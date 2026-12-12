@@ -302,6 +302,38 @@
             onProgresso(importacao.confirmados, importacao.itens.length);
         }
     }
+    // --- MÉTRICAS DE USO (anônimas, sem cookies) ---
+    // metricas/AAAA-MM-DD: contadores do dia, só com estas chaves (as regras do Firestore usam a mesma lista).
+    // metricas_termos/AAAA-MM__termo: termo buscado no mês (total e sem resultado).
+    const EVENTOS_METRICAS = ['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes'];
+    const CHAVES_METRICAS = [...EVENTOS_METRICAS, ...OPERADORAS.map(op => 'op_' + op), ...UFS.map(uf => 'uf_' + uf)];
+    // MAX_CHAVES: as regras conferem cada chave alterada e têm limite de 1000 expressões por pedido.
+    const LIMITE_POR_GRAVACAO = 50, LIMITE_TERMO = 5, MAX_TERMOS = 10, MAX_CHAVES = 12;
+    // Só letras e espaços, sem acentos, 3 a 40 caracteres: números (CPF, telefone) não são guardados.
+    function termoMetrica(texto) {
+        const t = normalizar(texto).replace(/\s+/g, ' ').trim();
+        return /^[a-z ]{3,40}$/.test(t) ? t : null;
+    }
+    // Data de Brasília: 'AAAA-MM-DD'.
+    function diaMetrica(data = new Date()) {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(data);
+    }
+    // Buffer da visita → o que gravar: até 12 contadores do dia (com teto por gravação) e até 10 termos.
+    // "resto" são os contadores que ficam para a próxima gravação.
+    function montarMetricas(contadores, termos, data = new Date()) {
+        const dia = diaMetrica(data), mes = dia.slice(0, 7);
+        const dados = {}, resto = {};
+        for (const [k, v] of Object.entries(contadores)) {
+            if (!CHAVES_METRICAS.includes(k) || !Number.isInteger(v) || v <= 0) continue;
+            if (Object.keys(dados).length >= MAX_CHAVES) resto[k] = v;
+            else dados[k] = Math.min(v, LIMITE_POR_GRAVACAO);
+        }
+        const lista = [...termos].filter(([t, c]) => termoMetrica(t) === t && c.total > 0).slice(0, MAX_TERMOS)
+            .map(([termo, c]) => ({ id: mes + '__' + termo, mes, termo, total: Math.min(c.total, LIMITE_TERMO),
+                semResultado: Math.min(c.semResultado || 0, c.total, LIMITE_TERMO) }));
+        return { dia, contadores: dados, termos: lista, resto };
+    }
+
     // --- LOGIN DO ADMIN ---
     // Mensagem para o erro do Firebase Auth. Só "e-mail ou senha incorretos" quando é mesmo credencial;
     // os demais casos dizem o motivo e o código, para não esconder problemas de configuração.
@@ -427,5 +459,6 @@
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
-        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin };
+        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin,
+        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas };
 });

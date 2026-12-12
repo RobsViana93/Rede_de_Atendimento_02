@@ -1,0 +1,15 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "metricas_termos",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "mes", "order": "ASCENDING" }, { "fieldPath": "total", "order": "DESCENDING" }]
+    },
+    {
+      "collectionGroup": "metricas_termos",
+      "queryScope": "COLLECTION",
+      "fields": [{ "fieldPath": "mes", "order": "ASCENDING" }, { "fieldPath": "semResultado", "order": "DESCENDING" }]
+    }
+  ],
+  "fieldOverrides": []
+}

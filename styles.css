@@ -1664,3 +1664,13 @@ body {
 .mapa-link:focus-visible { text-decoration: underline; color: var(--cta-hover); }
 .mapa-icone { font-size: 0.85rem; margin-left: 4px; }
 @media print { .mapa-icone { display: none; } }
+
+/* Uso do portal (admin) */
+.uso-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0 24px; }
+.uso-cartao { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--surface); }
+.uso-cartao span { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+.uso-cartao strong { display: block; font-size: 1.6rem; color: var(--text-primary); margin: 2px 0; }
+.uso-cartao small { color: var(--text-muted); font-size: 0.75rem; }
+.uso-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 24px; margin-bottom: 24px; }
+.uso-grade h3, #uso h3 { font-size: 1rem; margin: 0 0 8px; }
+.uso-mes { padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); font: inherit; }

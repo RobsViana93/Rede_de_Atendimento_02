@@ -312,3 +312,28 @@ test('login do admin: "e-mail ou senha incorretos" só para credencial; demais e
     assert.match(R.mensagemErroLogin({ code: 'auth/algo-novo' }), /^Não foi possível entrar.*código: auth\/algo-novo/);
     assert.match(R.mensagemErroLogin(null), /código: desconhecido/);
 });
+
+test('métricas: termo só com letras, data de Brasília, chaves fixas e tetos por gravação', () => {
+    const R = require('../rede-data.js');
+    assert.equal(R.termoMetrica('  Hospital  São Raimundo '), 'hospital sao raimundo');
+    assert.equal(R.termoMetrica('123.456.789-00'), null);
+    assert.equal(R.termoMetrica('dr fulano 9'), null);
+    assert.equal(R.termoMetrica('ab'), null);
+    assert.equal(R.diaMetrica(new Date('2026-12-12T02:30:00Z')), '2026-12-11');
+    assert.equal(R.CHAVES_METRICAS.length, 8 + 6 + 27);
+    const termos = new Map(Array.from({ length: 12 }, (_, i) => ['termo ' + 'abcdefghijkl'[i], { total: 9, semResultado: 9 }]));
+    const m = R.montarMetricas({ visitas: 1, buscas: 80, inventado: 3, op_amil: 2, uf_SP: 0 }, termos, new Date('2026-12-11T15:00:00Z'));
+    assert.deepEqual(m.contadores, { visitas: 1, buscas: 50, op_amil: 2 });
+    assert.equal(m.dia, '2026-12-11');
+    assert.equal(m.termos.length, 10);
+    assert.deepEqual(m.termos[0], { id: '2026-12__termo a', mes: '2026-12', termo: 'termo a', total: 5, semResultado: 5 });
+});
+
+test('métricas: no máximo 12 chaves por gravação; o resto fica para a próxima', () => {
+    const R = require('../rede-data.js');
+    const contadores = Object.fromEntries(R.CHAVES_METRICAS.filter(k => k.startsWith('uf_')).map(k => [k, 1]));
+    const m = R.montarMetricas(contadores, new Map());
+    assert.equal(Object.keys(m.contadores).length, 12);
+    assert.equal(Object.keys(m.resto).length, 27 - 12);
+    assert.equal(Object.keys(R.montarMetricas(m.resto, new Map()).contadores).length, 12);
+});

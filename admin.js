@@ -431,6 +431,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                         carregarTabelaDados();
                     }
                     if (targetTab === 'auditoria') carregarAuditoria();
+                    if (targetTab === 'uso') carregarUso();
                     if (targetTab === 'upload') carregarColetasRobos();
                 }
             }
@@ -493,6 +494,65 @@ function criarModalDuplicatas(duplicatas, callback) {
             });
             const recarregarRobosBtn = document.getElementById('recarregarRobosBtn');
             if (recarregarRobosBtn) recarregarRobosBtn.addEventListener('click', carregarColetasRobos);
+
+            // --- USO DO PORTAL (lido só ao abrir a aba: até 30 dias + 2 × 20 termos) ---
+            const usoMes = document.getElementById('usoMes');
+            if (usoMes) {
+                const hoje = RedeData.diaMetrica();
+                const meses = [0, 1, 2].map(i => { const d = new Date(hoje.slice(0, 7) + '-15T12:00:00'); d.setMonth(d.getMonth() - i); return d.toISOString().slice(0, 7); });
+                usoMes.innerHTML = meses.map(m => `<option value="${m}">${m.slice(5)}/${m.slice(0, 4)}</option>`).join('');
+                usoMes.addEventListener('change', () => carregarTermosUso());
+                document.getElementById('recarregarUsoBtn')?.addEventListener('click', carregarUso);
+            }
+            const tabelaSimples = (cabecalho, linhas) => linhas.length
+                ? '<table><thead><tr>' + cabecalho.map(c => `<th>${escaparHTML(c)}</th>`).join('') + '</tr></thead><tbody>' +
+                    linhas.map(l => '<tr>' + l.map(v => `<td>${escaparHTML(v)}</td>`).join('') + '</tr>').join('') + '</tbody></table>'
+                : '<p>Sem dados no período.</p>';
+            async function carregarTermosUso() {
+                const mes = usoMes.value;
+                const alvo = [['usoTermos', 'total'], ['usoSemResultado', 'semResultado']];
+                for (const [id, campo] of alvo) {
+                    const el = document.getElementById(id);
+                    el.textContent = 'Carregando...';
+                    try {
+                        const snap = await db.collection('metricas_termos').where('mes', '==', mes).orderBy(campo, 'desc').limit(20).get();
+                        const linhas = snap.docs.map(d => d.data()).filter(t => t[campo] > 0);
+                        el.innerHTML = tabelaSimples(['Termo', campo === 'total' ? 'Buscas' : 'Sem resultado'], linhas.map(t => [t.termo, t[campo]]));
+                    } catch (e) {
+                        console.error('Falha ao ler termos:', e);
+                        el.textContent = 'Não foi possível carregar (' + e.message + ').';
+                    }
+                }
+            }
+            async function carregarUso() {
+                const resumo = document.getElementById('usoResumo');
+                if (!resumo || !usoMes) return;
+                resumo.textContent = 'Carregando...';
+                const hoje = RedeData.diaMetrica();
+                const dia = n => RedeData.diaMetrica(new Date(Date.now() - n * 86400000));
+                try {
+                    const snap = await db.collection('metricas').where(firebase.firestore.FieldPath.documentId(), '>=', dia(29)).get();
+                    const dias = snap.docs.map(d => ({ dia: d.id, ...d.data() })).filter(d => d.dia <= hoje).sort((a, b) => b.dia.localeCompare(a.dia));
+                    const somar = (lista, k) => lista.reduce((s, d) => s + (d[k] || 0), 0);
+                    const ultimos7 = dias.filter(d => d.dia >= dia(6));
+                    const cartoes = [['Visitas', 'visitas'], ['Buscas', 'buscas'], ['Buscas sem resultado', 'buscasSemResultado'],
+                        ['Comparações', 'comparacoes'], ['Excel (busca)', 'excelBusca'], ['Excel (comparação)', 'excelComparacao'],
+                        ['Ver no mapa', 'mapa'], ['Reportes de erro', 'reportes']];
+                    resumo.innerHTML = cartoes.map(([nome, k]) => `<div class="uso-cartao"><span>${escaparHTML(nome)}</span>` +
+                        `<strong>${somar(ultimos7, k)}</strong><small>7 dias · ${somar(dias, k)} em 30</small></div>`).join('');
+                    document.getElementById('usoDias').innerHTML = tabelaSimples(['Dia', 'Visitas', 'Buscas', 'Sem resultado', 'Comparações', 'Excel', 'Mapa'],
+                        dias.map(d => [d.dia.split('-').reverse().join('/'), d.visitas || 0, d.buscas || 0, d.buscasSemResultado || 0,
+                            d.comparacoes || 0, (d.excelBusca || 0) + (d.excelComparacao || 0), d.mapa || 0]));
+                    const ranking = (prefixo, nome) => RedeData.CHAVES_METRICAS.filter(k => k.startsWith(prefixo))
+                        .map(k => [nome(k.slice(prefixo.length)), somar(dias, k)]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+                    document.getElementById('usoOperadoras').innerHTML = tabelaSimples(['Operadora', 'Usos'], ranking('op_', getOperadoraNome));
+                    document.getElementById('usoUfs').innerHTML = tabelaSimples(['UF', 'Usos'], ranking('uf_', uf => uf).slice(0, 10));
+                } catch (e) {
+                    console.error('Falha ao ler métricas:', e);
+                    resumo.textContent = 'Não foi possível carregar as métricas (' + e.message + ').';
+                }
+                await carregarTermosUso();
+            }
 
             // --- HISTÓRICO E REPORTES (lidos só ao abrir a aba: até 30 + 50 leituras) ---
             const NOMES_ACOES = { cadastro: 'Cadastro', importacao: 'Importação', 'atualizacao-rede': 'Atualização da rede',
