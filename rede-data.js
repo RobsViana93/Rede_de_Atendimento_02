@@ -302,6 +302,28 @@
             onProgresso(importacao.confirmados, importacao.itens.length);
         }
     }
+    // --- LOGIN DO ADMIN ---
+    // Mensagem para o erro do Firebase Auth. Só "e-mail ou senha incorretos" quando é mesmo credencial;
+    // os demais casos dizem o motivo e o código, para não esconder problemas de configuração.
+    function mensagemErroLogin(error, endereco = '') {
+        const code = error && error.code ? String(error.code).toLowerCase() : '';
+        const msg = error && error.message ? String(error.message).toUpperCase() : '';
+        const detalhe = ' (código: ' + (code || 'desconhecido') + ')';
+        if (['auth/user-not-found', 'auth/wrong-password', 'auth/invalid-credential', 'auth/invalid-login-credentials'].includes(code) ||
+            /INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_CREDENTIAL/.test(msg))
+            return 'E-mail ou senha incorretos. Por favor, verifique os dados e tente novamente.';
+        if (code === 'auth/invalid-email') return 'O formato do e-mail é inválido.';
+        if (code === 'auth/too-many-requests') return 'Acesso temporariamente bloqueado devido a muitas tentativas. Tente novamente mais tarde.';
+        if (code === 'auth/user-disabled') return 'Esta conta foi desativada. Contate o administrador do sistema.';
+        if (code === 'auth/network-request-failed') return 'Falha de conexão com a internet. Verifique sua rede e tente novamente.';
+        // Chave restrita a outros sites (Google Cloud) ou domínio fora da lista do Firebase Authentication.
+        if (code === 'auth/unauthorized-domain' || /PERMISSION_DENIED|REFERER|REFERRER|API_KEY_HTTP/.test(msg))
+            return 'Login bloqueado para este endereço' + (endereco ? ' (' + endereco + ')' : '') + '. Inclua-o nas restrições de ' +
+                'sites da chave no Google Cloud e nos domínios autorizados do Firebase Authentication' + detalhe + '.';
+        if (code === 'auth/operation-not-allowed') return 'O login por e-mail e senha está desativado no Firebase Authentication' + detalhe + '.';
+        return 'Não foi possível entrar. Tente novamente; se o problema continuar, avise o responsável pelo portal' + detalhe + '.';
+    }
+
     // --- COMPARAÇÃO DE PLANOS ---
     // "Ouro (apenas acomodação QP)" conta como Ouro, com a observação; "Todos os planos..." e
     // "A partir do X até o Y" (SulAmérica) cobrem todos os planos da operadora.
@@ -405,5 +427,5 @@
     return { OPERADORAS, UFS, normalizar, escaparHTML, chave, operadora, validar, processarLinhas,
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
-        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar };
+        planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin };
 });

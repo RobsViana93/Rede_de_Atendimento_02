@@ -234,37 +234,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 await auth.signInWithEmailAndPassword(email, password);
             } catch (error) {
                 console.error("Erro de autenticação:", error);
-                let errorMsg = 'E-mail ou senha incorretos. Por favor, verifique os dados e tente novamente.';
-
-                const code = error && error.code ? String(error.code).toLowerCase() : '';
-                const msg = error && error.message ? String(error.message).toUpperCase() : '';
-
-                // Verifica se é erro de credencial incorreta (inclui casos onde Identity Toolkit retorna internal-error com payload JSON)
-                const isCredencialInvalida =
-                    code === 'auth/user-not-found' ||
-                    code === 'auth/wrong-password' ||
-                    code === 'auth/invalid-credential' ||
-                    code === 'auth/invalid-login-credentials' ||
-                    msg.includes('INVALID_LOGIN_CREDENTIALS') ||
-                    msg.includes('INVALID_PASSWORD') ||
-                    msg.includes('EMAIL_NOT_FOUND') ||
-                    msg.includes('INVALID_CREDENTIAL');
-
-                if (isCredencialInvalida) {
-                    errorMsg = 'E-mail ou senha incorretos. Por favor, verifique os dados e tente novamente.';
-                } else if (code === 'auth/invalid-email') {
-                    errorMsg = 'O formato do e-mail é inválido.';
-                } else if (code === 'auth/too-many-requests') {
-                    errorMsg = 'Acesso temporariamente bloqueado devido a muitas tentativas. Tente novamente mais tarde.';
-                } else if (code === 'auth/user-disabled') {
-                    errorMsg = 'Esta conta foi desativada. Contate o administrador do sistema.';
-                } else if (code === 'auth/network-request-failed') {
-                    errorMsg = 'Falha de conexão com a internet. Verifique sua rede e tente novamente.';
-                } else {
-                    errorMsg = 'E-mail ou senha incorretos. Por favor, verifique os dados e tente novamente.';
-                }
-
-                errorMessage.textContent = errorMsg;
+                errorMessage.textContent = RedeData.mensagemErroLogin(error, window.location.hostname);
                 errorMessage.style.display = 'block';
                 document.getElementById('password').value = '';
             } finally {
