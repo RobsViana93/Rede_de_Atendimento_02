@@ -218,17 +218,31 @@ A coluna Planos lista as linhas que o hospital atende; planos sem linha reconhec
 aparecem como "Outros planos Bradesco Saúde" (na Hapvida, "Planos de operadoras incorporadas"). A base não
 traz especialidades.
 
-As clínicas e laboratórios da Bradesco vêm do "buscador" (.xlsb) baixado manualmente em
-bradescoseguros.com.br (Plano de Saúde › Rede de clínicas e consultórios), já que o site bloqueia robôs:
-`node robos/bradesco-clinicas.cjs <arquivo.xlsb>` (requer `pip install pyxlsb`) gera
+As clínicas e laboratórios da Bradesco vêm do "buscador" (.xlsb) publicado em bradescoseguros.com.br
+(Plano de Saúde › Rede de clínicas e consultórios). A página tem link direto para o arquivo (o reCAPTCHA
+do site só protege a busca interativa): `node robos/bradesco-buscador.cjs` lê a página, baixa o .xlsb só
+quando o link muda (estado em `robos/saida/bradesco/buscador_versao.json`; `--forcar` reprocessa) e chama
+`node robos/bradesco-clinicas.cjs <arquivo.xlsb>` (requer `pip install pyxlsb`), que gera
 `robos/saida/bradesco/bradesco_clinicas_<data>`. A aba "27 ufs" tem uma linha por prestador e
 especialidade; cada nome + cidade + UF vira um registro, com as especialidades em Modalidades e as
 colunas de plano marcadas em Planos. Ficam de fora profissionais individuais (código com 7 ou mais
 dígitos), consultórios com nome de pessoa (prenome comum entre os profissionais, sem palavra como
 Clínica, Centro, Instituto ou Ltda) e hospitais (vêm da ANS); todos vão listados no relatório. Cidades
 seguem a grafia do IBGE e, no DF, as regiões administrativas viram Brasília. A rede de setembro/2026
-gerou 13.690 registros (268 laboratórios). Importe pelo upload comum, não por "Atualizar a rede", que
-substituiria os hospitais da Bradesco; cerca de 400 nomes já existem no portal e aparecem como duplicatas.
+gerou 13.690 registros (268 laboratórios). Pode ser importada com "Atualizar a rede": os hospitais da ANS
+ficam preservados (ver abaixo), e os nomes que já existem como hospital da ANS não são duplicados.
+
+Os laboratórios e serviços de diagnóstico (SADT) da Bradesco vêm dos PDFs "Lista de laboratórios por
+linha de planos" (bradescoseguros.com.br › Plano de Saúde › Laboratórios por linha de planos): um por UF
+e as listas das linhas regionais (Regional GO I, Regional NOSP, Rio+, São Paulo+).
+`node robos/bradesco-laboratorios.cjs` baixa todos os PDFs da página e os lê com `robos/pdf_tabela.py`
+(só biblioteca padrão: o ✓ de cada plano é um símbolo em hexadecimal, reagrupado por posição). O texto
+das colunas é centralizado, então um bairro longo cai na coluna da cidade: a cidade é o maior começo do
+texto que é município do IBGE. Hospitais ficam de fora (vêm da ANS). A coluna EFETIVO vira "Efetivo IV"
+e FLEX vira "Nacional Flex", como no buscador. Gera `bradesco_laboratorios_<data>` com a modalidade
+"Exames laboratoriais e de diagnóstico (SADT)". Em 12/12/2026: 31 PDFs, 8.296 prestadores (2.706
+laboratórios), 940 hospitais deixados de fora; aplicada ao portal, seriam 4.330 novos e 3.958 nomes que
+já existem como clínica ou hospital (não duplicados).
 
 A SulAmérica foi cadastrada manualmente (nomes do site da operadora, que só coincidem com os
 da ANS em ~20% dos casos), então `robos/sulamerica.cjs` não gera a rede pela ANS: aplica sobre
@@ -249,8 +263,8 @@ com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
 O workflow `.github/workflows/robos.yml` roda toda segunda às 7h (Brasília) e também sob demanda
 (Actions → Robôs semanais → Run workflow; a opção "Reprocessar a ANS" força o `--forcar`).
-Executa Amil, Amil Selecionada, Liv Saúde, ANS (Bradesco, Hapvida e SulAmérica) e rede própria
-Hapvida; a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
+Executa Amil, Amil Selecionada, Liv Saúde, ANS (Bradesco, Hapvida e SulAmérica), rede própria
+Hapvida, clínicas da Bradesco (buscador) e laboratórios da Bradesco (PDFs); a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
 (o GitHub avisa por e-mail quem configurou o agendamento). Nada é gravado no Firestore.
 
 As saídas ficam no branch `dados-robos`, com um único commit substituído a cada execução: só a
@@ -278,6 +292,17 @@ dos registros atuais forem removidos. Em registros já existentes, nome e cidade
 cadastrados (com acentos) e o tipo clínica/laboratório são mantidos; a ordem dos
 itens em Modalidades e Planos não conta como alteração. Cópias duplicadas da mesma
 operadora são removidas.
+
+**Origem dos registros** (`origemRegistro` em `rede-data.js`), pela marca nas Modalidades:
+- `ans`: só as modalidades que o robô da ANS gera (Assistência Hospitalar, Serviços Hospitalares,
+  Serviços de Alta Complexidade, Urgência e Emergência);
+- `sadt`: exatamente "Exames laboratoriais e de diagnóstico (SADT)", dos PDFs de laboratórios da Bradesco;
+- `outra`: as demais (ex.: especialidades das clínicas do buscador).
+
+Planilha toda de uma origem só inclui, atualiza e remove registros dessa origem. Os das outras
+origens aparecem no resumo como preservados, e um nome que já existe em outra origem não é duplicado. Planilha mista (ex.: `hapvida_completa`) substitui a rede
+inteira da operadora nas UFs. Medição de 12/12/2026: na Bradesco, os 1.909 registros da ANS são
+exatamente os marcados; nenhum dos 13.690 do buscador é.
 
 ## Segurança
 

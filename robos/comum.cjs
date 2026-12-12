@@ -124,4 +124,24 @@ async function listaMunicipios() {
     return JSON.parse(fs.readFileSync(CACHE_MUNICIPIOS, 'utf8'));
 }
 
-module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal, listaMunicipios };
+// Cidade sem acentos ("SAO PAULO") → grafia do IBGE ("São Paulo"). No DF as fontes trazem regiões
+// administrativas (Gama, Lago Sul...), que viram Brasília. semIbge acumula o que não casou.
+const semAcentos = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+const ALIAS_MUNICIPIOS = { 'RN|ACU': 'Assú', 'PA|SANTA ISABEL DO PARA': 'Santa Izabel do Pará', 'RS|SANTANA DO LIVRAMENTO': "Sant'Ana do Livramento",
+    'RO|ESPIGAO DO OESTE': "Espigão D'Oeste" };
+async function criarMunicipio() {
+    const limpo = s => semAcentos(s).replace(/[-']/g, ' ').replace(/\s+/g, ' ').trim();
+    const ibge = new Map((await listaMunicipios()).map(m => [m.uf + '|' + limpo(m.nome), m.nome]));
+    const semIbge = new Set();
+    const municipio = (uf, cidade) => {
+        if (uf === 'DF') return 'Brasília';
+        const n = ALIAS_MUNICIPIOS[uf + '|' + semAcentos(cidade).trim()] || ibge.get(uf + '|' + limpo(cidade));
+        if (!n) semIbge.add(`${cidade} | ${uf}`);
+        return n || titulo(String(cidade).trim());
+    };
+    // Nome da cidade no IBGE, sem registrar falha (para testar pedaços de texto), ou null.
+    const existe = (uf, cidade) => uf === 'DF' ? 'Brasília' : (ALIAS_MUNICIPIOS[uf + '|' + semAcentos(cidade).trim()] || ibge.get(uf + '|' + limpo(cidade)) || null);
+    return { municipio, semIbge, existe };
+}
+
+module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal, listaMunicipios, criarMunicipio, semAcentos };

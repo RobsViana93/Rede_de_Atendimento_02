@@ -1,12 +1,13 @@
 // Rede de clínicas e laboratórios da Bradesco a partir do "buscador" (.xlsb) baixado do site da operadora
-// (bradescoseguros.com.br › rede de clínicas e consultórios), que bloqueia robôs.
+// (bradescoseguros.com.br › rede de clínicas e consultórios). O arquivo tem link direto na página e é
+// baixado pelo robos/bradesco-buscador.cjs; o reCAPTCHA do site só protege a busca interativa.
 // Uso: node robos/bradesco-clinicas.cjs <arquivo.xlsb>
 'use strict';
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { titulo, salvarColeta, listaMunicipios } = require('./comum.cjs');
+const { titulo, salvarColeta, criarMunicipio } = require('./comum.cjs');
 
 const PYTHON = process.env.PYTHON || 'python';
 const ABA = '27 ufs';
@@ -55,15 +56,7 @@ const pessoa = nome => {
 
 (async () => {
 // Cidade com a grafia do IBGE (o arquivo vem sem acentos: "SAO PAULO" → "São Paulo").
-const ibge = new Map((await listaMunicipios()).map(m => [m.uf + '|' + sem(m.nome).replace(/[-']/g, ' ').replace(/\s+/g, ' '), m.nome]));
-const semIbge = new Set();
-const ALIAS = { 'RN|ACU': 'Assú', 'PA|SANTA ISABEL DO PARA': 'Santa Izabel do Pará', 'RS|SANTANA DO LIVRAMENTO': "Sant'Ana do Livramento" };
-const municipio = (uf, cidade) => {
-    if (uf === 'DF') return 'Brasília'; // o arquivo traz regiões administrativas (Gama, Lago Sul...)
-    const n = ALIAS[uf + '|' + sem(cidade).trim()] || ibge.get(uf + '|' + sem(cidade).replace(/[-']/g, ' ').replace(/\s+/g, ' ').trim());
-    if (!n) semIbge.add(`${cidade} | ${uf}`);
-    return n || titulo(cidade.trim());
-};
+const { municipio, semIbge } = await criarMunicipio();
 const grupos = new Map();
 const fora = { profissional: new Set(), consultorio: new Set(), hospital: new Set() };
 for (const l of dados) {

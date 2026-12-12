@@ -64,6 +64,21 @@ jobs:
         id: hapvida
         continue-on-error: true
         run: node robos/hapvida-unidades.cjs
+      # Clínicas: só processa quando a Bradesco publica um buscador (.xlsb) novo.
+      - name: Bradesco clínicas (buscador)
+        id: buscador
+        continue-on-error: true
+        env:
+          PYTHON: python
+        run: |
+          python -m pip install --quiet pyxlsb==1.0.10
+          node robos/bradesco-buscador.cjs
+      - name: Bradesco laboratórios (PDFs)
+        id: laboratorios
+        continue-on-error: true
+        env:
+          PYTHON: python
+        run: node robos/bradesco-laboratorios.cjs
 
       - name: Índice das coletas
         run: |
@@ -91,7 +106,8 @@ jobs:
       - name: Falhas
         if: >
           steps.amil.outcome == 'failure' || steps.selecionada.outcome == 'failure' ||
-          steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.hapvida.outcome == 'failure'
+          steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.hapvida.outcome == 'failure' ||
+          steps.buscador.outcome == 'failure' || steps.laboratorios.outcome == 'failure'
         run: |
-          echo "Robôs com falha: amil=${{ steps.amil.outcome }} selecionada=${{ steps.selecionada.outcome }} liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Robôs com falha: amil=${{ steps.amil.outcome }} selecionada=${{ steps.selecionada.outcome }} liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }} buscador=${{ steps.buscador.outcome }} laboratorios=${{ steps.laboratorios.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1

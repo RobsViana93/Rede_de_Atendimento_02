@@ -245,14 +245,22 @@
         const ufs = new Set(registros.map(r => r.estado));
         const itens = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean).sort().join('|');
         const clinicaOuLab = t => t === 'clinica' || t === 'laboratorio';
-        const noEscopo = [], foraDoEscopo = [];
+        const noEscopo = [], foraDoEscopo = [], preservados = [];
+        // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans) preserva as clínicas
+        // do buscador; só de outra fonte (bradesco_clinicas) preserva os hospitais da ANS. Planilha mista
+        // (hapvida_completa) substitui a rede inteira da operadora nas UFs.
+        const origens = new Set(registros.map(origemRegistro));
+        const origem = origens.size === 1 ? [...origens][0] : null;
+        const outraOrigem = e => origem !== null && origemRegistro(e) !== origem;
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
-            .forEach(e => (e.operadoras.length === 1 ? noEscopo : foraDoEscopo).push(e));
-        const atuais = indice(noEscopo), usados = new Set();
+            .forEach(e => (e.operadoras.length > 1 ? foraDoEscopo : outraOrigem(e) ? preservados : noEscopo).push(e));
+        const atuais = indice(noEscopo), daOutraOrigem = indice(preservados), usados = new Set();
         const novos = [], alterados = [];
-        let iguais = 0;
+        let iguais = 0, jaNaOutraOrigem = 0;
         registros.forEach(registro => {
             const candidato = (atuais.get(chave(registro)) || []).find(e => !usados.has(e.id));
+            // Mesmo nome, cidade e UF já cadastrado pela outra origem: não duplica.
+            if (!candidato && daOutraOrigem.has(chave(registro))) { jaNaOutraOrigem++; return; }
             if (!candidato) { novos.push(registro); return; }
             usados.add(candidato.id);
             // Nome e cidade casam pela chave normalizada: mantém a grafia (acentos) já cadastrada.
@@ -266,7 +274,20 @@
         });
         const removidos = noEscopo.filter(e => !usados.has(e.id));
         return { ufs: [...ufs].sort(), novos, alterados, removidos, iguais, foraDoEscopo: foraDoEscopo.length,
-            totalAtual: noEscopo.length };
+            preservados: preservados.length, jaNaOutraOrigem, totalAtual: noEscopo.length };
+    }
+    // Registro vindo da ANS: as modalidades são só as que o robô da ANS gera (robos/comum.cjs, hospitalAns).
+    const MODALIDADES_ANS = new Set(['assistencia hospitalar', 'servicos hospitalares', 'servicos de alta complexidade', 'urgencia e emergencia']);
+    function deFonteAns(registro) {
+        const itens = String(registro.modalidades || '').split(',').map(m => normalizar(m).trim()).filter(Boolean);
+        return itens.length > 0 && itens.every(m => MODALIDADES_ANS.has(m));
+    }
+    // Laboratórios e SADT dos PDFs da Bradesco (robos/bradesco-laboratorios.cjs) levam esta modalidade.
+    const MODALIDADE_SADT = 'Exames laboratoriais e de diagnóstico (SADT)';
+    // Origem de um registro: 'ans' (hospitais da ANS), 'sadt' (PDFs de laboratórios) ou 'outra' (demais fontes).
+    function origemRegistro(registro) {
+        if (deFonteAns(registro)) return 'ans';
+        return normalizar(registro.modalidades).trim() === normalizar(MODALIDADE_SADT) ? 'sadt' : 'outra';
     }
     function criarAtualizacao(collection, plano, tamanho = 400) {
         if (!Number.isInteger(tamanho) || tamanho < 1 || tamanho > 400) throw new Error('Tamanho de lote inválido');
@@ -460,5 +481,5 @@
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
         planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin,
-        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas };
+        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, MODALIDADE_SADT, origemRegistro };
 });

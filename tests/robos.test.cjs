@@ -85,3 +85,44 @@ test('lerPortal lê a cópia publicada (poucas leituras) e cai para a coleção 
         assert.ok(pedidos.some(u => u.endsWith(':runQuery')));
     } finally { global.fetch = original; }
 });
+
+test('Bradesco: UF de cada PDF, link do buscador e cidade separada do bairro', () => {
+    const { ufDoArquivo, linksDosPdfs, montarLinhas, separarCidade } = require('../robos/bradesco-laboratorios.cjs');
+    const { linkDoBuscador } = require('../robos/bradesco-buscador.cjs');
+    assert.deepEqual(['CE.pdf', 'SADT_BA2.pdf', 'PR - SADT.pdf', 'Lista de laboratórios - RJ.pdf', 'REGIONAL GO I - Laboratórios.pdf',
+        'REGIONAL NOSP - Laboratórios.pdf', 'RIO+ - Laboratórios.pdf', 'SAO PAULO+ - Laboratórios.pdf', 'manual.pdf'].map(ufDoArquivo),
+        ['CE', 'BA', 'PR', 'RJ', 'GO', 'SP', 'RJ', 'SP', null]);
+    const html = '<a href="/wcm/connect/abc/CE.pdf?MOD=AJPERES&amp;CACHEID=1">CE</a><a href="/wcm/connect/abc/CE.pdf?MOD=AJPERES&amp;CACHEID=1">de novo</a>' +
+        '<a href="/wcm/connect/x/buscador-gr-set_26.xlsb?MOD=AJPERES&amp;CACHEID=9">buscador</a>';
+    const pdfs = linksDosPdfs(html);
+    assert.equal(pdfs.length, 1);
+    assert.equal(pdfs[0].url, 'https://www.bradescoseguros.com.br/wcm/connect/abc/CE.pdf?MOD=AJPERES&CACHEID=1');
+    assert.deepEqual(linkDoBuscador(html), { arquivo: 'buscador-gr-set_26.xlsb',
+        url: 'https://www.bradescoseguros.com.br/wcm/connect/x/buscador-gr-set_26.xlsb?MOD=AJPERES&CACHEID=9' });
+    const ibge = { 'MS|AGUA CLARA': 'Água Clara', 'MS|CAMPO GRANDE': 'Campo Grande' };
+    const existe = (uf, c) => ibge[uf + '|' + c.toUpperCase()] || null;
+    assert.equal(separarCidade('MS', 'AGUA CLARA JARDIM NOVA AGUA CLARA', existe), 'Água Clara');
+    assert.equal(separarCidade('MS', 'DOURADOS', existe), null);
+    const { linhas, fora } = montarLinhas([
+        { uf: 'MS', registros: [{ cidade: 'CAMPO GRANDE VILA X', nome: 'LAB ALFA', planos: ['FLEX', 'PREMIUM'] },
+            { cidade: 'CAMPO GRANDE', nome: 'HOSPITAL BETA', planos: ['PREMIUM'] }] },
+        { uf: 'MS', registros: [{ cidade: 'CAMPO GRANDE', nome: 'LAB ALFA', planos: ['REGIONAL NOSP'] }] }
+    ], (uf, c) => c, existe);
+    assert.deepEqual(linhas.map(l => [l.Nome, l.Cidade, l.Tipo, l.Planos, l.Modalidades]), [
+        ['LAB ALFA', 'Campo Grande', 'laboratorio', 'Nacional Flex, Premium, Regional NOSP', 'Exames laboratoriais e de diagnóstico (SADT)']]);
+    assert.equal(fora.size, 1);
+});
+
+test('atualizar a rede: laboratórios dos PDFs são uma terceira origem', () => {
+    const RedeData = require('../rede-data.js');
+    const reg = (id, nome, modalidades) => ({ id, nome, estado: 'MS', cidade: 'Campo Grande', tipo: 'clinica', operadoras: ['bradesco'], modalidades, planos: 'Premium' });
+    const existentes = [reg('h', 'Hospital', 'Assistência Hospitalar'), reg('c', 'Clínica', 'Cardiologia'),
+        reg('l1', 'Lab Antigo', RedeData.MODALIDADE_SADT), reg('l2', 'Lab Mantido', RedeData.MODALIDADE_SADT)];
+    const planilha = ['Lab Mantido', 'Lab Novo', 'Clínica'].map(nome => ({ nome, estado: 'MS', cidade: 'Campo Grande', tipo: 'laboratorio',
+        operadoras: ['bradesco'], modalidades: RedeData.MODALIDADE_SADT, planos: 'Premium' }));
+    const p = RedeData.calcularAtualizacao(existentes, planilha, 'bradesco');
+    assert.deepEqual(p.removidos.map(e => e.id), ['l1']);
+    assert.deepEqual(p.novos.map(r => r.nome), ['Lab Novo']);
+    assert.equal(p.preservados, 2);
+    assert.equal(p.jaNaOutraOrigem, 1);
+});
