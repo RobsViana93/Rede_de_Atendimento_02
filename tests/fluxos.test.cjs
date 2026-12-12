@@ -37,7 +37,7 @@ function ambiente(publico = false) {
         getElementById: el,
         querySelector: selector => selector.startsWith('[data-tab=') ? tabs.find(t => selector.includes(t.dataset.tab)) : el(selector),
         querySelectorAll: selector => selector === '.tab-btn' ? tabs : selector === '.tab-content' ? [] :
-            selector === '.operadora-checkbox input' ? operadores : [],
+            selector === '.op-cartao input' ? operadores : [],
         createElement: () => new Elemento(),
         addEventListener: (type, fn) => { eventos[type] = fn; },
         body: { insertAdjacentHTML: (_, html) => {

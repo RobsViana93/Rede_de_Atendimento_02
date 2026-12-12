@@ -27,7 +27,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const loading = document.getElementById('loading');
     const noResults = document.getElementById('noResults');
     const resultSummary = document.getElementById('resultSummary');
-    const checkboxes = document.querySelectorAll('.operadora-checkbox input');
+    const checkboxes = document.querySelectorAll('.op-cartao input');
+    const planoFilter = document.getElementById('planoFilter');
+    const planoAjuda = document.getElementById('planoAjuda');
+    const filtrosAplicados = document.getElementById('filtrosAplicados');
     const clearBtn = document.getElementById('clearBtn');
     const searchBtn = document.getElementById('searchBtn');
     const limparTexto = document.getElementById('limparTexto');
@@ -102,11 +105,67 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- ATUALIZA ESTADO VISUAL DOS CHECKBOXES ---
     function atualizarCheckboxVisuals() {
-        document.querySelectorAll('.operadora-checkbox').forEach(item => {
+        document.querySelectorAll('.op-cartao').forEach(item => {
             const input = item.querySelector('input[type="checkbox"]');
             item.classList.toggle('selected', input.checked);
         });
+        atualizarPlanos();
     }
+
+    // --- PLANO: só com uma operadora marcada (os planos são de cada operadora) ---
+    let catalogoBusca = null, catalogoDe = null;
+    function atualizarPlanos() {
+        if (!planoFilter) return;
+        const marcadas = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
+        const anterior = planoFilter.value;
+        if (catalogoDe !== dadosHospitais) { catalogoBusca = RedeData.catalogoPlanos(dadosHospitais); catalogoDe = dadosHospitais; }
+        const planos = marcadas.length === 1 ? (catalogoBusca[marcadas[0]] || []) : [];
+        planoFilter.innerHTML = '<option value="">Todos os planos</option>' +
+            planos.map(p => `<option value="${escaparHTML(p.plano)}">${escaparHTML(p.plano)}</option>`).join('');
+        planoFilter.disabled = !planos.length;
+        planoFilter.value = planos.some(p => p.plano === anterior) ? anterior : '';
+        if (planoAjuda) planoAjuda.textContent = marcadas.length !== 1
+            ? 'Deixe só uma operadora marcada para escolher o plano.'
+            : planos.length ? 'Mostra só os locais que atendem o plano escolhido.'
+            : 'Esta operadora não informa os planos na base.';
+    }
+
+    // --- ETIQUETAS DOS FILTROS APLICADOS (cada uma remove o seu filtro) ---
+    function filtrosAtivos() {
+        const lista = [];
+        const texto = searchInput.value.trim();
+        if (texto) lista.push(['texto', '“' + texto + '”']);
+        if (tipoFilter && tipoFilter.value) lista.push(['tipo', getTipoNome(tipoFilter.value)]);
+        if (estadoFilter && estadoFilter.value) lista.push(['estado', estadoFilter.options[estadoFilter.selectedIndex].text]);
+        const marcadas = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
+        if (marcadas.length && marcadas.length < checkboxes.length)
+            lista.push(['operadoras', marcadas.length <= 2 ? marcadas.map(getOperadoraNome).join(' e ') : marcadas.length + ' operadoras']);
+        if (planoFilter && planoFilter.value) lista.push(['plano', 'Plano ' + planoFilter.value]);
+        return lista;
+    }
+    function mostrarFiltrosAplicados() {
+        if (!filtrosAplicados) return;
+        const lista = filtrosAtivos();
+        filtrosAplicados.classList.toggle('hidden', !lista.length);
+        filtrosAplicados.innerHTML = lista.length ? '<span class="filtros-aplicados-titulo">Filtros:</span>' + lista.map(([chave, texto]) =>
+            `<button type="button" class="filtro-chip" data-remover="${chave}" aria-label="Remover filtro: ${escaparHTML(texto)}">` +
+            `${escaparHTML(texto)} <i class="fas fa-xmark" aria-hidden="true"></i></button>`).join('') : '';
+    }
+    function removerFiltro(chave) {
+        if (chave === 'texto') searchInput.value = '';
+        if (chave === 'tipo' && tipoFilter) tipoFilter.value = '';
+        if (chave === 'estado' && estadoFilter) estadoFilter.value = '';
+        if (chave === 'plano' && planoFilter) planoFilter.value = '';
+        if (chave === 'operadoras') { checkboxes.forEach(cb => cb.checked = true); atualizarCheckboxVisuals(); }
+        realizarBusca();
+    }
+    if (filtrosAplicados) filtrosAplicados.addEventListener('click', evento => {
+        const chip = evento.target.closest && evento.target.closest('[data-remover]');
+        if (!chip) return;
+        removerFiltro(chip.dataset.remover);
+        const proximo = filtrosAplicados.querySelector('[data-remover]');
+        (proximo || searchInput).focus();
+    });
 
     // --- LÓGICA DE BUSCA E RENDERIZAÇÃO ---
     // "×" no campo só com texto; "Limpar filtros" só com algum filtro ativo, com a quantidade.
@@ -115,7 +174,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (limparTexto) limparTexto.classList.toggle('hidden', !texto);
         if (!clearBtn) return;
         const ativos = [texto, tipoFilter && tipoFilter.value, estadoFilter && estadoFilter.value,
-            Array.from(checkboxes).some(cb => !cb.checked)].filter(Boolean).length;
+            Array.from(checkboxes).some(cb => !cb.checked), planoFilter && planoFilter.value].filter(Boolean).length;
         clearBtn.classList.toggle('hidden', !ativos);
         if (clearCount) clearCount.textContent = ativos ? String(ativos) : '';
         clearBtn.setAttribute('aria-label', 'Limpar filtros (' + ativos + (ativos === 1 ? ' ativo)' : ' ativos)'));
@@ -123,10 +182,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function realizarBusca() {
         atualizarLimpar();
+        mostrarFiltrosAplicados();
         const termo = normalizar(searchInput.value.trim());
         const filtros = Array.from(checkboxes).filter(cb => cb.checked).map(cb => cb.id);
         const tipoSelecionado = tipoFilter ? tipoFilter.value : '';
         const estadoSelecionado = estadoFilter ? estadoFilter.value.toUpperCase() : '';
+        const coluna = planoFilter && planoFilter.value && filtros.length === 1 ? { operadora: filtros[0], plano: planoFilter.value } : null;
 
         if (filtros.length === 0) {
             resultadosFiltrados = [];
@@ -162,7 +223,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const matchEstado = !estadoSelecionado ||
                 normalizar(h.estado).slice(0, 2) === normalizar(estadoSelecionado);
 
-            return matchTermo && matchOperadoras && matchTipo && matchEstado;
+            const matchPlano = !coluna || !!RedeData.cobertura(h, coluna);
+
+            return matchTermo && matchOperadoras && matchTipo && matchEstado && matchPlano;
         });
 
         // Ordenação alfabética para melhor experiência
@@ -325,6 +388,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : 'Dados atualizados às ' + new Date().toLocaleTimeString('pt-BR');
         }
         mostrarOperadorasAtualizadas(dadosHospitais.operadorasAtualizadas || {});
+        atualizarPlanos();
         if (comparador && !comparador.classList.contains('hidden')) prepararComparador();
 
         if (dadosHospitais.length > 0) {
@@ -480,6 +544,7 @@ document.addEventListener('DOMContentLoaded', () => {
             checkboxes.forEach(cb => cb.checked = true);
             if (tipoFilter) tipoFilter.value = '';
             if (estadoFilter) estadoFilter.value = '';
+            if (planoFilter) planoFilter.value = '';
             atualizarCheckboxVisuals();
             realizarBusca();
             searchInput.focus();
@@ -487,6 +552,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (tipoFilter) tipoFilter.addEventListener('change', realizarBusca);
+    if (planoFilter) planoFilter.addEventListener('change', realizarBusca);
     if (estadoFilter) estadoFilter.addEventListener('change', realizarBusca);
 
     // --- EXPORTAÇÃO PARA EXCEL (SheetJS carregado só no primeiro uso) ---

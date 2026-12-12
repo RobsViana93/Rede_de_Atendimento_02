@@ -101,46 +101,61 @@
 
                     <div class="filter-group">
                         <div class="filter-group-header">
-                            <label id="lblOperadoras">Filtrar por operadora:</label>
+                            <h2 id="lblOperadoras" class="filter-titulo">Operadoras <small>toque no logo para incluir ou tirar</small></h2>
                             <div class="filter-quick-actions">
-                                <button type="button" id="allOperators" class="quick-action-btn"><i class="fas fa-check-double"></i> Todas</button>
-                                <button type="button" id="noneOperators" class="quick-action-btn"><i class="fas fa-times-circle"></i> Nenhuma</button>
+                                <button type="button" id="allOperators" class="link-acao">Selecionar todas</button>
+                                <button type="button" id="noneOperators" class="link-acao">Desmarcar todas</button>
                             </div>
                         </div>
-                        <div class="checkbox-group operadoras-group" role="group" aria-labelledby="lblOperadoras">
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="amil">
+                        <div class="op-cartoes" role="group" aria-labelledby="lblOperadoras">
+                            <label class="op-cartao selected" data-operadora="amil">
                                 <input type="checkbox" id="amil" checked>
-                                <span class="checkmark amil"></span>
-                                <span class="operadora-label">Amil</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/amil.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Amil</span>
                             </label>
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="amil-selecionada">
+                            <label class="op-cartao selected" data-operadora="amil-selecionada">
                                 <input type="checkbox" id="amil-selecionada" checked>
-                                <span class="checkmark amil-selecionada"></span>
-                                <span class="operadora-label">Amil Selecionada</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/amil.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Amil Selecionada</span>
                             </label>
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="bradesco">
+                            <label class="op-cartao selected" data-operadora="bradesco">
                                 <input type="checkbox" id="bradesco" checked>
-                                <span class="checkmark bradesco"></span>
-                                <span class="operadora-label">Bradesco</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/bradesco.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Bradesco</span>
                             </label>
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="sulamerica">
+                            <label class="op-cartao selected" data-operadora="sulamerica">
                                 <input type="checkbox" id="sulamerica" checked>
-                                <span class="checkmark sulamerica"></span>
-                                <span class="operadora-label">Sul América</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/sulamerica.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Sul América</span>
                             </label>
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="hapvida">
+                            <label class="op-cartao selected" data-operadora="hapvida">
                                 <input type="checkbox" id="hapvida" checked>
-                                <span class="checkmark hapvida"></span>
-                                <span class="operadora-label">Hapvida</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/hapvida.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Hapvida</span>
                             </label>
-                            <label class="checkbox-item operadora-checkbox selected" data-operadora="liv-saude">
+                            <label class="op-cartao selected" data-operadora="liv-saude">
                                 <input type="checkbox" id="liv-saude" checked>
-                                <span class="checkmark liv-saude"></span>
-                                <span class="operadora-label">Liv Saúde</span>
+                                <span class="op-cartao-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                                <span class="op-cartao-logo"><img src="img/operadoras/liv-saude.svg" alt="" width="120" height="36"></span>
+                                <span class="op-cartao-nome">Liv Saúde</span>
                             </label>
                         </div>
+                        <div class="plano-filtro">
+                            <div class="adv-group">
+                                <label for="planoFilter">Plano <span class="opcional">(opcional)</span></label>
+                                <select id="planoFilter" disabled aria-describedby="planoAjuda">
+                                    <option value="">Todos os planos</option>
+                                </select>
+                            </div>
+                            <p id="planoAjuda" class="plano-ajuda">Deixe só uma operadora marcada para escolher o plano.</p>
+                        </div>
+                        <p class="aviso-cobertura"><i class="fas fa-circle-info" aria-hidden="true"></i> A rede pode variar conforme produto, contrato e acomodação. Confirme a cobertura antes do atendimento.</p>
                     </div>
-
                 </div>
             </section>
 
@@ -150,6 +165,7 @@
                     <button type="button" id="refreshDataBtn" class="quick-action-btn">Atualizar dados</button>
                 </div>
                 <p id="operadorasAtualizadas" class="operadoras-atualizadas hidden"></p>
+                <div id="filtrosAplicados" class="filtros-aplicados hidden" role="group" aria-label="Filtros aplicados"></div>
                 <div id="resultSummary" class="result-summary hidden"></div>
 
                 <div id="loading" class="loading hidden">

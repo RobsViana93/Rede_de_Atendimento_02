@@ -311,6 +311,15 @@ test('comparação de planos: junta o mesmo estabelecimento entre operadoras e t
     assert.equal(R.comparar(dados, colunas.slice(0, 2), { estado: 'RJ', somenteTodas: true }).linhas.length, 1);
 });
 
+test('filtro de plano da busca: plano exato, observação de acomodação e "todos os planos"', () => {
+    const R = require('../rede-data.js');
+    const ouro = { operadora: 'amil', plano: 'ouro' };
+    assert.deepEqual(R.cobertura({ operadoras: ['amil'], planos: 'Ouro (apenas acomodação QP), Prata' }, ouro), { obs: 'apenas acomodação QP' });
+    assert.deepEqual(R.cobertura({ operadoras: ['amil'], planos: 'Todos os planos da Amil' }, ouro), { obs: 'todos os planos' });
+    assert.equal(R.cobertura({ operadoras: ['amil'], planos: 'Prata' }, ouro), null);
+    assert.equal(R.cobertura({ operadoras: ['bradesco'], planos: 'Ouro' }, ouro), null);
+});
+
 test('comparação: núcleo do nome junta as grafias de cada operadora, sem misturar hospital e clínica', () => {
     const R = require('../rede-data.js');
     const reg = (nome, op, tipo = 'hospital') => ({ nome, estado: 'CE', cidade: 'Fortaleza', tipo, operadoras: [op], planos: 'P' });
