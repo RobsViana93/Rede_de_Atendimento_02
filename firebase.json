@@ -29,6 +29,8 @@
       ".claude/**",
       ".github/**",
       "CLAUDE.md",
+      "DESIGN.md",
+      "mockup-portal.html",
       "download"
     ],
     "headers": [
