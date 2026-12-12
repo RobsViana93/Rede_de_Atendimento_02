@@ -12,23 +12,27 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
-<body>
+<body class="pagina-publica">
     <a href="#conteudo" class="skip-link">Pular para o conteúdo</a>
 
     <!-- Barra superior institucional -->
     <div class="topbar">
         <div class="topbar-inner">
             <span class="topbar-brand"><i class="fas fa-shield-heart"></i> Rede de Atendimento — Planos de Saúde</span>
+            <a href="admin.html" class="topbar-link topbar-acesso" title="Acesso Restrito" aria-label="Acesso Restrito">
+                <i class="fas fa-lock" aria-hidden="true"></i> <span>Acesso Restrito</span>
+            </a>
+        </div>
+    </div>
+    <div class="aviso-topo" role="note">
+        <div class="aviso-topo-inner">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <p><strong>Importante:</strong> as informações da rede credenciada são fornecidas pelas operadoras e podem sofrer alterações. Confirme sempre com a operadora antes de agendamentos.</p>
         </div>
     </div>
 
     <div class="container">
         <header class="header header-public">
-            <div class="hero-badges">
-                <span class="hero-badge"><i class="fas fa-database"></i> Base atualizada</span>
-                <span class="hero-badge"><i class="fas fa-bolt"></i> Busca instantânea</span>
-                <span class="hero-badge"><i class="fas fa-mobile-screen"></i> 100% responsivo</span>
-            </div>
             <div class="logo">
                 <div class="logo-icon">
                     <i class="fas fa-hospital-alt"></i>
@@ -36,22 +40,8 @@
                 <h1>Rede de Atendimento</h1>
             </div>
             <p class="subtitle">
-                Encontre <strong>hospitais, clínicas e laboratórios credenciados</strong> dos principais
-                planos de saúde com rapidez e praticidade.
+                Consulte <strong>hospitais, clínicas e laboratórios credenciados</strong> de 6 redes de planos de saúde.
             </p>
-            <div class="operadora-strip" aria-label="Operadoras disponíveis">
-                <span class="strip-item amil">Amil</span>
-                <span class="strip-sep">•</span>
-                <span class="strip-item amil-selecionada">Amil Selecionada</span>
-                <span class="strip-sep">•</span>
-                <span class="strip-item bradesco">Bradesco</span>
-                <span class="strip-sep">•</span>
-                <span class="strip-item sulamerica">Sul América</span>
-                <span class="strip-sep">•</span>
-                <span class="strip-item hapvida">Hapvida</span>
-                <span class="strip-sep">•</span>
-                <span class="strip-item liv-saude">Liv Saúde</span>
-            </div>
         </header>
 
         <main class="main-content" id="conteudo">
@@ -67,26 +57,48 @@
             <div id="painelBusca" role="tabpanel" aria-labelledby="abaBusca">
             <section class="search-section" aria-label="Busca de estabelecimentos">
                 <div class="search-box">
+                    <label for="searchInput" class="search-label">Nome do estabelecimento ou cidade</label>
                     <div class="search-input-wrapper">
                         <i class="fas fa-search search-icon" aria-hidden="true"></i>
                         <input
                             type="text"
                             id="searchInput"
-                            placeholder="Digite o nome do hospital, clínica, laboratório ou cidade..."
+                            placeholder="Hospital, clínica ou cidade"
                             autocomplete="off"
-                            aria-label="Campo de busca"
                             >
+                        <button type="button" id="limparTexto" class="limpar-texto hidden" aria-label="Apagar o texto da busca" title="Apagar o texto">
+                            <i class="fas fa-xmark" aria-hidden="true"></i>
+                        </button>
                         <button id="searchBtn" class="search-btn" aria-label="Buscar">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
-                    <button id="clearBtn" class="clear-btn" title="Limpar pesquisa">
-                        <i class="fas fa-times"></i>
-                        Limpar
-                    </button>
                 </div>
 
                 <div class="filters">
+                    <div class="filtros-principais">
+                        <div class="adv-group">
+                            <label for="tipoFilter">Tipo de estabelecimento</label>
+                            <select id="tipoFilter">
+                                <option value="">Todos os tipos</option>
+                                <option value="hospital">Hospital</option>
+                                <option value="clinica">Clínica</option>
+                                <option value="laboratorio">Laboratório</option>
+                            </select>
+                        </div>
+                        <div class="adv-group">
+                            <label for="estadoFilter">Estado (UF)</label>
+                            <select id="estadoFilter">
+                                <option value="">Todos os estados</option>
+                                <option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option><option value="BA">Bahia</option><option value="CE">Ceará</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option><option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option><option value="MG">Minas Gerais</option><option value="PA">Pará</option><option value="PB">Paraíba</option><option value="PR">Paraná</option><option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RJ">Rio de Janeiro</option><option value="RN">Rio Grande do Norte</option><option value="RS">Rio Grande do Sul</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option><option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option>
+                            </select>
+                        </div>
+                        <button type="button" id="clearBtn" class="clear-btn hidden">
+                            <i class="fas fa-rotate-left" aria-hidden="true"></i> Limpar filtros
+                            <span id="clearCount" class="clear-count" aria-hidden="true"></span>
+                        </button>
+                    </div>
+
                     <div class="filter-group">
                         <div class="filter-group-header">
                             <label id="lblOperadoras">Filtrar por operadora:</label>
@@ -129,33 +141,6 @@
                         </div>
                     </div>
 
-                    <!-- Filtros avançados -->
-                    <div class="advanced-filters">
-                        <button type="button" id="toggleAdvanced" class="toggle-advanced-btn" aria-expanded="false" aria-controls="advancedContent">
-                            <span><i class="fas fa-sliders"></i> Filtros avançados</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </button>
-                        <div id="advancedContent" class="advanced-filters-content hidden">
-                            <div class="form-row-adv">
-                                <div class="adv-group">
-                                    <label for="tipoFilter">Tipo de estabelecimento:</label>
-                                    <select id="tipoFilter">
-                                        <option value="">Todos os tipos</option>
-                                        <option value="hospital">Hospital</option>
-                                        <option value="clinica">Clínica</option>
-                                        <option value="laboratorio">Laboratório</option>
-                                    </select>
-                                </div>
-                                <div class="adv-group">
-                                    <label for="estadoFilter">Estado (UF):</label>
-                                    <select id="estadoFilter">
-                                        <option value="">Todos os estados</option>
-                                        <option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option><option value="BA">Bahia</option><option value="CE">Ceará</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option><option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option><option value="MG">Minas Gerais</option><option value="PA">Pará</option><option value="PB">Paraíba</option><option value="PR">Paraná</option><option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RJ">Rio de Janeiro</option><option value="RN">Rio Grande do Norte</option><option value="RS">Rio Grande do Sul</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option><option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </section>
 
@@ -222,11 +207,6 @@
         <footer class="footer footer-public">
             <p>&copy; 2026 Rede de Atendimento. Todos os direitos reservados.</p>
             <p class="footer-note">As informações da rede credenciada são fornecidas pelas operadoras e podem sofrer alterações. Confirme sempre com a operadora antes de agendamentos.</p>
-            <div class="footer-admin">
-                <a href="admin.html" class="footer-admin-link" title="Acesso Restrito">
-                    <i class="fas fa-lock"></i> Acesso Restrito
-                </a>
-            </div>
         </footer>
     </div>
 
