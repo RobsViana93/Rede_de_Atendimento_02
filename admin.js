@@ -165,8 +165,28 @@ function criarModalDuplicatas(duplicatas, callback) {
         let reiniciarSessaoAdmin = () => {};
         let uidSessao = null;
 
+        // Sessão só desta aba: fechar a aba ou o navegador exige login de novo. Recarregar a página mantém a
+        // sessão (necessário para "Retomar Upload"). A marca abaixo também derruba sessões antigas que o
+        // navegador guardou de forma permanente antes desta mudança.
+        const MARCA_LOGIN = 'adminLoginNestaAba';
+        const temSessaoDaAba = typeof sessionStorage !== 'undefined';
+        const marcarLogin = ligado => { if (!temSessaoDaAba) return; if (ligado) sessionStorage.setItem(MARCA_LOGIN, '1'); else sessionStorage.removeItem(MARCA_LOGIN); };
+        const persistenciaPronta = firebase.auth.Auth && firebase.auth.Auth.Persistence
+            ? auth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(e => console.warn('Persistência da sessão:', e))
+            : Promise.resolve();
+        function limparCamposLogin() {
+            const senha = document.getElementById('password');
+            if (senha) { senha.value = ''; senha.type = 'password'; }
+            const olho = document.querySelector('#togglePasswordBtn i');
+            if (olho) { olho.classList.remove('fa-eye-slash'); olho.classList.add('fa-eye'); }
+        }
+
         // Verificar autenticação
         auth.onAuthStateChanged(async (user) => {
+            if (user && temSessaoDaAba && !sessionStorage.getItem(MARCA_LOGIN)) {
+                await auth.signOut(); // sessão que não foi aberta com e-mail e senha nesta aba
+                return;
+            }
             if (user) {
                 // Só contas com documento em admins/{uid} (criado no console do Firebase) administram.
                 let autorizado = false;
@@ -189,6 +209,8 @@ function criarModalDuplicatas(duplicatas, callback) {
                 if (uidSessao !== user.uid) { uidSessao = user.uid; reiniciarSessaoAdmin(); }
             } else {
                 // Usuário não logado - mostrar login
+                marcarLogin(false);
+                limparCamposLogin();
                 uidSessao = null;
                 reiniciarSessaoAdmin();
                 loginOverlay.style.display = 'flex';
@@ -231,8 +253,12 @@ function criarModalDuplicatas(duplicatas, callback) {
             errorMessage.style.display = 'none';
 
             try {
+                await persistenciaPronta;
+                marcarLogin(true); // antes do login: o aviso de "logado" chega antes do fim do await
                 await auth.signInWithEmailAndPassword(email, password);
+                limparCamposLogin(); // a senha não fica no campo escondido enquanto o painel está aberto
             } catch (error) {
+                marcarLogin(false);
                 console.error("Erro de autenticação:", error);
                 errorMessage.textContent = RedeData.mensagemErroLogin(error, window.location.hostname);
                 errorMessage.style.display = 'block';
