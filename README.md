@@ -167,15 +167,16 @@ Duplicatas existentes são preservadas para revisão manual.
 
 ## Atualização semanal das redes (robôs)
 
-`robos/amil.cjs` coleta o resumo da rede PME em kitcorretoramil.com.br (Linha Amil
-ou, com o argumento `selecionada`, Linha Selecionada), sem dependências npm, e grava
-em `robos/saida/<operadora>/` (fora do Git e do deploy; uma pasta por operadora) a planilha no formato de importação, um
-JSON e um relatório com o que entrou, saiu ou mudou desde a coleta anterior. Sem UFs
-coleta as 27; `node robos/amil.cjs selecionada RJ` coleta só as informadas. Na
-Selecionada valem os planos exibidos no site (S380, S450, S750); a coluna oculta S80
-é ignorada. Os códigos (H, PS, M...) viram os nomes da legenda;
-`*`/`**` indicam acomodação apenas QP/QC no plano; laboratórios e clínicas recebem
-Tipo `clinica` e Modalidade `Clínica/Laboratório`.
+Os robôs gravam em `robos/saida/<operadora>/` (fora do Git e do deploy; uma pasta por operadora)
+a planilha no formato de importação, um JSON e um relatório com o que entrou, saiu ou mudou desde a
+coleta anterior.
+
+Amil e Amil Selecionada vêm dos dados abertos da ANS (registro 326305, ver `robos/ans.cjs`): só
+hospitais, sem laboratórios e clínicas, que a ANS não publica. A Linha Amil fica com os hospitais dos
+planos Bronze, Prata, Ouro, Platinum e Platinum Mais; a Selecionada, com os dos planos S380, S450 e S750.
+
+Nenhum robô inclui profissionais pessoa física: nomes de pessoa são descartados por
+`nomeDePessoa` (`robos/comum.cjs`), com os prenomes de `robos/prenomes.json`, e listados no relatório.
 
 `robos/hapvida-unidades.cjs` coleta a rede própria do grupo Hapvida (Hapvida, NotreDame,
 Clinipam, Minas e Porto Alegre) pela API pública da página de unidades
@@ -263,7 +264,7 @@ com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
 O workflow `.github/workflows/robos.yml` roda toda segunda às 7h (Brasília) e também sob demanda
 (Actions → Robôs semanais → Run workflow; a opção "Reprocessar a ANS" força o `--forcar`).
-Executa Amil, Amil Selecionada, Liv Saúde, ANS (Bradesco, Hapvida e SulAmérica), rede própria
+Executa Liv Saúde, ANS (Amil, Amil Selecionada, Bradesco, Hapvida e SulAmérica), rede própria
 Hapvida, clínicas da Bradesco (buscador) e laboratórios da Bradesco (PDFs); a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
 (o GitHub avisa por e-mail quem configurou o agendamento). Nada é gravado no Firestore.
 

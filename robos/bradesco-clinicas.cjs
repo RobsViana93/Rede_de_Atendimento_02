@@ -7,7 +7,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { titulo, salvarColeta, criarMunicipio } = require('./comum.cjs');
+const { titulo, salvarColeta, criarMunicipio, nomeDePessoa } = require('./comum.cjs');
 
 const PYTHON = process.env.PYTHON || 'python';
 const ABA = '27 ufs';
@@ -18,8 +18,6 @@ const PLANOS = {
     'NACIONAL III': 'Nacional III', 'NACIONAL PLUS': 'Nacional Plus', 'PREMIUM': 'Premium'
 };
 const sem = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
-// Palavras de estabelecimento: com elas o nome não é de uma pessoa, mesmo começando por um prenome.
-const INSTITUICAO = /\b(CL|CLI|CLIN\w*|CTO|CENTRO|INST\w*|LAB\w*|LTDA|S\/?S|ME|EPP|EIRELI|SERVICOS?|ASSOC\w*|GRUPO|NUCLEO|ESPACO|CASA|SOCIEDADE|POLICLIN\w*|UNIDADE|FUNDACAO|DIAGNOST\w*|IMAGEM|SAUDE|MEDICOS|ESPECIALIDADES|INTEGRAD\w*|COOP\w*|COMPLEXO|ODONTO\w*)\b/;
 const HOSPITAL = /\b(HOSP\w*|MATERNIDADE|SANTA CASA)\b/;
 const LABORATORIO = /\b(LAB\w*|ANALISES|PATOLOG\w*|DIAGNOST\w*|IMAGEM|RADIOLOG\w*|TOMOGRAF\w*|ULTRASSON\w*|RESSONANCIA)\b/;
 const ESPECIALIDADES_LAB = new Set(['Análises clínicas', 'Patologia', 'Radiologia e Diagnóstico por Imagem',
@@ -43,16 +41,12 @@ if (desconhecidas.length) throw new Error(`Colunas de plano novas (mapeie em PLA
 // servem para reconhecer consultórios de pessoa física cadastrados com código de clínica.
 const codigo = l => String(l[cCod]).replace(/\.0$/, '');
 const pf = dados.filter(l => codigo(l).length >= 7);
-const prenomes = new Map();
+const contagem = new Map();
 for (const l of new Map(pf.map(l => [codigo(l), l])).values()) {
-    const p = sem(l[cNome]).split(/\s+/)[0]; prenomes.set(p, (prenomes.get(p) || 0) + 1);
+    const p = sem(l[cNome]).split(/\s+/)[0]; contagem.set(p, (contagem.get(p) || 0) + 1);
 }
-const pessoa = nome => {
-    const n = sem(nome).replace(/[.]/g, ' ');
-    if (INSTITUICAO.test(n)) return false;
-    const [primeiro] = n.split(/\s+/);
-    return /^(DR|DRA|PROF|PROFA)$/.test(primeiro) || (prenomes.get(primeiro) || 0) >= 2;
-};
+const prenomes = new Set([...require('./prenomes.json'), ...[...contagem].filter(([, n]) => n >= 2).map(([p]) => p)]);
+const pessoa = nome => nomeDePessoa(nome, prenomes);
 
 (async () => {
 // Cidade com a grafia do IBGE (o arquivo vem sem acentos: "SAO PAULO" → "São Paulo").

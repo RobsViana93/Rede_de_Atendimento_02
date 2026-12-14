@@ -113,6 +113,15 @@ test('Bradesco: UF de cada PDF, link do buscador e cidade separada do bairro', (
     assert.equal(fora.size, 1);
 });
 
+test('Bradesco: laboratórios com nome de pessoa física ficam de fora', () => {
+    const { montarLinhas } = require('../robos/bradesco-laboratorios.cjs');
+    const nomes = ['DR. JOAO SILVA', 'MARIA DAS GRACAS SANTOS', 'MARIA CLINICA DA MULHER', 'SERGIO FRANCO - TIJUCA', 'CITOLAB'];
+    const { linhas, pessoas } = montarLinhas([{ uf: 'RJ', registros: nomes.map(nome => ({ cidade: 'RIO', nome, planos: ['PREMIUM'] })) }],
+        (uf, c) => c);
+    assert.deepEqual(linhas.map(l => l.Nome).sort(), ['CITOLAB', 'MARIA CLINICA DA MULHER', 'SERGIO FRANCO - TIJUCA']);
+    assert.equal(pessoas.size, 2);
+});
+
 test('atualizar a rede: laboratórios dos PDFs são uma terceira origem', () => {
     const RedeData = require('../rede-data.js');
     const reg = (id, nome, modalidades) => ({ id, nome, estado: 'MS', cidade: 'Campo Grande', tipo: 'clinica', operadoras: ['bradesco'], modalidades, planos: 'Premium' });

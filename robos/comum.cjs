@@ -9,6 +9,20 @@ const CABECALHOS = ['Nome', 'Estado', 'Cidade', 'Tipo', 'Operadoras', 'Modalidad
 const titulo = s => String(s).toLowerCase().replace(/(^|[\s\-/(])(\p{L})/gu, (m, a, b) => a + b.toUpperCase())
     .replace(/\b(De|Da|Do|Das|Dos|E)\b/g, w => w.toLowerCase());
 
+// LGPD: o portal lista estabelecimentos, não profissionais (pessoa física).
+// Palavras de estabelecimento: com elas o nome não é de uma pessoa, mesmo começando por um prenome.
+const INSTITUICAO = /\b(CL|CLI|CLIN\w*|CTO|CENTRO|INST\w*|LAB\w*|LTDA|S\/?S|ME|EPP|EIRELI|SERVICOS?|ASSOC\w*|GRUPO|NUCLEO|ESPACO|CASA|SOCIEDADE|POLICLIN\w*|UNIDADE|FUNDACAO|DIAGNOST\w*|IMAGEM|SAUDE|MEDICOS|ESPECIALIDADES|INTEGRAD\w*|COOP\w*|COMPLEXO|ODONTO\w*)\b/;
+// Redes com nome de pessoa que são empresas.
+const MARCAS = /^(SERGIO FRANCO|HERMES PARDINI|FATIMA (DIGITAL|EMPRESARIAL)|DR CARDIO)\b/;
+// Prenomes que aparecem 2+ vezes entre os profissionais do buscador da Bradesco (só primeiros nomes).
+const PRENOMES = new Set(require('./prenomes.json'));
+function nomeDePessoa(nome, prenomes = PRENOMES) {
+    const n = semAcentos(nome).replace(/[.]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (INSTITUICAO.test(n) || MARCAS.test(n)) return false;
+    const [primeiro] = n.split(' ');
+    return /^(DR|DRA|PROF|PROFA)$/.test(primeiro) || prenomes.has(primeiro);
+}
+
 // Grava em robos/saida/<operadora>/<prefixo>_<data>.* e compara com a coleta anterior de mesmo prefixo.
 function salvarColeta({ operadora, prefixo, linhas, relatorio, fonte }) {
     const saida = path.join(__dirname, 'saida', operadora);
@@ -144,4 +158,4 @@ async function criarMunicipio() {
     return { municipio, semIbge, existe };
 }
 
-module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal, listaMunicipios, criarMunicipio, semAcentos };
+module.exports = { titulo, salvarColeta, nomesDosPlanos, hospitalAns, lerPortal, listaMunicipios, criarMunicipio, semAcentos, nomeDePessoa };
