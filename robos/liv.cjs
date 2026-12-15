@@ -3,7 +3,7 @@
 // planilha no formato de importação do portal. Uso: node robos/liv.cjs
 // A rede nacional Mediservice, a rede odontológica e profissionais individuais ficam de fora.
 'use strict';
-const { titulo, salvarColeta } = require('./comum.cjs');
+const { titulo, salvarColeta, nomeDePessoa } = require('./comum.cjs');
 const RedeData = require('../rede-data.js');
 
 const URL_LISTA = 'https://livtech.livsaude.com.br/comum/listaRedeCredenciada.php?idSessao=&tipo=listar&lat=&lng=&pg=';
@@ -71,7 +71,7 @@ function lerPrestadores(html) {
 const especialidade = s => titulo(s).replace(/\bE\b/g, 'e').replace(/\b(Uti|Cti|Rx|Ti)\b/g, w => w.toUpperCase());
 
 async function main() {
-    const prestadores = new Map(), resumoRedes = new Map(), ignorados = new Map();
+    const prestadores = new Map(), resumoRedes = new Map(), ignorados = new Map(), pessoas = new Map();
     const coletarRede = async (rede, nomeRede) => {
       const ids = new Set(), paginas = [];
       for (const ordenacao of ORDENACOES) {
@@ -86,6 +86,8 @@ async function main() {
             if (!valida(html)) throw new Error(`${nomeRede}: página ${pg + 1} de ${total} (${ordenacao}) veio sem resposta válida`);
             for (const p of lerPrestadores(html)) {
                 if (!TIPOS[p.tipoGuia]) { ignorados.set(p.id, p.tipoGuia || '(sem tipo)'); continue; }
+                // LGPD: profissional pessoa física cadastrado com tipo de estabelecimento.
+                if (nomeDePessoa(p.nome)) { pessoas.set(p.id, p.nome); continue; }
                 ids.add(p.id);
                 const atual = prestadores.get(p.id);
                 if (!atual) { prestadores.set(p.id, { ...p, especialidades: new Set(p.especialidades), redes: new Set([nomeRede]) }); continue; }
@@ -138,6 +140,7 @@ async function main() {
     const contagem = {};
     ignorados.forEach(t => { contagem[t] = (contagem[t] || 0) + 1; });
     relatorio.push(`Ignorados (tipos fora do portal, prestadores distintos): ${Object.entries(contagem).map(e => e.join(' ')).join(', ') || 'nenhum'}`);
+    relatorio.push(`Nomes de pessoa (profissional pessoa física) deixados de fora: ${pessoas.size}`, ...[...new Set(pessoas.values())].sort().map(n => '  ' + n));
     salvarColeta({ operadora: 'liv-saude', prefixo: 'liv-saude', linhas: saida, relatorio, fonte: 'o guia médico da Liv' });
 }
 
