@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
-const { salvarColeta, criarMunicipio, semAcentos } = require('./comum.cjs');
+const { salvarColeta, criarMunicipio, semAcentos, nomeDePessoa } = require('./comum.cjs');
 const RedeData = require('../rede-data.js');
 
 const SITE = 'https://www.bradescoseguros.com.br';
@@ -56,11 +56,12 @@ function separarCidade(uf, texto, existe) {
 // Linhas lidas dos PDFs → registros do portal (agrupa o mesmo nome + cidade + UF de vários PDFs).
 function montarLinhas(lidos, municipio, existe = () => null) {
     const ordem = [...new Set(Object.values(PLANOS))];
-    const grupos = new Map(), fora = new Set(), planosNovos = new Set();
+    const grupos = new Map(), fora = new Set(), pessoas = new Set(), planosNovos = new Set();
     for (const { uf, registros } of lidos) for (const r of registros) {
         const nome = r.nome.replace(/\s+/g, ' ').trim(), cidade = separarCidade(uf, r.cidade, existe) || municipio(uf, r.cidade);
         const id = `${nome} | ${cidade} | ${uf}`;
         if (HOSPITAL.test(semAcentos(nome))) { fora.add(id); continue; }
+        if (nomeDePessoa(nome)) { pessoas.add(id); continue; }
         const g = grupos.get(semAcentos(id)) || { nome, cidade, uf, planos: new Set() };
         for (const p of r.planos) {
             const nomePlano = PLANOS[p] || p.toLowerCase().replace(/(^|\s)\S/g, s => s.toUpperCase());
@@ -73,7 +74,7 @@ function montarLinhas(lidos, municipio, existe = () => null) {
         Nome: g.nome, Estado: g.uf, Cidade: g.cidade, Tipo: LABORATORIO.test(semAcentos(g.nome)) ? 'laboratorio' : 'clinica',
         Operadoras: 'bradesco', Modalidades: RedeData.MODALIDADE_SADT, Planos: ordem.filter(p => g.planos.has(p)).join(', '), 'Razão Social': ''
     }));
-    return { linhas, fora, planosNovos };
+    return { linhas, fora, pessoas, planosNovos };
 }
 
 async function main() {
@@ -98,7 +99,7 @@ async function main() {
         resumo.push(`  ${p.arquivo} (${p.uf}): ${t.registros.length} linhas, ${t.referencia || 'sem referência'}`);
     }
     const { municipio, semIbge, existe } = await criarMunicipio();
-    const { linhas, fora, planosNovos } = montarLinhas(lidos, municipio, existe);
+    const { linhas, fora, pessoas, planosNovos } = montarLinhas(lidos, municipio, existe);
     const porUF = {};
     linhas.forEach(l => { porUF[l.Estado] = (porUF[l.Estado] || 0) + 1; });
     salvarColeta({
@@ -110,7 +111,8 @@ async function main() {
             'Por UF: ' + Object.entries(porUF).sort((a, b) => b[1] - a[1]).map(([u, n]) => `${u} ${n}`).join(', '),
             ...(planosNovos.size ? [`Colunas de plano novas (mapeie em PLANOS): ${[...planosNovos].join(', ')}`] : []),
             `Cidades sem correspondência no IBGE (mantidas como no PDF): ${semIbge.size}`, ...[...semIbge].sort().map(c => '  ' + c),
-            '', `Hospitais deixados de fora (a rede hospitalar vem da ANS): ${fora.size}`, ...[...fora].sort().map(h => '  ' + h)
+            '', `Hospitais deixados de fora (a rede hospitalar vem da ANS): ${fora.size}`, ...[...fora].sort().map(h => '  ' + h),
+            '', `Nomes de pessoa (profissional pessoa física) deixados de fora: ${pessoas.size}`, ...[...pessoas].sort().map(h => '  ' + h)
         ]
     });
 }

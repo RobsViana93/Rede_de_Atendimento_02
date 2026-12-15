@@ -59,7 +59,18 @@ const OPERADORAS = {
     },
     // SulAmérica Seguro Saúde e SulAmérica Paraná Clínicas. A rede foi cadastrada manualmente no portal; em vez
     // de gerar a planilha pela ANS (nomes não batem), robos/sulamerica.cjs aplica sobre ela só as mudanças da ANS.
-    sulamerica: { registros: ['006246', '416428'], modulo: './sulamerica.cjs' }
+    sulamerica: { registros: ['006246', '416428'], modulo: './sulamerica.cjs' },
+    // Amil Assistência Médica Internacional. As duas linhas do portal saem do mesmo registro; cada uma
+    // fica só com os hospitais dos seus planos (soLinhas). Laboratórios e clínicas não constam na ANS.
+    amil: {
+        registros: ['326305'], soLinhas: true,
+        linhas: [['Platinum Mais', /\bPLATINUM MAIS\b/], ['Platinum', /\bPLATINUM\b/], ['Ouro', /\bOURO\b/],
+            ['Prata', /\bPRATA\b/], ['Bronze', /\bBRONZE\b/]]
+    },
+    'amil-selecionada': {
+        base: 'amil', soLinhas: true,
+        linhas: [['Amil S380', /\bS380\b/], ['Amil S450', /\bS450\b/], ['Amil S750', /\bS750\b/]]
+    }
 };
 const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 
@@ -117,7 +128,7 @@ async function main() {
     const { versao, nova } = await baixarSeNovo(process.argv.includes('--forcar'));
     if (!nova) { console.log(`ANS sem versão nova (última: ${versao}); nada a fazer.`); return; }
     const ATIVAS = Object.entries(OPERADORAS).filter(([, c]) => c.ativa !== false);
-    const alvos = Object.fromEntries(ATIVAS.map(([op, c]) => [op, c.registros]));
+    const alvos = Object.fromEntries(ATIVAS.filter(([, c]) => !c.base).map(([op, c]) => [op, c.registros]));
     const json = path.join(CACHE, 'ans_hospitais.json');
     // O filtro (~5 min) só é refeito se a versão da ANS ou as operadoras mudaram.
     const marca = `${versao} | ${JSON.stringify(alvos)} | formato ${FORMATO_FILTRO}`;
@@ -135,6 +146,7 @@ async function main() {
 
     for (const [op, cfg] of ATIVAS) {
         if (cfg.modulo) { await require(cfg.modulo).gerar({ dados: dados[op], nomes, versao }); continue; }
+        const lista = dados[cfg.base || op], registros = cfg.registros || OPERADORAS[cfg.base].registros;
         const linhaDoPlano = new Map(), porLinha = {};
         for (const [cod, nome] of nomes) {
             const n = semAcento(nome);
@@ -144,19 +156,19 @@ async function main() {
         // Mesmo nome na mesma cidade (unidades com CNES diferentes) vira um registro só, como no portal.
         const linhas = new Map();
         let semNome = 0;
-        for (const h of dados[op]) {
+        for (const h of lista) {
             const chave = RedeData.chave({ nome: h.fantasia, cidade: h.cidade, estado: h.uf });
             const atual = linhas.get(chave) || linhas.set(chave, { ...h, razoes: new Set(), linhas: new Set() }).get(chave);
             atual.urgencia ||= h.urgencia;
             if (h.razao) atual.razoes.add(h.razao);
             for (const cod of h.planos) {
+                if (!linhaDoPlano.has(cod)) { semNome++; continue; }
                 const linha = linhaDoPlano.get(cod);
-                if (!linha) { semNome++; continue; }
-                atual.linhas.add(linha);
+                if (linha) atual.linhas.add(linha);
             }
         }
         const ordem = [...cfg.linhas.map(([n]) => n), cfg.outros];
-        const saida = [...linhas.values()].map(h => ({
+        const saida = [...linhas.values()].filter(h => !cfg.soLinhas || h.linhas.size).map(h => ({
             Nome: h.fantasia, Estado: h.uf, Cidade: titulo(h.cidade),
             ...hospitalAns(h), Operadoras: op,
             Planos: ordem.filter(n => h.linhas.has(n)).join(', '),
@@ -167,8 +179,9 @@ async function main() {
         saida.forEach(l => l.Planos.split(', ').filter(Boolean).forEach(n => { porLinha[n] = (porLinha[n] || 0) + 1; }));
         salvarColeta({ operadora: op, prefixo: `${op}_ans`, linhas: saida, fonte: 'os dados abertos da ANS',
             relatorio: [`Fonte: ANS, Produtos e Prestadores Hospitalares (versão ${versao})`,
-                `Registros ANS: ${cfg.registros.join(', ')} | estabelecimentos ativos: ${dados[op].length}`,
-                `Nome fantasia (CNES): ${dados[op].length - semFantasia[op]} de ${dados[op].length}; sem ele, fica a razão social da ANS`,
+                `Registros ANS: ${registros.join(', ')} | estabelecimentos ativos: ${lista.length}` +
+                    (cfg.soLinhas ? ` | nos planos desta linha: ${saida.length}` : ''),
+                `Nome fantasia (CNES): ${lista.length - semFantasia[cfg.base || op]} de ${lista.length}; sem ele, fica a razão social da ANS`,
                 `Com urgência/emergência: ${saida.filter(l => l.Modalidades.includes('Urgência')).length}`,
                 `Por UF: ${Object.entries(porUf).sort((a, b) => b[1] - a[1]).map(e => e.join(' ')).join(', ')}`,
                 `Hospitais por linha de plano: ${ordem.filter(n => porLinha[n]).map(n => `${n} ${porLinha[n]}`).join(', ')}`,

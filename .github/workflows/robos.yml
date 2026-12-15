@@ -42,19 +42,11 @@ jobs:
           mkdir -p robos/cache
           if [ -f robos/saida/ans_versao.json ]; then cp robos/saida/ans_versao.json robos/cache/; fi
 
-      - name: Amil
-        id: amil
-        continue-on-error: true
-        run: node robos/amil.cjs
-      - name: Amil Selecionada
-        id: selecionada
-        continue-on-error: true
-        run: node robos/amil.cjs selecionada
       - name: Liv Saúde
         id: liv
         continue-on-error: true
         run: node robos/liv.cjs
-      - name: ANS (Bradesco, Hapvida e SulAmérica)
+      - name: ANS (Amil, Amil Selecionada, Bradesco, Hapvida e SulAmérica)
         id: ans
         continue-on-error: true
         env:
@@ -105,9 +97,8 @@ jobs:
 
       - name: Falhas
         if: >
-          steps.amil.outcome == 'failure' || steps.selecionada.outcome == 'failure' ||
           steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.hapvida.outcome == 'failure' ||
           steps.buscador.outcome == 'failure' || steps.laboratorios.outcome == 'failure'
         run: |
-          echo "Robôs com falha: amil=${{ steps.amil.outcome }} selecionada=${{ steps.selecionada.outcome }} liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }} buscador=${{ steps.buscador.outcome }} laboratorios=${{ steps.laboratorios.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Robôs com falha: liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }} buscador=${{ steps.buscador.outcome }} laboratorios=${{ steps.laboratorios.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1
