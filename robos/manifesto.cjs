@@ -14,6 +14,9 @@ const MODOS = {
     'bradesco_laboratorios': { modo: 'atualizar', aviso: 'Atualiza só os laboratórios dos PDFs; nomes que já existem como clínica ou hospital não são duplicados.' }
 };
 const ARQUIVO = /^(.+)_(\d{4}-\d{2}-\d{2})\.json$/;
+// Prefixos de robôs aposentados: os arquivos são apagados e saem do índice.
+// amil_27UFs, amil-selecionada_RJ...: robos/amil.cjs (kitcorretoramil.com.br), trocado pela ANS (amil_ans).
+const DESCONTINUADO = /^amil(-selecionada)?_(\d+UFs|[A-Z]{2}(-[A-Z]{2})*)$/;
 
 // Recebe { operadora: [arquivos] } e devolve a última coleta de cada prefixo e os arquivos a apagar.
 function planejar(pastas) {
@@ -26,8 +29,10 @@ function planejar(pastas) {
         }
         for (const nome of arquivos) {
             const m = nome.match(/^(.+)_(\d{4}-\d{2}-\d{2})(\.json|\.xlsx|_relatorio\.txt)$/);
-            if (m && ultimas.has(m[1]) && ultimas.get(m[1]).data !== m[2]) apagar.push(operadora + '/' + nome);
+            if (m && ultimas.has(m[1]) && (ultimas.get(m[1]).data !== m[2] || DESCONTINUADO.test(m[1])))
+                apagar.push(operadora + '/' + nome);
         }
+        for (const prefixo of ultimas.keys()) if (DESCONTINUADO.test(prefixo)) ultimas.delete(prefixo);
         for (const { prefixo, data } of ultimas.values()) {
             const base = `${operadora}/${prefixo}_${data}`;
             coletas.push({ operadora, prefixo, data, json: base + '.json', planilha: base + '.xlsx',

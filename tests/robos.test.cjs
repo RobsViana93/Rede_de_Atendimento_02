@@ -47,13 +47,15 @@ test('manifesto: última coleta por prefixo, apaga as antigas e marca a base da 
     const { planejar, resumir } = require('../robos/manifesto.cjs');
     const arquivos = d => [`_${d}.json`, `_${d}.xlsx`, `_${d}_relatorio.txt`];
     const { coletas, apagar } = planejar({
-        amil: [...['2026-11-30', '2026-12-14'].flatMap(d => arquivos(d).map(s => 'amil_27UFs' + s)), 'notas.txt'],
+        amil: [...['2026-11-30', '2026-12-14'].flatMap(d => arquivos(d).map(s => 'amil_ans' + s)), 'notas.txt',
+            ...arquivos('2026-12-10').map(s => 'amil_27UFs' + s), ...arquivos('2026-11-28').map(s => 'amil_RJ' + s)],
         hapvida: [...arquivos('2026-12-14').map(s => 'hapvida_ans' + s), ...arquivos('2026-12-14').map(s => 'hapvida_completa' + s)]
     });
-    assert.deepEqual(apagar.sort(), arquivos('2026-11-30').map(s => 'amil/amil_27UFs' + s).sort());
+    assert.deepEqual(apagar.sort(), [...arquivos('2026-11-30').map(s => 'amil/amil_ans' + s),
+        ...arquivos('2026-12-10').map(s => 'amil/amil_27UFs' + s), ...arquivos('2026-11-28').map(s => 'amil/amil_RJ' + s)].sort());
     assert.deepEqual(coletas.map(c => [c.prefixo, c.data, c.modo]), [
-        ['amil_27UFs', '2026-12-14', 'atualizar'], ['hapvida_ans', '2026-12-14', 'base'], ['hapvida_completa', '2026-12-14', 'atualizar']]);
-    assert.equal(coletas[0].json, 'amil/amil_27UFs_2026-12-14.json');
+        ['amil_ans', '2026-12-14', 'atualizar'], ['hapvida_ans', '2026-12-14', 'base'], ['hapvida_completa', '2026-12-14', 'atualizar']]);
+    assert.equal(coletas[0].json, 'amil/amil_ans_2026-12-14.json');
     const r = resumir('Total: 1520 prestadores — coleta de 2026-12-14\n\nComparação com x.json: 3 entraram, 2 saíram, 1 mudaram\n  + A\nALERTA: muitos sumiram.');
     assert.deepEqual(r, { total: 1520, comparacao: 'Comparação com x.json: 3 entraram, 2 saíram, 1 mudaram', alerta: 'ALERTA: muitos sumiram.' });
 });
