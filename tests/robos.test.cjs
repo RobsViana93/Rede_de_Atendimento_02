@@ -122,6 +122,8 @@ test('Bradesco: laboratórios com nome de pessoa física ficam de fora', () => {
         (uf, c) => c);
     assert.deepEqual(linhas.map(l => l.Nome).sort(), ['CITOLAB', 'MARIA CLINICA DA MULHER', 'SERGIO FRANCO - TIJUCA']);
     assert.equal(pessoas.size, 2);
+    const { nomeDePessoa } = require('../robos/comum.cjs');
+    assert.deepEqual(['MARIA DANIELE DE SOUZA PEREIRA', 'DIOGO VARELA MAIA', 'CLINICA LIV', 'HOSPITAL SAO CAMILO'].map(n => nomeDePessoa(n)), [true, true, false, false]);
 });
 
 test('atualizar a rede: laboratórios dos PDFs são uma terceira origem', () => {
