@@ -283,6 +283,8 @@
             limpar() { geracao++; completo.limpar(); dados = []; carregado = false; versao = null; origem = null; pendente = null; }
         };
     }
+    // Rede que vem só da ANS (robos/ans.cjs): o antigo robô do kitcorretoramil.com.br foi aposentado.
+    const FONTE_UNICA = new Set(['amil', 'amil-selecionada']);
     // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
     // operadora ficam fora do escopo e nunca são alterados ou excluídos.
     function calcularAtualizacao(existentes, registros, op) {
@@ -293,8 +295,9 @@
         // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans) preserva as clínicas
         // do buscador; só de outra fonte (bradesco_clinicas) preserva os hospitais da ANS. Planilha mista
         // (hapvida_completa) substitui a rede inteira da operadora nas UFs.
+        // Operadoras de fonte única (FONTE_UNICA) substituem a rede inteira, inclusive registros de fontes antigas.
         const origens = new Set(registros.map(origemRegistro));
-        const origem = origens.size === 1 ? [...origens][0] : null;
+        const origem = !FONTE_UNICA.has(op) && origens.size === 1 ? [...origens][0] : null;
         const outraOrigem = e => origem !== null && origemRegistro(e) !== origem;
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
             .forEach(e => (e.operadoras.length > 1 ? foraDoEscopo : outraOrigem(e) ? preservados : noEscopo).push(e));

@@ -422,3 +422,16 @@ test('atualizar a rede com planilha só da ANS preserva clínicas e laboratório
     assert.equal(s.novos.length, 0);
     assert.equal(s.jaNaOutraOrigem, 1);
 });
+
+test('atualizar a rede da Amil (fonte única, ANS) substitui também os registros da fonte antiga', () => {
+    const R = require('../rede-data.js');
+    const reg = (id, nome, tipo, modalidades) => ({ id, nome, estado: 'SP', cidade: 'Santos', tipo, operadoras: ['amil'], modalidades, planos: 'Ouro' });
+    const existentes = [reg('h1', 'Hospital A', 'hospital', 'Hospital Eletivo, Pronto Socorro'),
+        reg('l1', 'Laboratório Antigo', 'clinica', 'Clínica/Laboratório')];
+    const planilhaAns = [{ nome: 'Hospital A', estado: 'SP', cidade: 'Santos', tipo: 'hospital', operadoras: ['amil'],
+        modalidades: 'Assistência Hospitalar, Urgência e Emergência', planos: 'Ouro' }];
+    const p = R.calcularAtualizacao(existentes, planilhaAns, 'amil');
+    assert.equal(p.preservados, 0);
+    assert.deepEqual(p.alterados.map(a => a.id), ['h1']);
+    assert.deepEqual(p.removidos.map(e => e.id), ['l1']);
+});
