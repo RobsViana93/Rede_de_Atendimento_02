@@ -1,0 +1,21 @@
+Total: 2065 prestadores — coleta de 2026-12-15
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Tue, 24 Nov 2026 10:43:13 GMT)
+Registros ANS: 368253, 359017, 350249, 348520, 340782, 392804 | estabelecimentos ativos: 2084
+Nome fantasia (CNES): 1963 de 2084; sem ele, fica a razão social da ANS
+Com urgência/emergência: 1787
+Por UF: SP 686, MG 369, RJ 153, BA 128, GO 80, PE 77, RS 73, PR 67, CE 61, SC 46, DF 40, MS 40, PA 40, PB 28, RN 27, ES 23, PI 23, MA 21, AL 18, MT 18, SE 18, AM 13, TO 7, AC 3, RO 3, RR 2, AP 1
+Hospitais por linha de plano: Nosso Plano 339, Nosso Médico 91, Mix 266, Smart 737, Advance 743, Premium 1058, Infinity 1055, Adapt 177, Personal 201, Green 57, NotreDame Prata / Ouro / Diamante 679, Pleno 993, Max 388, Essencial 286, Ideal 170, Standard 662, Executivo 488, Especial 659, Planos de operadoras incorporadas 1755
+
+Comparação com hapvida_ans_2026-11-30.json: 6 entraram, 6 saíram, 0 mudaram
+  + PA CAPIVARI HAP VIDA | Capivari | SP
+  + SANTA CASA DE DESCALVADO | Descalvado | SP
+  + HSCOR HOSPITAL DO CORACAO DE DUQUE DE CAXIAS | Duque de Caxias | RJ
+  + HOSPITAL ANA COSTA UNIDADE ENSEADA | Guaruja | SP
+  + HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  + HOSPITAL E MATERNIDADE INTERMEDICA ABC | Sao Bernardo do Campo | SP
+  - PA CAPIVARI | Capivari | SP
+  - SANTA CASA DESCALVADO | Descalvado | SP
+  - HSCOR | Duque de Caxias | RJ
+  - PRONTO SOCORRO ANA COSTA UNIDADE ENSEADA GUARUJA | Guaruja | SP
+  - HOSPITAL ILHA DO GOVERNADOR LTDA | Rio de Janeiro | RJ
+  - HOSPITAL INTERMEDICA ABC | Sao Bernardo do Campo | SP

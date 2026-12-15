@@ -1,0 +1,9 @@
+Total: 1338 prestadores — coleta de 2026-12-15
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Tue, 24 Nov 2026 10:43:13 GMT)
+Registros ANS: 326305 | estabelecimentos ativos: 3022 | nos planos desta linha: 1338
+Nome fantasia (CNES): 2480 de 3022; sem ele, fica a razão social da ANS
+Com urgência/emergência: 645
+Por UF: SP 310, MG 164, RJ 162, BA 138, PR 117, PE 63, GO 43, RS 40, SC 39, CE 38, DF 32, ES 27, PA 23, PB 21, MA 19, AL 15, MT 15, PI 14, MS 12, SE 12, RN 11, AM 6, TO 5, AC 4, RO 4, AP 2, RR 2
+Hospitais por linha de plano: Amil S380 990, Amil S450 1152, Amil S750 1326
+
+Sem coleta anterior para comparar.

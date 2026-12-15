@@ -1,0 +1,117 @@
+{
+ "geradoEm": "2026-12-15T07:28:55.366Z",
+ "coletas": [
+  {
+   "operadora": "amil",
+   "prefixo": "amil_ans",
+   "data": "2026-12-15",
+   "json": "amil/amil_ans_2026-12-15.json",
+   "planilha": "amil/amil_ans_2026-12-15.xlsx",
+   "relatorio": "amil/amil_ans_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "total": 1812,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "amil-selecionada",
+   "prefixo": "amil-selecionada_ans",
+   "data": "2026-12-15",
+   "json": "amil-selecionada/amil-selecionada_ans_2026-12-15.json",
+   "planilha": "amil-selecionada/amil-selecionada_ans_2026-12-15.xlsx",
+   "relatorio": "amil-selecionada/amil-selecionada_ans_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "total": 1338,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "bradesco",
+   "prefixo": "bradesco_ans",
+   "data": "2026-12-15",
+   "json": "bradesco/bradesco_ans_2026-12-15.json",
+   "planilha": "bradesco/bradesco_ans_2026-12-15.xlsx",
+   "relatorio": "bradesco/bradesco_ans_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "aviso": "Atualiza só os hospitais da ANS; clínicas do buscador e laboratórios dos PDFs ficam preservados.",
+   "total": 1909,
+   "comparacao": "Comparação com bradesco_ans_2026-11-30.json: 3 entraram, 3 saíram, 0 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "bradesco",
+   "prefixo": "bradesco_clinicas",
+   "data": "2026-12-15",
+   "json": "bradesco/bradesco_clinicas_2026-12-15.json",
+   "planilha": "bradesco/bradesco_clinicas_2026-12-15.xlsx",
+   "relatorio": "bradesco/bradesco_clinicas_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "aviso": "Atualiza só as clínicas do buscador; hospitais da ANS e laboratórios dos PDFs ficam preservados.",
+   "total": 13693,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "bradesco",
+   "prefixo": "bradesco_laboratorios",
+   "data": "2026-12-15",
+   "json": "bradesco/bradesco_laboratorios_2026-12-15.json",
+   "planilha": "bradesco/bradesco_laboratorios_2026-12-15.xlsx",
+   "relatorio": "bradesco/bradesco_laboratorios_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "aviso": "Atualiza só os laboratórios dos PDFs; nomes que já existem como clínica ou hospital não são duplicados.",
+   "total": 8116,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "hapvida",
+   "prefixo": "hapvida_ans",
+   "data": "2026-12-15",
+   "json": "hapvida/hapvida_ans_2026-12-15.json",
+   "planilha": "hapvida/hapvida_ans_2026-12-15.xlsx",
+   "relatorio": "hapvida/hapvida_ans_2026-12-15_relatorio.txt",
+   "modo": "base",
+   "aviso": "Já incluída em hapvida_completa; não importe separadamente.",
+   "total": 2065,
+   "comparacao": "Comparação com hapvida_ans_2026-11-30.json: 6 entraram, 6 saíram, 0 mudaram",
+   "alerta": ""
+  },
+  {
+   "operadora": "hapvida",
+   "prefixo": "hapvida_completa",
+   "data": "2026-12-15",
+   "json": "hapvida/hapvida_completa_2026-12-15.json",
+   "planilha": "hapvida/hapvida_completa_2026-12-15.xlsx",
+   "relatorio": "hapvida/hapvida_completa_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "total": 2598,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "liv-saude",
+   "prefixo": "liv-saude",
+   "data": "2026-12-15",
+   "json": "liv-saude/liv-saude_2026-12-15.json",
+   "planilha": "liv-saude/liv-saude_2026-12-15.xlsx",
+   "relatorio": "liv-saude/liv-saude_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "total": 258,
+   "comparacao": "Sem coleta anterior para comparar.",
+   "alerta": ""
+  },
+  {
+   "operadora": "sulamerica",
+   "prefixo": "sulamerica_ans",
+   "data": "2026-12-15",
+   "json": "sulamerica/sulamerica_ans_2026-12-15.json",
+   "planilha": "sulamerica/sulamerica_ans_2026-12-15.xlsx",
+   "relatorio": "sulamerica/sulamerica_ans_2026-12-15_relatorio.txt",
+   "modo": "atualizar",
+   "total": 1242,
+   "comparacao": "Comparação com sulamerica_ans_2026-11-30.json: 0 entraram, 0 saíram, 0 mudaram",
+   "alerta": ""
+  }
+ ]
+}
