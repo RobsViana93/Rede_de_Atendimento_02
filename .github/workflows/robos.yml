@@ -1,10 +1,10 @@
 name: Robôs semanais
 
-# Coleta as redes toda segunda às 7h (Brasília) e publica o resultado no branch dados-robos,
+# Coleta as redes toda segunda às 6h23 (Brasília), fora da hora cheia para evitar atrasos do agendador, e publica o resultado no branch dados-robos,
 # que o admin lê para revisar e aplicar. Nada é gravado no Firestore aqui.
 on:
   schedule:
-    - cron: '0 10 * * 1'
+    - cron: '23 9 * * 1'
   workflow_dispatch:
     inputs:
       ans_forcar:
