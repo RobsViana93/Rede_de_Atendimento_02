@@ -26,8 +26,8 @@ service cloud.firestore {
         && d.cidade is string && d.cidade.size() > 0 && d.cidade.size() <= 300
         && d.estado in ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']
         && d.tipo in ['hospital', 'clinica', 'laboratorio']
-        && d.operadoras is list && d.operadoras.size() > 0 && d.operadoras.size() <= 6
-        && d.operadoras.hasOnly(['amil', 'amil-selecionada', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'])
+        && d.operadoras is list && d.operadoras.size() > 0 && d.operadoras.size() <= 7
+        && d.operadoras.hasOnly(['amil', 'amil-selecionada', 'amil-black', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'])
         && d.get('modalidades', '') is string && d.get('modalidades', '').size() <= 10000
         && d.get('planos', '') is string && d.get('planos', '').size() <= 10000
         && d.get('razaoSocial', '') is string && d.get('razaoSocial', '').size() <= 300;
@@ -117,7 +117,7 @@ service cloud.firestore {
     // limite de 1000 expressões por pedido.
     function metricasValidas(novo, antigo) {
       let afetadas = novo.diff(antigo).affectedKeys();
-      return afetadas.size() <= 12 && afetadas.hasOnly(['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes', 'falhasCarga', 'op_amil', 'op_amil-selecionada', 'op_bradesco', 'op_sulamerica', 'op_hapvida', 'op_liv-saude', 'uf_AC', 'uf_AL', 'uf_AP', 'uf_AM', 'uf_BA', 'uf_CE', 'uf_DF', 'uf_ES', 'uf_GO', 'uf_MA', 'uf_MT', 'uf_MS', 'uf_MG', 'uf_PA', 'uf_PB', 'uf_PR', 'uf_PE', 'uf_PI', 'uf_RJ', 'uf_RN', 'uf_RS', 'uf_RO', 'uf_RR', 'uf_SC', 'uf_SP', 'uf_SE', 'uf_TO'])
+      return afetadas.size() <= 12 && afetadas.hasOnly(['visitas', 'buscas', 'buscasSemResultado', 'comparacoes', 'excelBusca', 'excelComparacao', 'mapa', 'reportes', 'falhasCarga', 'op_amil', 'op_amil-selecionada', 'op_amil-black', 'op_bradesco', 'op_sulamerica', 'op_hapvida', 'op_liv-saude', 'uf_AC', 'uf_AL', 'uf_AP', 'uf_AM', 'uf_BA', 'uf_CE', 'uf_DF', 'uf_ES', 'uf_GO', 'uf_MA', 'uf_MT', 'uf_MS', 'uf_MG', 'uf_PA', 'uf_PB', 'uf_PR', 'uf_PE', 'uf_PI', 'uf_RJ', 'uf_RN', 'uf_RS', 'uf_RO', 'uf_RR', 'uf_SC', 'uf_SP', 'uf_SE', 'uf_TO'])
         && (!('visitas' in afetadas) || (novo['visitas'] is int && novo['visitas'] >= antigo.get('visitas', 0) && novo['visitas'] <= antigo.get('visitas', 0) + 50))
         && (!('buscas' in afetadas) || (novo['buscas'] is int && novo['buscas'] >= antigo.get('buscas', 0) && novo['buscas'] <= antigo.get('buscas', 0) + 50))
         && (!('buscasSemResultado' in afetadas) || (novo['buscasSemResultado'] is int && novo['buscasSemResultado'] >= antigo.get('buscasSemResultado', 0) && novo['buscasSemResultado'] <= antigo.get('buscasSemResultado', 0) + 50))
@@ -129,6 +129,7 @@ service cloud.firestore {
         && (!('falhasCarga' in afetadas) || (novo['falhasCarga'] is int && novo['falhasCarga'] >= antigo.get('falhasCarga', 0) && novo['falhasCarga'] <= antigo.get('falhasCarga', 0) + 50))
         && (!('op_amil' in afetadas) || (novo['op_amil'] is int && novo['op_amil'] >= antigo.get('op_amil', 0) && novo['op_amil'] <= antigo.get('op_amil', 0) + 50))
         && (!('op_amil-selecionada' in afetadas) || (novo['op_amil-selecionada'] is int && novo['op_amil-selecionada'] >= antigo.get('op_amil-selecionada', 0) && novo['op_amil-selecionada'] <= antigo.get('op_amil-selecionada', 0) + 50))
+        && (!('op_amil-black' in afetadas) || (novo['op_amil-black'] is int && novo['op_amil-black'] >= antigo.get('op_amil-black', 0) && novo['op_amil-black'] <= antigo.get('op_amil-black', 0) + 50))
         && (!('op_bradesco' in afetadas) || (novo['op_bradesco'] is int && novo['op_bradesco'] >= antigo.get('op_bradesco', 0) && novo['op_bradesco'] <= antigo.get('op_bradesco', 0) + 50))
         && (!('op_sulamerica' in afetadas) || (novo['op_sulamerica'] is int && novo['op_sulamerica'] >= antigo.get('op_sulamerica', 0) && novo['op_sulamerica'] <= antigo.get('op_sulamerica', 0) + 50))
         && (!('op_hapvida' in afetadas) || (novo['op_hapvida'] is int && novo['op_hapvida'] >= antigo.get('op_hapvida', 0) && novo['op_hapvida'] <= antigo.get('op_hapvida', 0) + 50))

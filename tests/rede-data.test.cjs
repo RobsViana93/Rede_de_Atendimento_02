@@ -373,7 +373,7 @@ test('métricas: termo só com letras, data de Brasília, chaves fixas e tetos p
     assert.equal(R.termoMetrica('dr fulano 9'), null);
     assert.equal(R.termoMetrica('ab'), null);
     assert.equal(R.diaMetrica(new Date('2026-12-12T02:30:00Z')), '2026-12-11');
-    assert.equal(R.CHAVES_METRICAS.length, 9 + 6 + 27);
+    assert.equal(R.CHAVES_METRICAS.length, 9 + 7 + 27);
     const termos = new Map(Array.from({ length: 12 }, (_, i) => ['termo ' + 'abcdefghijkl'[i], { total: 9, semResultado: 9 }]));
     const m = R.montarMetricas({ visitas: 1, buscas: 80, inventado: 3, op_amil: 2, uf_SP: 0 }, termos, new Date('2026-12-11T15:00:00Z'));
     assert.deepEqual(m.contadores, { visitas: 1, buscas: 50, op_amil: 2 });
@@ -423,15 +423,25 @@ test('atualizar a rede com planilha só da ANS preserva clínicas e laboratório
     assert.equal(s.jaNaOutraOrigem, 1);
 });
 
-test('atualizar a rede da Amil (fonte única, ANS) substitui também os registros da fonte antiga', () => {
+test('atualizar a rede da Amil: hospitais da ANS e laboratórios do kitcorretor não se apagam', () => {
     const R = require('../rede-data.js');
-    const reg = (id, nome, tipo, modalidades) => ({ id, nome, estado: 'SP', cidade: 'Santos', tipo, operadoras: ['amil'], modalidades, planos: 'Ouro' });
-    const existentes = [reg('h1', 'Hospital A', 'hospital', 'Hospital Eletivo, Pronto Socorro'),
-        reg('l1', 'Laboratório Antigo', 'clinica', 'Clínica/Laboratório')];
-    const planilhaAns = [{ nome: 'Hospital A', estado: 'SP', cidade: 'Santos', tipo: 'hospital', operadoras: ['amil'],
-        modalidades: 'Assistência Hospitalar, Urgência e Emergência', planos: 'Ouro' }];
-    const p = R.calcularAtualizacao(existentes, planilhaAns, 'amil');
-    assert.equal(p.preservados, 0);
-    assert.deepEqual(p.alterados.map(a => a.id), ['h1']);
-    assert.deepEqual(p.removidos.map(e => e.id), ['l1']);
+    const reg = (nome, tipo, modalidades, id) => ({ ...(id && { id }), nome, estado: 'SP', cidade: 'Santos', tipo, operadoras: ['amil'], modalidades, planos: 'Ouro' });
+    const ANS = 'Assistência Hospitalar, Urgência e Emergência', LAB = require('../robos/kitcorretor.cjs').MODALIDADE;
+    const existentes = [reg('Hospital A', 'hospital', ANS, 'h1'), reg('Hospital Saiu', 'hospital', ANS, 'h2'),
+        reg('Lab A', 'laboratorio', LAB, 'l1'), reg('Lab Saiu', 'laboratorio', LAB, 'l2')];
+    const ans = R.calcularAtualizacao(existentes, [reg('Hospital A', 'hospital', ANS)], 'amil');
+    assert.deepEqual([ans.preservados, ans.iguais, ans.removidos.map(e => e.id)], [2, 1, ['h2']]);
+    const labs = R.calcularAtualizacao(existentes, [reg('Lab A', 'laboratorio', LAB), reg('Lab Novo', 'clinica', LAB), reg('Hospital A', 'clinica', LAB)], 'amil');
+    assert.deepEqual([labs.preservados, labs.iguais, labs.jaNaOutraOrigem, labs.novos.map(r => r.nome), labs.removidos.map(e => e.id)], [2, 1, 1, ['Lab Novo'], ['l2']]);
+});
+
+test('variante de plano entre parênteses conta como o plano, com a observação', () => {
+    const r = { operadoras: ['amil'], planos: 'Ouro (exceto Ouro II), Bronze (apenas Bronze RJ Mais), Platinum' };
+    assert.deepEqual(D.planosDe(r).map(p => [p.nome, p.obs]), [['Ouro', 'exceto Ouro II'], ['Bronze', 'apenas Bronze RJ Mais'], ['Platinum', '']]);
+    assert.deepEqual(D.cobertura(r, { operadora: 'amil', plano: 'Ouro' }), { obs: 'exceto Ouro II' });
+});
+
+test('um registro pode ter todas as operadoras, inclusive a Amil Black', () => {
+    assert.deepEqual(D.validar({ ...registro('X'), operadoras: [...D.OPERADORAS] }), []);
+    assert.equal(D.operadora('Amil Black'), 'amil-black');
 });

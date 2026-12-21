@@ -52,6 +52,11 @@ jobs:
         env:
           PYTHON: python
         run: node robos/ans.cjs ${{ inputs.ans_forcar && '--forcar' || '' }}
+      # Laboratórios da Amil e da Selecionada; hospitais e laboratórios da Amil Black.
+      - name: Amil (kitcorretor)
+        id: kitcorretor
+        continue-on-error: true
+        run: node robos/kitcorretor.cjs
       - name: Rede própria Hapvida
         id: hapvida
         continue-on-error: true
@@ -97,8 +102,8 @@ jobs:
 
       - name: Falhas
         if: >
-          steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.hapvida.outcome == 'failure' ||
+          steps.liv.outcome == 'failure' || steps.ans.outcome == 'failure' || steps.kitcorretor.outcome == 'failure' || steps.hapvida.outcome == 'failure' ||
           steps.buscador.outcome == 'failure' || steps.laboratorios.outcome == 'failure'
         run: |
-          echo "Robôs com falha: liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} hapvida=${{ steps.hapvida.outcome }} buscador=${{ steps.buscador.outcome }} laboratorios=${{ steps.laboratorios.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Robôs com falha: liv=${{ steps.liv.outcome }} ans=${{ steps.ans.outcome }} kitcorretor=${{ steps.kitcorretor.outcome }} hapvida=${{ steps.hapvida.outcome }} buscador=${{ steps.buscador.outcome }} laboratorios=${{ steps.laboratorios.outcome }}" | tee -a "$GITHUB_STEP_SUMMARY"
           exit 1

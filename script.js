@@ -45,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const NOMES_OPERADORAS = {
         'amil': 'Amil',
         'amil-selecionada': 'Amil Selecionada',
+        'amil-black': 'Amil Black',
         'bradesco': 'Bradesco',
         'sulamerica': 'Sul América',
         'hapvida': 'Hapvida',
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
         'clinica': 'Clínica'
     };
 
-    const LOGOS = { 'amil': 'amil', 'amil-selecionada': 'amil', 'bradesco': 'bradesco', 'sulamerica': 'sulamerica',
+    const LOGOS = { 'amil': 'amil', 'amil-selecionada': 'amil', 'amil-black': 'amil', 'bradesco': 'bradesco', 'sulamerica': 'sulamerica',
         'hapvida': 'hapvida', 'liv-saude': 'liv-saude' };
     const TIPOS_VISUAIS = { hospital: 'fa-hospital', clinica: 'fa-stethoscope', laboratorio: 'fa-flask', outro: 'fa-house-medical' };
 

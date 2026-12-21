@@ -490,6 +490,26 @@ body {
     color: #0284C7;
 }
 
+/* Amil Black: Grafite */
+.operadora-checkbox[data-operadora="amil-black"].selected,
+.operadora-checkbox:has(input[value="amil-black"]:checked),
+.operadora-checkbox:has(input#amil-black:checked) {
+    background: #F3F4F6;
+    border-color: #1F2937;
+}
+.operadora-checkbox[data-operadora="amil-black"].selected .checkmark,
+.operadora-checkbox:has(input[value="amil-black"]:checked) .checkmark,
+.operadora-checkbox:has(input#amil-black:checked) .checkmark {
+    background: #1F2937;
+    border-color: #1F2937;
+}
+.operadora-checkbox[data-operadora="amil-black"].selected .operadora-label,
+.operadora-checkbox[data-operadora="amil-black"].selected .checkbox-label,
+.operadora-checkbox:has(input[value="amil-black"]:checked) .operadora-label,
+.operadora-checkbox:has(input#amil-black:checked) .operadora-label {
+    color: #111827;
+}
+
 /* Bradesco: Vermelho */
 .operadora-checkbox[data-operadora="bradesco"].selected,
 .operadora-checkbox:has(input[value="bradesco"]:checked),
@@ -653,6 +673,12 @@ body {
     background: #F0F9FF;
     color: #0284C7;
     border-color: #38BDF8;
+}
+
+.operadora-badge.amil-black {
+    background: #1F2937;
+    color: #FFFFFF;
+    border-color: #1F2937;
 }
 
 .operadora-badge.bradesco {
@@ -1628,7 +1654,7 @@ body {
 
 .op-cartoes {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 10px;
 }
 
@@ -1827,7 +1853,7 @@ body {
 
 @media (max-width: 900px) {
     .op-cartoes {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 
