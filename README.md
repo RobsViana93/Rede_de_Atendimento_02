@@ -156,7 +156,7 @@ e bloqueiam o envio até a correção e nova seleção do arquivo.
 | `operadoras` | Lista com pelo menos uma operadora válida |
 | `modalidades`, `planos` | Texto opcional, até 10.000 caracteres por campo |
 
-Chaves aceitas: `amil`, `amil-selecionada`, `bradesco`, `sulamerica`, `hapvida`, `liv-saude`.
+Chaves aceitas: `amil`, `amil-selecionada`, `amil-black`, `bradesco`, `sulamerica`, `hapvida`, `liv-saude`.
 Aliases como Sul América, SulAmérica, Amil Selecionada, Liv Saúde e Clínica são
 padronizados automaticamente. Operadoras desconhecidas, como Unimed, precisam ser
 corrigidas; elas não são silenciosamente cadastradas.
@@ -171,9 +171,15 @@ Os robôs gravam em `robos/saida/<operadora>/` (fora do Git e do deploy; uma pas
 a planilha no formato de importação, um JSON e um relatório com o que entrou, saiu ou mudou desde a
 coleta anterior.
 
-Amil e Amil Selecionada vêm dos dados abertos da ANS (registro 326305, ver `robos/ans.cjs`): só
-hospitais, sem laboratórios e clínicas, que a ANS não publica. A Linha Amil fica com os hospitais dos
+Os hospitais da Amil e da Amil Selecionada vêm dos dados abertos da ANS (registro 326305, ver `robos/ans.cjs`). A Linha Amil fica com os hospitais dos
 planos Bronze, Prata, Ouro, Platinum e Platinum Mais; a Selecionada, com os dos planos S380, S450 e S750.
+
+`robos/kitcorretor.cjs` lê o resumo da rede PME em kitcorretoramil.com.br, que informa os planos: laboratórios e
+clínicas da Amil (`amil_laboratorios`) e da Selecionada (`amil-selecionada_laboratorios`), e hospitais mais
+laboratórios da Amil Black (`amil-black_rede`). Nas duas primeiras, ficam de fora os hospitais (vêm da ANS). As
+variantes viram o plano que os hospitais já usam, com observação: "Ouro (exceto Ouro II)", "Bronze (apenas Bronze
+RJ Mais)". Linhas sem município válido na UF ficam de fora e vão para o relatório. Não entram o S80 e o S1500,
+que o site lista quase sem rede. Se uma coluna aparecer sem plano correspondente, o robô falha em vez de adivinhar.
 
 Nenhum robô inclui profissionais pessoa física: nomes de pessoa são descartados por
 `nomeDePessoa` (`robos/comum.cjs`), com os prenomes de `robos/prenomes.json`, e listados no relatório.
@@ -264,8 +270,8 @@ com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
 O workflow `.github/workflows/robos.yml` roda toda segunda às 7h (Brasília) e também sob demanda
 (Actions → Robôs semanais → Run workflow; a opção "Reprocessar a ANS" força o `--forcar`).
-Executa Liv Saúde, ANS (Amil, Amil Selecionada, Bradesco, Hapvida e SulAmérica), rede própria
-Hapvida, clínicas da Bradesco (buscador) e laboratórios da Bradesco (PDFs); a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
+Executa Liv Saúde, ANS (Amil, Amil Selecionada, Bradesco, Hapvida e SulAmérica), Amil pelo
+kitcorretor (laboratórios e Amil Black), rede própria Hapvida, clínicas da Bradesco (buscador) e laboratórios da Bradesco (PDFs); a falha de um robô não impede os outros, e o job termina vermelho listando quem falhou
 (o GitHub avisa por e-mail quem configurou o agendamento). Nada é gravado no Firestore.
 
 As saídas ficam no branch `dados-robos`, com um único commit substituído a cada execução: só a
@@ -298,7 +304,7 @@ operadora são removidas.
 - `ans`: só as modalidades que o robô da ANS gera (Assistência Hospitalar, Serviços Hospitalares,
   Serviços de Alta Complexidade, Urgência e Emergência);
 - `sadt`: exatamente "Exames laboratoriais e de diagnóstico (SADT)", dos PDFs de laboratórios da Bradesco;
-- `outra`: as demais (ex.: especialidades das clínicas do buscador).
+- `outra`: as demais (ex.: especialidades das clínicas do buscador; "Clínica/Laboratório" dos laboratórios da Amil).
 
 Planilha toda de uma origem só inclui, atualiza e remove registros dessa origem. Os das outras
 origens aparecem no resumo como preservados, e um nome que já existe em outra origem não é duplicado. Planilha mista (ex.: `hapvida_completa`) substitui a rede

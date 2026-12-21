@@ -139,3 +139,35 @@ test('atualizar a rede: laboratórios dos PDFs são uma terceira origem', () => 
     assert.equal(p.preservados, 2);
     assert.equal(p.jaNaOutraOrigem, 1);
 });
+
+test('kitcorretor: planos por coluna, variantes, hospitais, pessoas e cidades inválidas', () => {
+    const { montarLinhas } = require('../robos/kitcorretor.cjs');
+    const existe = (uf, c) => ({ SANTOS: 'Santos', 'SAO PAULO': 'São Paulo' })[c] || null;
+    const S = '<svg></svg>', N = '<i class="fa fa-times"></i>';
+    const l = (nome, cidade, ...celulas) => [nome, 'SP E INTERIOR', 'R', cidade, ...celulas, '1'];
+    const amil = montarLinhas('amil', 'SP', {
+        planos: { bronze: ['Bronze X', 'Bronze SP', 'Bronze SP Mais'], prata: ['Prata II', 'Prata'], ouro: ['Ouro', 'Ouro II'], platinum: ['Platinum', 'Platinum Mais', 'Platinum R1'] },
+        hospitais: { prata: [l('CASA DE SAUDE Z', 'SANTOS', 'H - PS', 'H')] },
+        laboratorios: {
+            bronze: [l('LAB A', 'SANTOS', '', '', S), l('LAB B', 'SANTOS', '', S, S)],
+            prata: [l('LAB A', 'SANTOS', S, S), l('LAB B', 'SANTOS', '', S), l('CASA DE SAUDE Z', 'SANTOS', S, S), l('HOSPITAL Y', 'SANTOS', S, S),
+                l('MARIA DA SILVA', 'SANTOS', S, S), l('LAB C', 'REGIÃO METROPOLITANA', S, S)],
+            ouro: [l('LAB A', 'SANTOS', S, ''), l('FISIO B', 'SAO PAULO', '', S)],
+            platinum: [l('LAB A', 'SANTOS', '', S, '')] }
+    }, existe);
+    assert.deepEqual(amil.linhas.map(x => [x.Nome, x.Cidade, x.Tipo, x.Modalidades, x.Planos]), [
+        ['LAB A', 'Santos', 'laboratorio', 'Clínica/Laboratório', 'Bronze (apenas Bronze SP Mais), Prata, Ouro (exceto Ouro II), Platinum Mais'],
+        ['LAB B', 'Santos', 'laboratorio', 'Clínica/Laboratório', 'Bronze, Prata (exceto Prata II)'],
+        ['FISIO B', 'São Paulo', 'clinica', 'Clínica/Laboratório', 'Ouro (apenas Ouro II)']]);
+    assert.deepEqual([amil.fora.size, amil.pessoas.size, amil.semCidade.size], [2, 1, 1]);
+
+    const planos = { one_black: ['S1500', 'Black I', 'S2500', 'Black II', 'S6500 Black'] };
+    const black = montarLinhas('amil-black', 'SP', { planos,
+        hospitais: { one_black: [l('HOSPITAL Y', 'SANTOS', 'PS', '', 'H - HCARD*', '', 'H - PS CARD'), l('PA SO S1500', 'SANTOS', 'PA', '', '', '', '')] },
+        laboratorios: { one_black: [l('HOSPITAL Y', 'SANTOS', '', S, S, S, S), l('LAB A', 'SANTOS', '', S, N, '', '')] } }, existe);
+    assert.deepEqual(black.linhas.map(x => [x.Nome, x.Tipo, x.Modalidades, x.Planos]), [
+        ['HOSPITAL Y', 'hospital', 'Hospital Eletivo, Hospital Cardiológico, Pronto Socorro Cardiológico, Clínica/Laboratório', 'Black I, S2500, Black II, S6500 Black'],
+        ['LAB A', 'laboratorio', 'Clínica/Laboratório', 'Black I']]);
+    assert.throws(() => montarLinhas('amil-black', 'SP', { planos: { one_black: ['Black I'] },
+        laboratorios: { one_black: [l('LAB A', 'SANTOS', S, S)] } }, existe), /coluna sem plano/);
+});

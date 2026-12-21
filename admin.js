@@ -768,6 +768,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 const nomes = {
                     'amil': 'Amil',
                     'amil-selecionada': 'Amil Selecionada',
+                    'amil-black': 'Amil Black',
                     'bradesco': 'Bradesco',
                     'sulamerica': 'Sul América',
                     'hapvida': 'Hapvida',

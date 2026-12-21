@@ -5,7 +5,7 @@
     else root.RedeData = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
     'use strict';
-    const OPERADORAS = ['amil', 'amil-selecionada', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'];
+    const OPERADORAS = ['amil', 'amil-selecionada', 'amil-black', 'bradesco', 'sulamerica', 'hapvida', 'liv-saude'];
     const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
     function normalizar(value) {
         return String(value == null ? '' : value).toLowerCase().trim().normalize('NFD')
@@ -31,7 +31,7 @@
         if (!UFS.includes(registro.estado)) erros.push('Estado: informe uma UF válida');
         if (!['hospital', 'clinica', 'laboratorio'].includes(registro.tipo)) erros.push('Tipo inválido');
         if (!Array.isArray(registro.operadoras) || !registro.operadoras.length ||
-            registro.operadoras.length > 6 || registro.operadoras.some(op => !OPERADORAS.includes(op)))
+            registro.operadoras.length > OPERADORAS.length || registro.operadoras.some(op => !OPERADORAS.includes(op)))
             erros.push('Operadoras: selecione ao menos uma operadora válida');
         for (const campo of ['modalidades', 'planos']) {
             if (typeof registro[campo] !== 'string' || registro[campo].length > 10000)
@@ -283,8 +283,6 @@
             limpar() { geracao++; completo.limpar(); dados = []; carregado = false; versao = null; origem = null; pendente = null; }
         };
     }
-    // Rede que vem só da ANS (robos/ans.cjs): o antigo robô do kitcorretoramil.com.br foi aposentado.
-    const FONTE_UNICA = new Set(['amil', 'amil-selecionada']);
     // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
     // operadora ficam fora do escopo e nunca são alterados ou excluídos.
     function calcularAtualizacao(existentes, registros, op) {
@@ -292,12 +290,11 @@
         const itens = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean).sort().join('|');
         const clinicaOuLab = t => t === 'clinica' || t === 'laboratorio';
         const noEscopo = [], foraDoEscopo = [], preservados = [];
-        // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans) preserva as clínicas
-        // do buscador; só de outra fonte (bradesco_clinicas) preserva os hospitais da ANS. Planilha mista
+        // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans, amil_ans) preserva as clínicas
+        // e laboratórios; só de outra fonte (bradesco_clinicas, amil_laboratorios) preserva os hospitais da ANS. Planilha mista
         // (hapvida_completa) substitui a rede inteira da operadora nas UFs.
-        // Operadoras de fonte única (FONTE_UNICA) substituem a rede inteira, inclusive registros de fontes antigas.
         const origens = new Set(registros.map(origemRegistro));
-        const origem = !FONTE_UNICA.has(op) && origens.size === 1 ? [...origens][0] : null;
+        const origem = origens.size === 1 ? [...origens][0] : null;
         const outraOrigem = e => origem !== null && origemRegistro(e) !== origem;
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
             .forEach(e => (e.operadoras.length > 1 ? foraDoEscopo : outraOrigem(e) ? preservados : noEscopo).push(e));
@@ -425,9 +422,9 @@
     }
 
     // --- COMPARAÇÃO DE PLANOS ---
-    // "Ouro (apenas acomodação QP)" conta como Ouro, com a observação; "Todos os planos..." e
+    // "Ouro (apenas acomodação QP)" e "Ouro (exceto Ouro II)" contam como Ouro, com a observação; "Todos os planos..." e
     // "A partir do X até o Y" (SulAmérica) cobrem todos os planos da operadora.
-    const QUALIFICADOR = /\s*\((apenas acomoda[çc][ãa]o [^)]*)\)\s*$/i;
+    const QUALIFICADOR = /\s*\(((?:apenas|exceto) [^)]*)\)\s*$/i;
     const GENERICO = /^(todos os planos\b|a partir d[oa]\s)/i;
     function planosDe(registro) {
         return String(registro.planos || '').split(',').map(p => p.trim()).filter(Boolean).map(p => {

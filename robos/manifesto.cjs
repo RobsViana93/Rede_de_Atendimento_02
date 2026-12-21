@@ -9,13 +9,17 @@ const path = require('path');
 // Como cada coleta entra no portal. "atualizar" = Atualizar a rede da operadora; "base" = insumo de outro robô.
 const MODOS = {
     'hapvida_ans': { modo: 'base', aviso: 'Já incluída em hapvida_completa; não importe separadamente.' },
+    'amil_ans': { modo: 'atualizar', aviso: 'Atualiza só os hospitais da ANS; laboratórios e clínicas ficam preservados.' },
+    'amil-selecionada_ans': { modo: 'atualizar', aviso: 'Atualiza só os hospitais da ANS; laboratórios e clínicas ficam preservados.' },
+    'amil_laboratorios': { modo: 'atualizar', aviso: 'Atualiza só laboratórios e clínicas; hospitais da ANS ficam preservados.' },
+    'amil-selecionada_laboratorios': { modo: 'atualizar', aviso: 'Atualiza só laboratórios e clínicas; hospitais da ANS ficam preservados.' },
     'bradesco_ans': { modo: 'atualizar', aviso: 'Atualiza só os hospitais da ANS; clínicas do buscador e laboratórios dos PDFs ficam preservados.' },
     'bradesco_clinicas': { modo: 'atualizar', aviso: 'Atualiza só as clínicas do buscador; hospitais da ANS e laboratórios dos PDFs ficam preservados.' },
     'bradesco_laboratorios': { modo: 'atualizar', aviso: 'Atualiza só os laboratórios dos PDFs; nomes que já existem como clínica ou hospital não são duplicados.' }
 };
 const ARQUIVO = /^(.+)_(\d{4}-\d{2}-\d{2})\.json$/;
 // Prefixos de robôs aposentados: os arquivos são apagados e saem do índice.
-// amil_27UFs, amil-selecionada_RJ...: robos/amil.cjs (kitcorretoramil.com.br), trocado pela ANS (amil_ans).
+// amil_27UFs, amil-selecionada_RJ...: robos/amil.cjs, trocado por amil_ans (hospitais) e kitcorretor.cjs (laboratórios).
 const DESCONTINUADO = /^amil(-selecionada)?_(\d+UFs|[A-Z]{2}(-[A-Z]{2})*)$/;
 
 // Recebe { operadora: [arquivos] } e devolve a última coleta de cada prefixo e os arquivos a apagar.
