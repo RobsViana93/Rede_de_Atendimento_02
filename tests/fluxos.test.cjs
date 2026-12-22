@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const RedeData = require('../rede-data.js');
-const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 40; i++) await Promise.resolve(); };
 
 function ambiente(publico = false, extraContexto = {}) {
     const elementos = new Map(), alertas = [], eventos = {};
@@ -79,6 +79,9 @@ function ambiente(publico = false, extraContexto = {}) {
             }); } };
     } };
     let form = {}, matriz = [];
+    // Arquivos do site no ar: por padrão, iguais aos que estão rodando.
+    const noAr = new Map(['admin.js', 'rede-data.js'].map(f => [f, fs.readFileSync(f, 'utf8')]));
+    const externo = { buscar: async () => { throw Error('sem rede'); } };
     const context = vm.createContext({ document, RedeData, db,
         firebase: { firestore: Object.assign(() => db, { FieldValue: { serverTimestamp: () => 'agora' } }), auth: () => auth },
         firebaseConfig: {},
@@ -86,12 +89,14 @@ function ambiente(publico = false, extraContexto = {}) {
         alert: text => alertas.push(text), confirm: () => true, setTimeout, clearTimeout,
         FormData: class { get(key) { return form[key] || ''; } getAll(key) { return form[key] || []; } },
         FileReader: class { readAsArrayBuffer() { this.onload({ target: { result: new ArrayBuffer(0) } }); } },
+        fetch: async url => !noAr.has(url) ? externo.buscar(url) : noAr.get(url) === null
+            ? { ok: false, status: 503 } : { ok: true, text: async () => noAr.get(url) },
         ...extraContexto,
         XLSX: { read: () => ({ SheetNames: ['Sheet'], Sheets: { Sheet: { '!ref': 'A1:G900' } } }),
             utils: { sheet_to_json: () => matriz, decode_range: () => ({ s: { r: 0 } }) } }
     });
     vm.runInContext(fs.readFileSync(publico ? 'script.js' : 'admin.js', 'utf8'), context);
-    return { el, dados, publicacao, alertas, context, auth, historico,
+    return { el, dados, publicacao, alertas, context, auth, historico, noAr, externo, db,
         async entrar(uid = 'admin') { auth.currentUser = { uid }; callbackAuth(auth.currentUser); await flush(); },
         async iniciarPublico() { eventos.DOMContentLoaded(); await flush(); },
         form: data => { form = data; },
@@ -210,7 +215,7 @@ test('coleta do robô: carrega na prévia, marca Atualizar a rede e registra a o
     const coleta = { operadora: 'amil', prefixo: 'amil_27UFs', data: '2026-12-14', json: 'amil/amil_27UFs_2026-12-14.json',
         relatorio: 'amil/amil_27UFs_2026-12-14_relatorio.txt', modo: 'atualizar', total: 1, comparacao: '', alerta: '' };
     const pedidos = [];
-    a.context.fetch = async url => { pedidos.push(url); return { ok: true, json: async () => url.endsWith('manifest.json')
+    a.externo.buscar = async url => { pedidos.push(url); return { ok: true, json: async () => url.endsWith('manifest.json')
         ? { geradoEm: '2026-12-14T10:30:00Z', coletas: [coleta, { ...coleta, prefixo: 'hapvida_ans', modo: 'base' }] }
         : [{ Nome: 'Hospital A', Estado: 'SP', Cidade: 'São Paulo', Tipo: 'hospital', Operadoras: 'amil', Modalidades: '', Planos: 'Amil 400' }] }; };
     await a.entrar();
@@ -250,4 +255,33 @@ test('admin: sessão só vale na aba em que houve login, e a senha não fica no 
     await a.auth.signOut();
     assert.equal(guardado.size, 0);
     assert.equal(a.el('password').value, '');
+});
+
+test('painel desatualizado ou sem conferência não revisa coleta nem importa', async () => {
+    for (const arquivo of ['admin.js', 'rede-data.js']) for (const [conteudo, aviso] of [['// versão nova', /desatualizado/], [null, /Não foi possível conferir/]]) {
+        const a = ambiente(), pedidos = []; await a.entrar();
+        a.externo.buscar = async url => { pedidos.push(url); return { ok: true, json: async () => ({ geradoEm: '2026-12-14T10:30:00Z',
+            coletas: [{ operadora: 'amil', data: '2026-12-14', json: 'amil/x.json', relatorio: 'amil/x.txt', modo: 'atualizar', total: 1, comparacao: '' }] }) }; };
+        await a.el('tab-upload').emitir('click'); await flush();
+        await a.planilha([['Hospital A', 'SP', 'São Paulo', 'hospital', 'Amil']]);
+        a.noAr.set(arquivo, conteudo);
+        const botao = { getAttribute: () => '0', disabled: false }; botao.closest = () => botao;
+        await a.el('robosTabela').emitir('click', { target: botao }); await flush();
+        assert.equal(pedidos.length, 1, 'só o manifest foi lido'); assert.equal(botao.disabled, false);
+        await a.el('confirmUpload').emitir('click');
+        assert.equal(a.alertas.length, 2); a.alertas.forEach(texto => assert.match(texto, aviso));
+        assert.equal(a.escritas, 0); assert.equal(a.publicacao.has('pendente'), false);
+        assert.equal(a.el('confirmUpload').disabled, false); assert.equal(a.el('confirmUpload').textContent, 'Confirmar Upload');
+    }
+});
+
+test('Retomar Upload continua mesmo com versão nova no ar', async () => {
+    const a = ambiente(); await a.entrar();
+    await a.planilha([['Hospital A', 'SP', 'São Paulo', 'hospital', 'Amil']]);
+    const batch = a.db.batch; a.db.batch = () => ({ ...batch(), commit: async () => { throw Error('queda'); } });
+    await a.el('confirmUpload').emitir('click');
+    assert.equal(a.el('confirmUpload').textContent, 'Retomar Upload'); assert.equal(a.escritas, 0);
+    a.db.batch = batch; a.noAr.set('admin.js', '// versão nova');
+    await a.el('confirmUpload').emitir('click');
+    assert.equal(a.escritas, 1); assert.equal(a.dados.size, 1);
 });
