@@ -301,6 +301,26 @@ function criarModalDuplicatas(duplicatas, callback) {
             function exigirSessao(versao) {
                 if (versao !== versaoSessao || !auth.currentUser) throw new Error('Sessão alterada. Entre novamente.');
             }
+            // Impede importar com a página desatualizada. "Retomar Upload" não passa por aqui: recarregar perderia a tentativa.
+            async function painelAtualizado() {
+                let motivo;
+                try {
+                    const atual = await RedeData.versaoAtual([
+                        { arquivo: 'rede-data.js', codigo: RedeData.codigo },
+                        { arquivo: 'admin.js', codigo: inicializarAdmin.toString() },
+                        { arquivo: 'admin.js', codigo: criarModalDuplicatas.toString() }
+                    ], arquivo => fetch(arquivo, { cache: 'no-store', signal: globalThis.AbortSignal?.timeout?.(15000) }));
+                    if (atual) return true;
+                    motivo = 'Painel desatualizado: há uma versão mais nova no ar.\n\n' + (importacaoPendente
+                        ? 'Conclua primeiro a importação pendente com Retomar Upload. Depois recarregue a página (Ctrl + F5).'
+                        : 'Recarregue a página (Ctrl + F5) e refaça a importação.');
+                } catch (e) {
+                    console.error('Falha ao conferir a versão do painel:', e);
+                    motivo = 'Não foi possível conferir a versão do painel (' + e.message + ').\n\nVerifique a internet e tente de novo.';
+                }
+                alert(motivo + '\n\nNada foi gravado agora.');
+                return false;
+            }
             function definirOcupado(ocupado) {
                 operacaoEmAndamento = ocupado;
                 logoutBtn.disabled = ocupado;
@@ -501,6 +521,7 @@ function criarModalDuplicatas(duplicatas, callback) {
                 if (importacaoPendente && !confirm('Há uma importação pendente. Substituir pela coleta do robô? Os lotes já confirmados permanecerão salvos.')) return;
                 if (botao) botao.disabled = true;
                 try {
+                    if (!await painelAtualizado()) return;
                     const r = await fetch(URL_ROBOS + coleta.json, { cache: 'no-store' });
                     if (!r.ok) throw new Error('HTTP ' + r.status);
                     const linhas = await r.json();
@@ -1313,6 +1334,10 @@ function criarModalDuplicatas(duplicatas, callback) {
                 const sessao = versaoSessao;
                 definirOcupado(true);
                 try {
+                    if (!importacaoPendente) {
+                        confirmUploadBtn.textContent = 'Conferindo a versão do painel...';
+                        if (!await painelAtualizado()) return;
+                    }
                     if (!importacaoPendente && operadoraAtualizacao && document.getElementById('modoAtualizacao')?.checked) {
                         confirmUploadBtn.textContent = 'Comparando com o portal...';
                         const dados = await repositorio.sincronizar();

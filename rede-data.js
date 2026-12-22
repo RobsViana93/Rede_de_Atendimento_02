@@ -1,6 +1,7 @@
 /* Shared data rules. Works in the browser and in Node's offline tests. */
 (function (root, factory) {
     const api = factory();
+    api.codigo = factory.toString(); // código em execução, para versaoAtual()
     if (typeof module === 'object' && module.exports) module.exports = api;
     else root.RedeData = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
@@ -283,6 +284,16 @@
             limpar() { geracao++; completo.limpar(); dados = []; carregado = false; versao = null; origem = null; pendente = null; }
         };
     }
+    // Compara o código em execução na aba com os arquivos no ar: uma aba aberta antes de uma publicação
+    // continua com as regras antigas. `partes` = [{ arquivo, codigo }]. Falha de rede lança erro.
+    async function versaoAtual(partes, buscar) {
+        const conferidas = await Promise.all(partes.map(async ({ arquivo, codigo }) => {
+            const r = await buscar(arquivo);
+            if (!r.ok) throw new Error(arquivo + ': HTTP ' + r.status);
+            return (await r.text()).includes(codigo);
+        }));
+        return conferidas.every(Boolean);
+    }
     // Atualização da rede de UMA operadora nas UFs da planilha. Registros com mais de uma
     // operadora ficam fora do escopo e nunca são alterados ou excluídos.
     function calcularAtualizacao(existentes, registros, op) {
@@ -525,5 +536,5 @@
         indice, criarRepositorio, criarImportacao, enviarImportacao, calcularAtualizacao, criarAtualizacao,
         montarPublicacao, lerPublicacao, publicar, criarRepositorioPublicado, criarRepositorioAdmin,
         planosDe, catalogoPlanos, cobertura, chaveEstabelecimento, agruparEstabelecimentos, comparar, mensagemErroLogin,
-        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, tipoFalhaCarga, MODALIDADE_SADT, origemRegistro };
+        CHAVES_METRICAS, termoMetrica, diaMetrica, montarMetricas, tipoFalhaCarga, MODALIDADE_SADT, origemRegistro, versaoAtual };
 });

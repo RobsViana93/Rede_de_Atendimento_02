@@ -291,6 +291,10 @@ acontece depois de confirmar o resumo, e o histórico registra a coleta de orige
 `robos/saida/execucoes.log`). `robos/comum.cjs` reúne a gravação da planilha, do JSON e do
 relatório comum a todos os robôs.
 
+Antes de **Revisar** e de confirmar uma importação nova, o painel compara o código aberto na aba com
+o que está no ar. Se saiu uma versão mais nova, ou se não der para conferir, a importação é bloqueada
+até recarregar a página (Ctrl + F5). **Retomar Upload** não é bloqueado.
+
 No admin, ao enviar uma planilha de uma única operadora, a opção **Atualizar a rede**
 inclui novos registros, atualiza os alterados e remove os que saíram, apenas para
 essa operadora e nas UFs presentes na planilha. Registros com mais de uma operadora
