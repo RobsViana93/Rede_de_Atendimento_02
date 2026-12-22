@@ -1,0 +1,9 @@
+Total: 1812 prestadores — coleta de 2026-12-15
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Tue, 24 Nov 2026 10:43:13 GMT)
+Registros ANS: 326305 | estabelecimentos ativos: 3022 | nos planos desta linha: 1812
+Nome fantasia (CNES): 2480 de 3022; sem ele, fica a razão social da ANS
+Com urgência/emergência: 914
+Por UF: SP 457, RJ 210, MG 194, BA 165, PR 136, PE 91, GO 78, RS 57, CE 46, SC 46, DF 41, PB 40, PA 35, ES 30, MT 25, AL 23, MS 21, RN 21, MA 19, PI 18, RO 14, SE 14, TO 10, AM 8, AC 6, AP 4, RR 3
+Hospitais por linha de plano: Platinum Mais 1078, Platinum 1680, Ouro 1760, Prata 1488, Bronze 1314
+
+Sem coleta anterior para comparar.

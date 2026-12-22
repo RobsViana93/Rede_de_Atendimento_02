@@ -1,0 +1,15 @@
+Total: 1909 prestadores — coleta de 2026-12-15
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Tue, 24 Nov 2026 10:43:13 GMT)
+Registros ANS: 005711, 421715 | estabelecimentos ativos: 1936
+Nome fantasia (CNES): 1853 de 1936; sem ele, fica a razão social da ANS
+Com urgência/emergência: 1450
+Por UF: SP 461, MG 222, RJ 203, BA 146, PR 128, GO 94, RS 93, SC 76, PE 71, PA 52, ES 49, CE 37, MT 35, DF 33, PB 33, MS 28, AL 24, MA 23, SE 20, PI 19, RO 18, RN 15, TO 12, AM 9, AC 4, AP 2, RR 2
+Hospitais por linha de plano: Premium 1879, Top Nacional Plus 1817, Hospitalar Nacional Plus 1813, Top Nacional 1823, Hospitalar Nacional 1838, Referência Nacional 1812, Nacional Flex 1511, Efetivo 1496, Ideal 1347, Perfil 471, Preferencial 288, Top (regionais) 1847, Global Internacional 1787, Planos PME (SPP) 1892, Planos empresariais sob medida 1837, Planos antigos (SPG / Multi / Individual) 1813, Nacional Plus 1733, Nacional 1728, Regionais (Goiás / Pará / NESC / NOSP) 94, Bradesco Saúde 1+ 69, Planos empresariais numerados 1815
+
+Comparação com bradesco_ans_2026-11-30.json: 3 entraram, 3 saíram, 0 mudaram
+  + HOSPITAL ANA COSTA UNIDADE ENSEADA | Guaruja | SP
+  + SANTA CASA DE DESCALVADO | Descalvado | SP
+  + HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  - PRONTO SOCORRO ANA COSTA UNIDADE ENSEADA GUARUJA | Guaruja | SP
+  - SANTA CASA DESCALVADO | Descalvado | SP
+  - HOSPITAL ILHA DO GOVERNADOR LTDA | Rio de Janeiro | RJ
