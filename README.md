@@ -262,7 +262,8 @@ comando de novo para incorporar. A cada versão nova da ANS, `ans.cjs` gera a pl
 da SulAmérica: remove os vinculados que saíram da rede, retira dos Planos os rótulos que
 sumiram desde a base (Exato/Clássico/Especial/Executivo/Prestige/Direto, com Enf/Apt pelo
 QC/QP do nome do plano; "Todos os planos" vira a lista explícita) e inclui hospitais que
-entraram depois da base. Registros sem vínculo nunca mudam. Importe com "Atualizar a rede
+entraram depois da base. Registros sem vínculo nunca mudam, e os
+laboratórios (origem `sadt`) ficam fora desta planilha. Importe com "Atualizar a rede
 SulAmérica". A leitura da rede atual usa a cópia publicada do portal (cerca de 3 leituras, sem chave);
 com `PORTAL_JSON=<arquivo>` usa uma cópia local.
 
@@ -307,12 +308,13 @@ operadora são removidas.
 **Origem dos registros** (`origemRegistro` em `rede-data.js`), pela marca nas Modalidades:
 - `ans`: só as modalidades que o robô da ANS gera (Assistência Hospitalar, Serviços Hospitalares,
   Serviços de Alta Complexidade, Urgência e Emergência);
-- `sadt`: exatamente "Exames laboratoriais e de diagnóstico (SADT)", dos PDFs de laboratórios da Bradesco;
+- `sadt`: exatamente "Exames laboratoriais e de diagnóstico (SADT)", dos PDFs de laboratórios da Bradesco e das
+  lâminas de rede da SulAmérica;
 - `outra`: as demais (ex.: especialidades das clínicas do buscador; "Clínica/Laboratório" dos laboratórios da Amil).
 
-Planilha toda de uma origem só inclui, atualiza e remove registros dessa origem. Os das outras
-origens aparecem no resumo como preservados, e um nome que já existe em outra origem não é duplicado. Planilha mista (ex.: `hapvida_completa`) substitui a rede
-inteira da operadora nas UFs. Medição de 12/12/2026: na Bradesco, os 1.909 registros da ANS são
+A planilha só inclui, atualiza e remove registros das origens que ela traz. Os das outras
+origens aparecem no resumo como preservados, e um nome que já existe em outra origem não é duplicado. Planilha mista (ex.: `hapvida_completa`, ANS + outra)
+substitui as origens que mistura. Medição de 12/12/2026: na Bradesco, os 1.909 registros da ANS são
 exatamente os marcados; nenhum dos 13.690 do buscador é.
 
 ## Segurança

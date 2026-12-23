@@ -126,6 +126,19 @@ test('Bradesco: laboratórios com nome de pessoa física ficam de fora', () => {
     assert.deepEqual(['MARIA DANIELE DE SOUZA PEREIRA', 'DIOGO VARELA MAIA', 'CLINICA LIV', 'HOSPITAL SAO CAMILO'].map(n => nomeDePessoa(n)), [true, true, false, false]);
 });
 
+test('SulAmérica: a coleta de hospitais não leva nem remove os laboratórios das lâminas', () => {
+    const RedeData = require('../rede-data.js');
+    const { redeHospitalar } = require('../robos/sulamerica.cjs');
+    const reg = (id, nome, tipo, modalidades) => ({ id, nome, estado: 'RJ', cidade: 'Niterói', tipo, operadoras: ['sulamerica'], modalidades, planos: 'Exato Apt' });
+    const existentes = [reg('h1', 'Hospital A', 'hospital', 'Hospital Geral'), reg('h2', 'Hospital Saiu', 'hospital', 'Hospital Geral'),
+        reg('l1', 'Lab A', 'laboratorio', RedeData.MODALIDADE_SADT), reg('l2', 'Clínica B', 'clinica', RedeData.MODALIDADE_SADT)];
+    assert.deepEqual(redeHospitalar(existentes).map(r => r.id), ['h1', 'h2']);
+    // Hospital novo da ANS deixa a planilha com duas origens (outra + ans).
+    const planilha = [reg('', 'Hospital A', 'hospital', 'Hospital Geral'), reg('', 'Hospital Novo', 'hospital', 'Assistência Hospitalar')];
+    const p = RedeData.calcularAtualizacao(existentes, planilha, 'sulamerica');
+    assert.deepEqual([p.novos.map(r => r.nome), p.removidos.map(e => e.id), p.preservados], [['Hospital Novo'], ['h2'], 2]);
+});
+
 test('atualizar a rede: laboratórios dos PDFs são uma terceira origem', () => {
     const RedeData = require('../rede-data.js');
     const reg = (id, nome, modalidades) => ({ id, nome, estado: 'MS', cidade: 'Campo Grande', tipo: 'clinica', operadoras: ['bradesco'], modalidades, planos: 'Premium' });
