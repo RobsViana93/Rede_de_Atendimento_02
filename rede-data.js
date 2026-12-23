@@ -301,12 +301,11 @@
         const itens = s => String(s ?? '').split(',').map(x => x.trim()).filter(Boolean).sort().join('|');
         const clinicaOuLab = t => t === 'clinica' || t === 'laboratorio';
         const noEscopo = [], foraDoEscopo = [], preservados = [];
-        // Planilha de uma origem só mexe nos registros dessa origem: só da ANS (bradesco_ans, amil_ans) preserva as clínicas
-        // e laboratórios; só de outra fonte (bradesco_clinicas, amil_laboratorios) preserva os hospitais da ANS. Planilha mista
-        // (hapvida_completa) substitui a rede inteira da operadora nas UFs.
+        // A planilha só mexe nos registros das origens que ela traz: só da ANS (bradesco_ans, amil_ans) preserva as clínicas
+        // e laboratórios; só de outra fonte (bradesco_clinicas, amil_laboratorios) preserva os hospitais da ANS; ANS + outra
+        // (hapvida_completa, sulamerica_ans com hospital novo) preserva os laboratórios SADT.
         const origens = new Set(registros.map(origemRegistro));
-        const origem = origens.size === 1 ? [...origens][0] : null;
-        const outraOrigem = e => origem !== null && origemRegistro(e) !== origem;
+        const outraOrigem = e => !origens.has(origemRegistro(e));
         existentes.filter(e => ufs.has(e.estado) && (e.operadoras || []).includes(op))
             .forEach(e => (e.operadoras.length > 1 ? foraDoEscopo : outraOrigem(e) ? preservados : noEscopo).push(e));
         const atuais = indice(noEscopo), daOutraOrigem = indice(preservados), usados = new Set();
@@ -337,7 +336,7 @@
         const itens = String(registro.modalidades || '').split(',').map(m => normalizar(m).trim()).filter(Boolean);
         return itens.length > 0 && itens.every(m => MODALIDADES_ANS.has(m));
     }
-    // Laboratórios e SADT dos PDFs da Bradesco (robos/bradesco-laboratorios.cjs) levam esta modalidade.
+    // Laboratórios e SADT dos PDFs da Bradesco (robos/bradesco-laboratorios.cjs) e das lâminas da SulAmérica levam esta modalidade.
     const MODALIDADE_SADT = 'Exames laboratoriais e de diagnóstico (SADT)';
     // Origem de um registro: 'ans' (hospitais da ANS), 'sadt' (PDFs de laboratórios) ou 'outra' (demais fontes).
     function origemRegistro(registro) {

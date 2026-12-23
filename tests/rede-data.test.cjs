@@ -406,7 +406,7 @@ test('atualizar a rede com planilha só da ANS preserva clínicas e laboratório
     assert.deepEqual(p.removidos.map(e => e.id), ['h2']);
     assert.equal(p.preservados, 2);
     assert.equal(p.totalAtual, 2);
-    // Planilha que mistura origens (ex.: hapvida_completa) continua substituindo a rede inteira.
+    // Planilha que mistura origens (ex.: hapvida_completa) substitui todas as que ela traz.
     const mista = [...planilhaAns, { ...planilhaAns[0], nome: 'Clínica Nova', tipo: 'clinica', modalidades: 'Pediatria' }];
     const q = R.calcularAtualizacao(existentes, mista, 'bradesco');
     assert.equal(q.preservados, 0);

@@ -80,6 +80,9 @@ function semelhanca(a, b) {
 const chave = r => RedeData.chave({ nome: r.nome, cidade: r.cidade, estado: r.estado });
 const cidadeUf = (cidade, uf) => uf + '|' + RedeData.normalizar(cidade);
 
+// Os laboratórios das lâminas de rede (origem "sadt") são importados à parte e não entram nesta coleta.
+const redeHospitalar = portal => portal.filter(r => r.operadoras.length === 1 && RedeData.origemRegistro(r) !== 'sadt');
+
 function candidatos(registro, porCidade) {
     return (porCidade.get(cidadeUf(registro.cidade, registro.estado)) || [])
         .map(h => ({ h, s: Math.max(...[h.nome, h.fantasia].filter(Boolean).map(n =>
@@ -122,7 +125,7 @@ async function vincular() {
     const ests = estabelecimentos(dados, nomesDosPlanos(path.join(CACHE, 'ans_caracteristicas_produtos.csv')));
     const porCidade = new Map();
     ests.forEach(h => { const k = cidadeUf(h.cidade, h.uf); (porCidade.get(k) || porCidade.set(k, []).get(k)).push(h); });
-    const portal = (await lerPortal(OP)).filter(r => r.operadoras.length === 1);
+    const portal = redeHospitalar(await lerPortal(OP));
     fs.mkdirSync(DADOS, { recursive: true });
 
     let base;
@@ -170,7 +173,7 @@ async function gerar({ dados, nomes, versao }) {
     if (!fs.existsSync(BASE)) { console.log('SulAmérica: sem base de vínculos; rode node robos/sulamerica.cjs --vincular.'); return; }
     const base = JSON.parse(fs.readFileSync(BASE, 'utf8'));
     const atual = estabelecimentos(dados, nomes);
-    const portal = (await lerPortal(OP)).filter(r => r.operadoras.length === 1);
+    const portal = redeHospitalar(await lerPortal(OP));
     // Inclusões de rodadas anteriores podem ter vindo com a razão social (antes do CNES) ou com o nome fantasia.
     const atualPorChave = new Map([...atual.values()].flatMap(h => [h.nome, h.fantasia].filter(Boolean)
         .map(nome => [RedeData.chave({ nome, cidade: h.cidade, estado: h.uf }), h])));
@@ -234,4 +237,4 @@ if (require.main === module) {
     if (process.argv.includes('--vincular')) vincular().catch(e => { console.error('ERRO:', e.message); process.exit(1); });
     else console.log('Uso: node robos/sulamerica.cjs --vincular   (a atualização mensal roda dentro de robos/ans.cjs)');
 }
-module.exports = { gerar, rotulos };
+module.exports = { gerar, rotulos, redeHospitalar };
