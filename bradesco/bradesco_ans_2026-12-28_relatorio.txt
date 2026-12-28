@@ -1,0 +1,49 @@
+Total: 1918 prestadores — coleta de 2026-12-28
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Thu, 24 Dec 2026 10:38:09 GMT)
+Registros ANS: 005711, 421715 | estabelecimentos ativos: 1945
+Nome fantasia (CNES): 1862 de 1945; sem ele, fica a razão social da ANS
+Com urgência/emergência: 1458
+Por UF: SP 461, MG 223, RJ 205, BA 146, PR 128, GO 94, RS 94, SC 76, PE 71, PA 52, ES 49, CE 38, MT 36, DF 34, PB 33, MS 29, AL 24, MA 23, SE 20, PI 19, RO 18, RN 16, TO 12, AM 9, AC 4, AP 2, RR 2
+Hospitais por linha de plano: Premium 1883, Top Nacional Plus 1822, Hospitalar Nacional Plus 1817, Top Nacional 1827, Hospitalar Nacional 1841, Referência Nacional 1815, Nacional Flex 1523, Efetivo 1499, Ideal 1347, Perfil 471, Preferencial 288, Top (regionais) 1851, Global Internacional 1790, Planos PME (SPP) 1901, Planos empresariais sob medida 1840, Planos antigos (SPG / Multi / Individual) 1816, Nacional Plus 1736, Nacional 1731, Regionais (Goiás / Pará / NESC / NOSP) 99, Bradesco Saúde 1+ 69, Planos empresariais numerados 1818
+
+Comparação com bradesco_ans_2026-12-15.json: 15 entraram, 6 saíram, 19 mudaram
+  + HOSPITAL NOSSA SENHORA AUXILIADORA AGUA CLARA | Agua Clara | MS
+  + CEOL OTORRINO | Brasilia | DF
+  + SEG MEDIC | Nova Iguacu | RJ
+  + URGETRAUMA | Porto Alegre | RS
+  + UNIDADE AVANCADA SANTA ROSA | Varzea Grande | MT
+  + CLINICA PRIMAVERA UNIDADE SAO JOSE | Aracaju | SE
+  + HOSPITAL PRIMAVERA UNIDADE JARDINS | Aracaju | SE
+  + SANTA CASA DE MISERICORDIA DE ARAGUARI | Araguari | MG
+  + UNIDADE IMPERIAL HOSPITAL DE CARIDADE | Florianopolis | SC
+  + HOSPITAL SANTA MONICA IMV | Imperatriz | MA
+  + HOSPITAL ANA LIMA | Maracanau | CE
+  + HOSPITAL CELINA GUIMARAES VIANA | Mossoro | RN
+  + HOSPITAL ILHA DO GOVERNADOR LTDA | Rio de Janeiro | RJ
+  + REVIT HOSPITAIS | Rio de Janeiro | RJ
+  + HOSPITAL NOSSA SENHORA DOS NAVEGANTES IMAS | Torres | RS
+  - REDE PRIMAVERA DIAGNOSE RUA CAMPOS | Aracaju | SE
+  - REDE PRIMAVERA HOSPITAL PRIMAVERA | Aracaju | SE
+  - HOSPITAL BAIA SUL S A FILIAL | Florianopolis | SC
+  - HOSPITAL SANTA MONICA HSM | Imperatriz | MA
+  - HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  - HNSN IBSAUDE | Torres | RS
+  ~ HOSPITAL SANTA LUZIA | Acailandia | MA
+  ~ HOSPITAL SAO LEOPOLDO MANDIC | Araras | SP
+  ~ HOSPITAL SANTA LUCIA BAURU | Bauru | SP
+  ~ CASA DE SAUDE SANTA MARIA SA | Colatina | ES
+  ~ GRUPO CPR | Cotia | SP
+  ~ SANTA CASA DE CRAVINHOS | Cravinhos | SP
+  ~ ARTRO CLINICA ORTOPEDICA | Curitiba | PR
+  ~ INSTITUTO ONCOLOGICO LTDA | Juiz de Fora | MG
+  ~ MEDRADIUS | Maceio | AL
+  ~ HOSPITAL RIO SOLIMOES | Manaus | AM
+  ~ CENTRO DE ESPECIALIDADES E DIAGNOSTICOS JULIA BILLIART | Nao-Me-Toque | RS
+  ~ HOSPITAL GERAL DE PARAGOMINAS | Paragominas | PA
+  ~ CLINICA DE URGENCIA DE PICOS | Picos | PI
+  ~ HOSPITAL SAO LUCAS RIBEIRAO PRETO | Ribeirao Preto | SP
+  ~ SANTA CASA DE RIBEIRAO PRETO | Ribeirao Preto | SP
+  ~ SAO FRANCISCO REDE DE SAUDE ASSISTENCIAL LTDA | Ribeirao Preto | SP
+  ~ HOSPITAL GLORIA DOR | Rio de Janeiro | RJ
+  ~ HOSPITAL SAN GENNARO | Sao Paulo | SP
+  ~ SANTA CASA DE MISERICORDIA DE SERRANA | Serrana | SP

@@ -1,0 +1,95 @@
+Total: 2595 prestadores — coleta de 2026-12-28
+Hospitais (ANS, hapvida_ans_2026-12-28.json): 2063
+Rede própria (www2.hapvida.com.br/unidades): 855 unidades no site → 532 incluídas (335 clínicas, 197 laboratórios)
+Fora: 122 unidades administrativas (central de atendimento, biometria, autorização), 67 repetidas (mesmo nome ou endereço), 102 hospitais já presentes na ANS
+Clínicas que a ANS já traz (fica o registro da ANS): 24
+  = Clínica Espinheiro = HAPCLINICA ESPINHEIRO / Recife PE
+  = Clínica Dique = HAPCLINICA DIQUE / Salvador BA
+  = Clínica Joaquim Távora = HAPCLINICA JOAQUIM TAVORA / Fortaleza CE
+  = Pronto Atendimento Bezerra de Menezes = PA BEZERRA DE MENEZES / Fortaleza CE
+  = Pronto Atendimento Maria Mendes = PA MARIA MENDES / Américo Brasiliense SP
+  = Clínica Uruguai = ULTRA SOM SERV MED LTDA  PA URUGUAI / Salvador BA
+  = Pronto Atendimento Parangaba = PRONTO ATENDIMENTO PARANGABA / Fortaleza CE
+  = Pronto Atendimento Anápolis = PRONTO ATENDIMENTO ANAPOLIS / Anápolis GO
+  = Fisioterapia Parque Amorim = MEDICINA PREVENTIVA PARQUE AMORIM / Recife PE
+  = Pronto Atendimento Cora Coralina = PRONTO ATENDIMENTO CORA CORALINA / Goiânia GO
+  = Clínica Hapvida Pecém = HAPVIDA PRONTO ATENDIMENTO PECEM / São Gonçalo do Amarante CE
+  = Pronto Atendimento Santa Efigênia (Contorno) = MAIS SAUDE SANTA EFIGENIA / Belo Horizonte MG
+  = Pronto Atendimento Attentis = CLINICA ATTENTIS / Jacareí SP
+  = Clínica Duque de Caxias = HAPCLINICA DUQUE DE CAXIAS / Manaus AM
+  = Clínica Parque Bela Vista = MEDICINA PREVENTIVA PARQUE BELA VISTA / Salvador BA
+  = Pronto Atendimento Santa Maria = PRONTO ATENDIMENTO SANTA MARIA / Uberaba MG
+  = Clínica Attentis = CLINICA ATTENTIS / Jacareí SP
+  = Clínica Complexo Alecrim = HAPCLINICA ALECRIM / Natal RN
+  = Pronto Atendimento Uruguai = ULTRA SOM SERV MED LTDA  PA URUGUAI / Salvador BA
+  = Clínica Mais Saúde Santa Efigênia = MAIS SAUDE SANTA EFIGENIA / Belo Horizonte MG
+  = Pronto Atendimento Paulista = PRONTO ATENDIMENTO PAULISTA / Paulista PE
+  = Clínica Lia Varella = HAPCLINICA LIA VARELLA / São Luís MA
+  = Pronto Atendimento Pecém = HAPVIDA PRONTO ATENDIMENTO PECEM / São Gonçalo do Amarante CE
+  = Pronto Atendimento Mário Barreto = PRONTO ATENDIMENTO MARIO BARRETO / Fortaleza CE
+Hospitais do site não achados na ANS (não incluídos; conferir): 6
+  ? Hospital NotreCare Rio / Rio de Janeiro RJ
+  ? Hospital Lifecenter Contagem / Contagem MG
+  ? Conheça o Hospital Lifecenter Contagem / Contagem MG
+  ? Hospital Lifecenter Contagem / Uberlândia MG
+  ? Hospital Netto Campelo / Sertãozinho SP
+  ? Hospital Ônix Mateus Leme / Curitiba PR
+Unidades sem cidade/UF reconhecida (não incluídas): 2
+  ! Pronto Atendimento Ivinhema | Av. Brasil, 647 - Centro, Invinhema – MS
+  ! Clínica e Diagnóstico Celso Garcia | Praça Pádua Dias, 30 - Tatuapé - CEP: 03067-050
+Importe no admin com "Atualizar a rede" da Hapvida: esta planilha já traz os hospitais da ANS.
+
+Comparação com hapvida_completa_2026-12-22.json: 5 entraram, 8 saíram, 40 mudaram
+  + HOSPITAL PRIMAVERA UNIDADE JARDINS | Aracaju | SE
+  + SEMED ¿ SERVICOS MEDICOS HOSPITALARES DA CAMACARI LTDA | Camacari | BA
+  + HOSPITAL SANTA MONICA IMV | Imperatriz | MA
+  + HOSPITAL ILHA DO GOVERNADOR LTDA | Rio de Janeiro | RJ
+  + HOSPITAL NOSSO SENHOR DOS PASSOS | Sao Cristovao | SE
+  - Pronto Atendimento Paulista | Paulista | PE
+  - PA VIRADOURO | Viradouro | SP
+  - REDE PRIMAVERA HOSPITAL PRIMAVERA | Aracaju | SE
+  - HOSPITAL SANTA MONICA HSM | Imperatriz | MA
+  - MAXIMA SAUDE HOSPITAL 24H | Ourilandia do Norte | PA
+  - HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  - HOSPITAL E MATERNIDADE NOSSO SENHOR DOS PASSOS | Sao Cristovao | SE
+  - HOSPITAL NETTO CAMPELLO DE SERTAOZINHO | Sertaozinho | SP
+  ~ PRONTO ATENDIMENTO PAULISTA | Paulista | PE
+  ~ PA PIRACICABA | Piracicaba | SP
+  ~ CASA DE SAUDE SANTA MARIA SA | Barra Mansa | RJ
+  ~ HOSPITAL VIDA MAMARAY | Belem | PA
+  ~ HOSPITAL DA MULHER | Boa Vista | RR
+  ~ SANTA CASA | Campo Grande | MS
+  ~ CLINICA CIRURGICA E MATERNIDADE LILIA NEVES | Campos dos Goytacazes | RJ
+  ~ HOSPITAL DR BEDA | Campos dos Goytacazes | RJ
+  ~ HOSPITAL E MATERNIDADE SAO MATEUS | Cuiaba | MT
+  ~ HOSPITAL ALDEOTA | Fortaleza | CE
+  ~ SANTA CASA DE FRANCA | Franca | SP
+  ~ ENDOCOR DIAGNOSTICOS LTDA | Guapimirim | RJ
+  ~ CENTRO HOSPITALAR DE GUARATINGUETA DA VINCI | Guaratingueta | SP
+  ~ HOSPITAL SAO CAMILO E SAO LUIS | Macapa | AP
+  ~ SAMEL | Manaus | AM
+  ~ CLINICA LUIZ PIRES DE MELLO MATRIZ | Niteroi | RJ
+  ~ HOSPITAL OSWALDO CRUZ | Palmas | TO
+  ~ CASA DE SAUDE PARACAMBI | Paracambi | RJ
+  ~ HOSPITAL CLINICO DE CORREAS H C C | Petropolis | RJ
+  ~ COMPLEXO HOSPITALAR CENTRAL | Porto Velho | RO
+  ~ PRONTO CLINICA | Rio Branco | AC
+  ~ AMIU FREGUESIA JPA | Rio de Janeiro | RJ
+  ~ CLINICA DA GAVEA | Rio de Janeiro | RJ
+  ~ CLINIPAM | Rio de Janeiro | RJ
+  ~ CLINIPAM CLINICA PARANAENSE DE ASSISTENCIA MEDICA | Rio de Janeiro | RJ
+  ~ HOSPITAL DE OLHOS DO MEIER | Rio de Janeiro | RJ
+  ~ HOSPITAL CORACAO DE JESUS | Santo Andre | SP
+  ~ HOSPITAL SAO LUIZ SAO BERNARDO | Sao Bernardo do Campo | SP
+  ~ H OLHOS SAO GONCALO | Sao Goncalo | RJ
+  ~ BP MIRANTE | Sao Paulo | SP
+  ~ HOSP DE CLINICAS J HELENA | Sao Paulo | SP
+  ~ HOSPITAL BDW SP | Sao Paulo | SP
+  ~ HOSPITAL GRAACC INSTITUTO DE ONCOLOGIA PEDIATRICA IOP | Sao Paulo | SP
+  ~ HOSPITAL SANTA CLARA | Sao Paulo | SP
+  ~ HOSPITAL SIRIO LIBANES | Sao Paulo | SP
+  ~ MATERNIDADE SANTA JOANA | Sao Paulo | SP
+  ~ PRO MATRE PAULISTA | Sao Paulo | SP
+  ~ UNIDADE AVANCADA EINSTEIN PERDIZES | Sao Paulo | SP
+  ~ HOSPITAL GPACI SOROCABA | Sorocaba | SP
+  ~ BENEFICENCIA PORTUGUESA DE TERESOPOLIS | Teresopolis | RJ

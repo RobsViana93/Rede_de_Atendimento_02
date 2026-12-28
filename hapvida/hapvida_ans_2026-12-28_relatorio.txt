@@ -1,0 +1,61 @@
+Total: 2063 prestadores — coleta de 2026-12-28
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Thu, 24 Dec 2026 10:38:09 GMT)
+Registros ANS: 368253, 359017, 350249, 348520, 340782, 392804 | estabelecimentos ativos: 2083
+Nome fantasia (CNES): 1960 de 2083; sem ele, fica a razão social da ANS
+Com urgência/emergência: 1763
+Por UF: SP 684, MG 369, RJ 153, BA 129, GO 80, PE 77, RS 73, PR 67, CE 61, SC 46, DF 40, MS 40, PA 39, PB 28, RN 27, ES 23, PI 23, MA 21, AL 18, MT 18, SE 18, AM 13, TO 7, AC 3, RO 3, RR 2, AP 1
+Hospitais por linha de plano: Nosso Plano 330, Nosso Médico 89, Mix 264, Smart 742, Advance 741, Premium 1056, Infinity 1053, Adapt 177, Personal 201, Green 57, NotreDame Prata / Ouro / Diamante 678, Pleno 990, Max 388, Essencial 285, Ideal 170, Standard 662, Executivo 488, Especial 656, Planos de operadoras incorporadas 1752
+
+Comparação com hapvida_ans_2026-12-15.json: 5 entraram, 7 saíram, 40 mudaram
+  + HOSPITAL PRIMAVERA UNIDADE JARDINS | Aracaju | SE
+  + SEMED ¿ SERVICOS MEDICOS HOSPITALARES DA CAMACARI LTDA | Camacari | BA
+  + HOSPITAL SANTA MONICA IMV | Imperatriz | MA
+  + HOSPITAL ILHA DO GOVERNADOR LTDA | Rio de Janeiro | RJ
+  + HOSPITAL NOSSO SENHOR DOS PASSOS | Sao Cristovao | SE
+  - PA VIRADOURO | Viradouro | SP
+  - REDE PRIMAVERA HOSPITAL PRIMAVERA | Aracaju | SE
+  - HOSPITAL SANTA MONICA HSM | Imperatriz | MA
+  - MAXIMA SAUDE HOSPITAL 24H | Ourilandia do Norte | PA
+  - HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  - HOSPITAL E MATERNIDADE NOSSO SENHOR DOS PASSOS | Sao Cristovao | SE
+  - HOSPITAL NETTO CAMPELLO DE SERTAOZINHO | Sertaozinho | SP
+  ~ PRONTO ATENDIMENTO PAULISTA | Paulista | PE
+  ~ PA PIRACICABA | Piracicaba | SP
+  ~ CASA DE SAUDE SANTA MARIA SA | Barra Mansa | RJ
+  ~ HOSPITAL VIDA MAMARAY | Belem | PA
+  ~ HOSPITAL DA MULHER | Boa Vista | RR
+  ~ SANTA CASA | Campo Grande | MS
+  ~ CLINICA CIRURGICA E MATERNIDADE LILIA NEVES | Campos dos Goytacazes | RJ
+  ~ HOSPITAL DR BEDA | Campos dos Goytacazes | RJ
+  ~ HOSPITAL E MATERNIDADE SAO MATEUS | Cuiaba | MT
+  ~ HOSPITAL ALDEOTA | Fortaleza | CE
+  ~ SANTA CASA DE FRANCA | Franca | SP
+  ~ ENDOCOR DIAGNOSTICOS LTDA | Guapimirim | RJ
+  ~ CENTRO HOSPITALAR DE GUARATINGUETA DA VINCI | Guaratingueta | SP
+  ~ HOSPITAL SAO CAMILO E SAO LUIS | Macapa | AP
+  ~ SAMEL | Manaus | AM
+  ~ CLINICA LUIZ PIRES DE MELLO MATRIZ | Niteroi | RJ
+  ~ HOSPITAL OSWALDO CRUZ | Palmas | TO
+  ~ CASA DE SAUDE PARACAMBI | Paracambi | RJ
+  ~ HOSPITAL CLINICO DE CORREAS H C C | Petropolis | RJ
+  ~ COMPLEXO HOSPITALAR CENTRAL | Porto Velho | RO
+  ~ PRONTO CLINICA | Rio Branco | AC
+  ~ AMIU FREGUESIA JPA | Rio de Janeiro | RJ
+  ~ CLINICA DA GAVEA | Rio de Janeiro | RJ
+  ~ CLINIPAM | Rio de Janeiro | RJ
+  ~ CLINIPAM CLINICA PARANAENSE DE ASSISTENCIA MEDICA | Rio de Janeiro | RJ
+  ~ HOSPITAL DE OLHOS DO MEIER | Rio de Janeiro | RJ
+  ~ HOSPITAL CORACAO DE JESUS | Santo Andre | SP
+  ~ HOSPITAL SAO LUIZ SAO BERNARDO | Sao Bernardo do Campo | SP
+  ~ H OLHOS SAO GONCALO | Sao Goncalo | RJ
+  ~ BP MIRANTE | Sao Paulo | SP
+  ~ HOSP DE CLINICAS J HELENA | Sao Paulo | SP
+  ~ HOSPITAL BDW SP | Sao Paulo | SP
+  ~ HOSPITAL GRAACC INSTITUTO DE ONCOLOGIA PEDIATRICA IOP | Sao Paulo | SP
+  ~ HOSPITAL SANTA CLARA | Sao Paulo | SP
+  ~ HOSPITAL SIRIO LIBANES | Sao Paulo | SP
+  ~ MATERNIDADE SANTA JOANA | Sao Paulo | SP
+  ~ PRO MATRE PAULISTA | Sao Paulo | SP
+  ~ UNIDADE AVANCADA EINSTEIN PERDIZES | Sao Paulo | SP
+  ~ HOSPITAL GPACI SOROCABA | Sorocaba | SP
+  ~ BENEFICENCIA PORTUGUESA DE TERESOPOLIS | Teresopolis | RJ

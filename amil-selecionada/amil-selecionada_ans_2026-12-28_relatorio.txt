@@ -1,0 +1,18 @@
+Total: 1337 prestadores — coleta de 2026-12-28
+Fonte: ANS, Produtos e Prestadores Hospitalares (versão Thu, 24 Dec 2026 10:38:09 GMT)
+Registros ANS: 326305 | estabelecimentos ativos: 3021 | nos planos desta linha: 1337
+Nome fantasia (CNES): 2479 de 3021; sem ele, fica a razão social da ANS
+Com urgência/emergência: 644
+Por UF: SP 310, MG 164, RJ 161, BA 138, PR 117, PE 63, GO 43, RS 40, SC 39, CE 38, DF 32, ES 27, PA 23, PB 21, MA 19, AL 15, MT 15, PI 14, MS 12, SE 12, RN 11, AM 6, TO 5, AC 4, RO 4, AP 2, RR 2
+Hospitais por linha de plano: Amil S380 989, Amil S450 1151, Amil S750 1326
+
+Comparação com amil-selecionada_ans_2026-12-15.json: 4 entraram, 5 saíram, 0 mudaram
+  + HOSPITAL PRIMAVERA UNIDADE JARDINS | Aracaju | SE
+  + UNIDADE IMPERIAL HOSPITAL DE CARIDADE | Florianopolis | SC
+  + HOSPITAL SANTA MONICA IMV | Imperatriz | MA
+  + HOSPITAL NOSSA SENHORA DOS NAVEGANTES IMAS | Torres | RS
+  - REDE PRIMAVERA HOSPITAL PRIMAVERA | Aracaju | SE
+  - HOSPITAL BAIA SUL S A FILIAL | Florianopolis | SC
+  - HOSPITAL SANTA MONICA HSM | Imperatriz | MA
+  - HOSPITAL ILHA DO GOVERNADOR | Rio de Janeiro | RJ
+  - HNSN IBSAUDE | Torres | RS
